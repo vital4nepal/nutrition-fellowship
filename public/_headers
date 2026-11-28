@@ -1,6 +1,6 @@
 # Cloudflare Pages joins a header that two matching rules both set, so each Cache-Control path below matches one rule only.
 # Report-Only CSP: promote to Content-Security-Policy after the Report-Only run shows no violations on the live site.
-# Pages Functions do not receive this file. The site has none.
+# Pages Functions do not receive this file. The only function is /api/chat, which sets its own headers.
 
 /*
   Strict-Transport-Security: max-age=31536000
