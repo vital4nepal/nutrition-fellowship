@@ -78,7 +78,10 @@ export function ThoughtsForm({ className = '' }) {
                 return (
                     <div key={name}>
                         <label htmlFor={id} className="mb-2 block text-ui font-semibold text-ink">
-                            {label} <span className="font-normal text-muted">(required)</span>
+                            {label}{' '}
+                            <span aria-hidden="true" className="text-danger">
+                                *
+                            </span>
                         </label>
                         {type === 'textarea' ? (
                             <textarea
