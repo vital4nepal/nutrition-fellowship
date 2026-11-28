@@ -2,11 +2,12 @@
 
 ## Overview
 
-The site is a single-page React app built with Create React App. There is no server code and no database.
-Cloudflare Pages serves the static `build/` folder.
+The site is a single-page React app built with Create React App. There is no database.
+Cloudflare Pages serves the static `build/` folder. One Pages Function, `functions/api/chat.js`, serves `/api/chat` for the chat.
 
 ```
 Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
+                                  -> /api/chat (Pages Function) -> Anthropic API (chat)
                                   -> Web3Forms (contact form POST)
                                   -> tile.openstreetmap.org (map tiles, chapter pages only)
 ```
@@ -72,6 +73,7 @@ Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a 
 | --- | --- | --- |
 | Cloudflare Pages | Hosting and previews | Project `nut-fellowship` |
 | Web3Forms | Contact form | `src/components/Thoughts.js` (public client key) |
+| Anthropic API | Chat answers | `functions/api/chat.js`. The secret `ANTHROPIC_API_KEY` is set in the Pages project, never in the code. Without it the chat shows "not available" |
 | IFPRI | D4N registration | `d4n.registerHref` in `src/data/site.js` |
 | OpenStreetMap | Map tiles from `tile.openstreetmap.org`, no key | `src/components/ChapterMap.js` |
 

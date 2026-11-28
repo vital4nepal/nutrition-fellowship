@@ -10,6 +10,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `Navbar.js` | Desktop nav with the Country Chapters dropdown, and the mobile menu |
 | `ui.js` | Shared parts: `Section`, `SectionTitle`, `SubTitle`, `SiteLink`, `container`, link classes, `primaryButton` (the one green button fill), `SITE_TITLE`, `useDocumentTitle` (title, description and canonical link of a route) and `prefersReducedMotion` |
 | `ScrollToHash.js` | Lands hash links on their section and restores scroll on Back and Forward |
+| `Chatbot.js` | The floating chat button and chat panel on every page. It posts to `/api/chat` |
 
 ## Home page sections
 

@@ -36,6 +36,7 @@ import {
     textLink,
     underlineLink,
 } from './components/ui';
+import Chatbot from './components/Chatbot';
 import ComingSoon from './components/ComingSoon';
 import ContactPage from './components/ContactPage';
 import ChapterPage from './components/ChapterPage';
@@ -1315,6 +1316,7 @@ function App() {
                 />
             </Routes>
             <RouteFocus />
+            <Chatbot />
 
             <footer
                 data-section="footer"
