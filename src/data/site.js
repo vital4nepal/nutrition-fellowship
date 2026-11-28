@@ -95,5 +95,5 @@ export const navLinks = [
     { href: '/#initiatives', label: 'Initiatives' },
     { href: '/#events', label: 'Events' },
     { href: '/#country-chapter', label: 'Country Chapters', children: chapters },
-    { href: '/#thoughts', label: 'Contact Us' },
+    { href: '/contact', label: 'Contact Us' },
 ];
