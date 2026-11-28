@@ -37,6 +37,7 @@ import {
     underlineLink,
 } from './components/ui';
 import ComingSoon from './components/ComingSoon';
+import ContactPage from './components/ContactPage';
 import ChapterPage from './components/ChapterPage';
 import { InitiativePage } from './components/InitiativePage';
 import NotFound from './components/NotFound';
@@ -1250,6 +1251,14 @@ function App() {
                     element={
                         <Page>
                             <ChapterPage />
+                        </Page>
+                    }
+                />
+                <Route
+                    path="/contact"
+                    element={
+                        <Page>
+                            <ContactPage />
                         </Page>
                     }
                 />
