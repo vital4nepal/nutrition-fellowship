@@ -8,7 +8,7 @@ const suggestions = [
     { href: '/#dashboard', label: 'Student Pulse Survey' },
     { href: '/#d4n', label: 'D4N 2026 Learning Lab' },
     { href: '/#initiatives', label: 'Projects and Initiatives' },
-    { href: '/#thoughts', label: 'Contact us' },
+    { href: '/contact', label: 'Contact us' },
 ];
 
 /** Any address the router does not know. */

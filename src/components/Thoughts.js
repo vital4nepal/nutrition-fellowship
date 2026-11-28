@@ -26,7 +26,8 @@ const messages = {
     ),
 };
 
-function Thoughts() {
+/** The message form. The home page and /contact both show it. */
+export function ThoughtsForm({ className = '' }) {
     const [status, setStatus] = useState('idle');
 
     const onSubmit = async (event) => {
@@ -67,6 +68,56 @@ function Thoughts() {
     };
 
     return (
+        <form
+            onSubmit={onSubmit}
+            onInput={() => status !== 'sending' && setStatus('idle')}
+            className={`flex flex-col gap-5 ${className}`}
+        >
+            {fields.map(({ name, label, type, autoComplete }) => {
+                const id = `thoughts-${name}`;
+                return (
+                    <div key={name}>
+                        <label htmlFor={id} className="mb-2 block text-ui font-semibold text-ink">
+                            {label} <span className="font-normal text-muted">(required)</span>
+                        </label>
+                        {type === 'textarea' ? (
+                            <textarea
+                                id={id}
+                                name={name}
+                                required
+                                className={`${inputClass} min-h-[160px] resize-y py-3`}
+                            />
+                        ) : (
+                            <input
+                                id={id}
+                                name={name}
+                                type={type}
+                                autoComplete={autoComplete}
+                                required
+                                className={`${inputClass} h-12`}
+                            />
+                        )}
+                    </div>
+                );
+            })}
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
+                <button
+                    type="submit"
+                    aria-disabled={status === 'sending'}
+                    className={`h-12 aria-disabled:opacity-60 ${primaryButton}`}
+                >
+                    Submit
+                </button>
+                <p role="status" className={status === 'error' ? 'text-ink' : 'text-green'}>
+                    {messages[status]}
+                </p>
+            </div>
+        </form>
+    );
+}
+
+function Thoughts() {
+    return (
         <Section name="thoughts" id="thoughts" className="grid gap-8 lg:grid-cols-12">
             <div
                 className={
@@ -79,57 +130,9 @@ function Thoughts() {
                     We would love to hear feedback and questions from you.
                 </p>
             </div>
-            <form
-                onSubmit={onSubmit}
-                onInput={() => status !== 'sending' && setStatus('idle')}
-                className={
-                    'flex flex-col gap-5 md:max-w-form lg:col-span-6 lg:col-start-7 ' +
-                    'lg:max-w-none'
-                }
-            >
-                {fields.map(({ name, label, type, autoComplete }) => {
-                    const id = `thoughts-${name}`;
-                    return (
-                        <div key={name}>
-                            <label
-                                htmlFor={id}
-                                className="mb-2 block text-ui font-semibold text-ink"
-                            >
-                                {label} <span className="font-normal text-muted">(required)</span>
-                            </label>
-                            {type === 'textarea' ? (
-                                <textarea
-                                    id={id}
-                                    name={name}
-                                    required
-                                    className={`${inputClass} min-h-[160px] resize-y py-3`}
-                                />
-                            ) : (
-                                <input
-                                    id={id}
-                                    name={name}
-                                    type={type}
-                                    autoComplete={autoComplete}
-                                    required
-                                    className={`${inputClass} h-12`}
-                                />
-                            )}
-                        </div>
-                    );
-                })}
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
-                    <button
-                        type="submit"
-                        aria-disabled={status === 'sending'}
-                        className={`h-12 aria-disabled:opacity-60 ${primaryButton}`}
-                    >
-                        Submit
-                    </button>
-                    <p role="status" className={status === 'error' ? 'text-ink' : 'text-green'}>
-                        {messages[status]}
-                    </p>
-                </div>
-            </form>
+            <ThoughtsForm
+                className={'md:max-w-form lg:col-span-6 lg:col-start-7 lg:max-w-none'}
+            />
         </Section>
     );
 }
