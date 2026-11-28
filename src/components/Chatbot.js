@@ -91,6 +91,7 @@ function Chatbot() {
                     onKeyDown={(event) => event.key === 'Escape' && close()}
                     className={
                         'fixed bottom-24 right-4 z-40 flex h-[min(32rem,calc(100dvh-8rem))] ' +
+                        'origin-bottom-right animate-chat ' +
                         'w-[min(24rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
                         'bg-surface lg:right-8'
                     }
@@ -114,14 +115,14 @@ function Chatbot() {
                         aria-live="polite"
                         className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-ui"
                     >
-                        <p className="max-w-[85%] self-start border border-line bg-paper px-3 py-2 text-ink">
+                        <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
                             {GREETING}
                         </p>
                         {messages.map(({ role, content }, index) => (
                             <p
                                 key={index}
                                 className={
-                                    'max-w-[85%] whitespace-pre-wrap px-3 py-2 ' +
+                                    'max-w-[85%] animate-pop whitespace-pre-wrap px-3 py-2 ' +
                                     (role === 'user'
                                         ? 'self-end bg-green text-paper'
                                         : 'self-start border border-line bg-paper text-ink')
@@ -132,7 +133,7 @@ function Chatbot() {
                         ))}
                         {sending && <p className="self-start text-muted">Thinking...</p>}
                         {failed && (
-                            <p className="max-w-[85%] self-start border border-line bg-paper px-3 py-2 text-ink">
+                            <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
                                 {failure}
                             </p>
                         )}
@@ -177,11 +178,13 @@ function Chatbot() {
                     'hover:scale-105 lg:right-8'
                 }
             >
-                {open ? (
-                    <X size={26} aria-hidden="true" />
-                ) : (
-                    <MessageCircle size={26} aria-hidden="true" />
-                )}
+                <span key={open ? 'close' : 'open'} className="grid animate-swap">
+                    {open ? (
+                        <X size={26} aria-hidden="true" />
+                    ) : (
+                        <MessageCircle size={26} aria-hidden="true" />
+                    )}
+                </span>
             </button>
         </>
     );
