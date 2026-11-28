@@ -90,7 +90,7 @@ function Chatbot() {
                     aria-label="Chat with Nutrition Fellowship"
                     onKeyDown={(event) => event.key === 'Escape' && close()}
                     className={
-                        'fixed bottom-20 right-4 z-40 flex h-[min(32rem,calc(100dvh-7rem))] ' +
+                        'fixed bottom-24 right-4 z-40 flex h-[min(32rem,calc(100dvh-8rem))] ' +
                         'w-[min(24rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
                         'bg-surface lg:right-8'
                     }
@@ -169,14 +169,19 @@ function Chatbot() {
                 type="button"
                 onClick={() => (open ? close() : setOpen(true))}
                 aria-expanded={open}
+                aria-label={open ? 'Close chat' : 'Open chat'}
                 className={
-                    'fixed bottom-4 right-4 z-40 inline-flex h-12 items-center gap-2 border ' +
-                    'border-paper bg-green px-5 font-semibold text-paper transition-colors ' +
-                    'hover:bg-deep lg:right-8'
+                    'fixed bottom-4 right-4 z-40 grid h-14 w-14 place-items-center ' +
+                    '[border-radius:9999px] bg-accent text-paper ' +
+                    'shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-transform ' +
+                    'hover:scale-105 lg:right-8'
                 }
             >
-                <MessageCircle size={20} aria-hidden="true" />
-                Ask us
+                {open ? (
+                    <X size={26} aria-hidden="true" />
+                ) : (
+                    <MessageCircle size={26} aria-hidden="true" />
+                )}
             </button>
         </>
     );
