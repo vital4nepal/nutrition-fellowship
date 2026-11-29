@@ -24,6 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import Thoughts from './components/Thoughts';
+import Speakers from './components/Speakers';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -1098,6 +1099,7 @@ function App() {
                                         </figcaption>
                                     </figure>
                                 </div>
+                                <Speakers />
                             </Section>
 
                             <Section name="initiatives" id="initiatives">
