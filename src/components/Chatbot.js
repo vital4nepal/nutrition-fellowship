@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { MessageCircle, SendHorizontal, X } from 'lucide-react';
+import { MessageCircle, Maximize2, Minimize2, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { charts, NDHS_URL } from '../data/ndhs';
 import { textLink } from './ui';
@@ -95,6 +95,8 @@ const failure = (
 /** The chat button and panel. The function in functions/api/chat.js holds the API key. */
 function Chatbot() {
     const [open, setOpen] = useState(false);
+    // Full screen: the panel covers the page and the text stays in a centered column.
+    const [full, setFull] = useState(false);
     const [messages, setMessages] = useState([]);
     const [failed, setFailed] = useState(false);
     const [sending, setSending] = useState(false);
@@ -119,8 +121,12 @@ function Chatbot() {
         }
     }, [messages, failed, open]);
 
+    // The text column in full screen: 52rem wide, centered.
+    const column = full ? 'lg:px-[max(1rem,calc((100%-52rem)/2))]' : '';
+
     const close = () => {
         setOpen(false);
+        setFull(false);
         buttonRef.current?.focus();
     };
 
@@ -173,32 +179,56 @@ function Chatbot() {
             {open && (
                 <section
                     aria-label="Chat with Nutrition Fellowship"
-                    onKeyDown={(event) => event.key === 'Escape' && close()}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                            // Esc leaves full screen first, then closes the chat.
+                            full ? setFull(false) : close();
+                        }
+                    }}
                     className={
-                        'fixed bottom-24 right-4 z-40 flex h-[min(32rem,calc(100dvh-8rem))] ' +
-                        'origin-bottom-right animate-chat ' +
-                        'w-[min(26rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
-                        'bg-surface lg:right-8'
+                        (full
+                            ? 'fixed inset-0 z-50 flex origin-center animate-chat flex-col bg-surface '
+                            : 'fixed bottom-24 right-4 z-40 flex h-[min(32rem,calc(100dvh-8rem))] ' +
+                              'origin-bottom-right animate-chat ' +
+                              'w-[min(26rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
+                              'bg-surface lg:right-8')
                     }
                 >
-                    <header className="flex items-center justify-between bg-green px-4 text-paper">
+                    <header
+                        className={`flex items-center justify-between bg-green px-4 text-paper ${column}`}
+                    >
                         <h2 className="py-3 font-serif text-base font-semibold">
                             Ask Nutrition Fellowship
                         </h2>
-                        <button
-                            type="button"
-                            onClick={close}
-                            aria-label="Close chat"
-                            className="grid h-11 w-11 place-items-center hover:bg-deep"
-                        >
-                            <X size={20} aria-hidden="true" />
-                        </button>
+                        <div className="flex">
+                            <button
+                                type="button"
+                                onClick={() => setFull(!full)}
+                                aria-label={full ? 'Exit full screen' : 'Full screen'}
+                                aria-pressed={full}
+                                className="grid h-11 w-11 place-items-center hover:bg-deep"
+                            >
+                                {full ? (
+                                    <Minimize2 size={20} aria-hidden="true" />
+                                ) : (
+                                    <Maximize2 size={20} aria-hidden="true" />
+                                )}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={close}
+                                aria-label="Close chat"
+                                className="grid h-11 w-11 place-items-center hover:bg-deep"
+                            >
+                                <X size={20} aria-hidden="true" />
+                            </button>
+                        </div>
                     </header>
 
                     <div
                         role="log"
                         aria-live="polite"
-                        className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-ui"
+                        className={`flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-ui ${column}`}
                     >
                         <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
                             {GREETING}
@@ -246,7 +276,7 @@ function Chatbot() {
                         <div ref={endRef} />
                     </div>
 
-                    <form onSubmit={send} className="flex border-t border-line-strong">
+                    <form onSubmit={send} className={`flex border-t border-line-strong ${column}`}>
                         <label htmlFor="chat-input" className="sr-only">
                             Your question
                         </label>
