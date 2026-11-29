@@ -24,7 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import Thoughts from './components/Thoughts';
-import LiveNow, { RegisterLink } from './components/LiveNow';
+import LiveNow, { CardActions, RegisterLink } from './components/LiveNow';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -702,7 +702,6 @@ function App() {
                                                 '[&_:focus-visible]:outline-paper'
                                             }
                                         >
-                                            <LiveNow onDark className="mb-2 text-paper" />
                                             <h2 className="text-sub">D4N 2026 Learning Lab</h2>
                                             <p className="mt-3 text-body text-paper/90">
                                                 {d4n.theme}
@@ -717,23 +716,31 @@ function App() {
                                                     'gap-y-2 pt-4'
                                                 }
                                             >
-                                                <RegisterLink
-                                                    onDark
-                                                    // The green fill would match this dark card.
-                                                    className={
-                                                        'inline-flex min-h-11 items-center ' +
-                                                        'gap-2 bg-paper px-6 font-semibold ' +
-                                                        'text-deep transition-colors ' +
-                                                        'hover:bg-meadow'
-                                                    }
-                                                >
-                                                    Register
-                                                    <ArrowUpRight size={18} aria-hidden="true" />
-                                                </RegisterLink>
-                                                <a href="/#d4n" className={cardLink}>
-                                                    Details
-                                                    <ArrowDown size={18} aria-hidden="true" />
-                                                </a>
+                                                {/* While live, "Happening now" replaces both buttons. */}
+                                                <CardActions>
+                                                    <a
+                                                        href={d4n.registerHref}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        // The green fill would match this dark card.
+                                                        className={
+                                                            'inline-flex min-h-11 items-center ' +
+                                                            'gap-2 bg-paper px-6 font-semibold ' +
+                                                            'text-deep transition-colors ' +
+                                                            'hover:bg-meadow'
+                                                        }
+                                                    >
+                                                        Register
+                                                        <ArrowUpRight
+                                                            size={18}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </a>
+                                                    <a href="/#d4n" className={cardLink}>
+                                                        Details
+                                                        <ArrowDown size={18} aria-hidden="true" />
+                                                    </a>
+                                                </CardActions>
                                             </div>
                                         </article>
                                         <div
