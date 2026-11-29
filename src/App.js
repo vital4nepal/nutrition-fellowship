@@ -268,8 +268,9 @@ const card = 'flex flex-col border border-t-2 border-line bg-surface p-5';
 const hues = {
     skills: { rule: 'border-t-green', text: 'text-green' },
     challenges: { rule: 'border-t-accent', text: 'text-accent' },
-    policy: { rule: 'border-t-deep', text: 'text-deep' },
-    career: { rule: 'border-t-accent', text: 'text-accent' },
+    policy: { rule: 'border-t-deep', text: 'text-deep', wedge: 'fill-deep' },
+    // `numbers`: the figures show as large type, not as pies.
+    career: { rule: 'border-t-accent', text: 'text-accent', numbers: true },
 };
 
 // The owner's figure for every student the platform has heard from,
@@ -332,6 +333,47 @@ const SkillStats = ({ hue }) => {
 
 // One icon for each challenge, in the order of `items` in the data file.
 const challengeIcons = [GraduationCap, Clock, Microscope, Languages, Wallet];
+
+const PIE_SIZE = 80;
+const PIE_RADIUS = PIE_SIZE / 2 - 1;
+
+/**
+ * A share as a slice of a pie, from 12 o'clock, clockwise.
+ * `share` is `[filled, total]` and never reaches 1.
+ */
+const Pie = ({ share, hue }) => {
+    const centre = PIE_SIZE / 2;
+    const fraction = share[0] / share[1];
+    const angle = fraction * 2 * Math.PI;
+    const x = centre + PIE_RADIUS * Math.sin(angle);
+    const y = centre - PIE_RADIUS * Math.cos(angle);
+    return (
+        <svg
+            width={PIE_SIZE}
+            height={PIE_SIZE}
+            viewBox={`0 0 ${PIE_SIZE} ${PIE_SIZE}`}
+            aria-hidden="true"
+            className="shrink-0"
+        >
+            <circle cx={centre} cy={centre} r={PIE_RADIUS} fill="#FFFFFF" />
+            <path
+                d={
+                    `M ${centre} ${centre} L ${centre} ${centre - PIE_RADIUS} ` +
+                    `A ${PIE_RADIUS} ${PIE_RADIUS} 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y} Z`
+                }
+                className={hue.wedge}
+            />
+            <circle
+                cx={centre}
+                cy={centre}
+                r={PIE_RADIUS}
+                fill="none"
+                stroke="#8A877E"
+                strokeWidth="1.5"
+            />
+        </svg>
+    );
+};
 
 // The session plan from the D4N concept note.
 // `minutes` drives the width of each block on the timeline.
@@ -835,24 +877,61 @@ function App() {
                                                     </>
                                                 )}
                                                 {kind === 'stats' && (
-                                                    // The figure in large serif type, the sentence under it.
-                                                    <ul className="space-y-6">
-                                                        {stats.map(({ id: statId, value, text }) => (
-                                                            <li key={statId}>
-                                                                <p
-                                                                    className={
-                                                                        'font-serif text-[2rem] ' +
-                                                                        'font-semibold leading-tight ' +
-                                                                        `tabular-nums ${hue.text}`
-                                                                    }
-                                                                >
-                                                                    {value}
-                                                                </p>
-                                                                <p className="mt-1 text-ui text-ink">
-                                                                    {text}
-                                                                </p>
-                                                            </li>
-                                                        ))}
+                                                    // A card with `numbers` shows each figure in
+                                                    // large type with its sentence under it.
+                                                    // The other card draws a pie beside the text.
+                                                    <ul
+                                                        className={
+                                                            hue.numbers ? 'space-y-6' : 'space-y-5'
+                                                        }
+                                                    >
+                                                        {stats.map(
+                                                            ({
+                                                                id: statId,
+                                                                value,
+                                                                share,
+                                                                text,
+                                                            }) =>
+                                                                hue.numbers ? (
+                                                                    <li key={statId}>
+                                                                        <p
+                                                                            className={
+                                                                                'font-serif text-[2rem] ' +
+                                                                                'font-semibold leading-tight ' +
+                                                                                `tabular-nums ${hue.text}`
+                                                                            }
+                                                                        >
+                                                                            {value}
+                                                                        </p>
+                                                                        <p className="mt-1 text-ui text-ink">
+                                                                            {text}
+                                                                        </p>
+                                                                    </li>
+                                                                ) : (
+                                                                    <li
+                                                                        key={statId}
+                                                                        className="flex items-center gap-4"
+                                                                    >
+                                                                        {Array.isArray(share) && (
+                                                                            <Pie
+                                                                                share={share}
+                                                                                hue={hue}
+                                                                            />
+                                                                        )}
+                                                                        <p className="text-ui text-ink">
+                                                                            <strong
+                                                                                className={
+                                                                                    'font-semibold ' +
+                                                                                    hue.text
+                                                                                }
+                                                                            >
+                                                                                {value}
+                                                                            </strong>{' '}
+                                                                            {text}
+                                                                        </p>
+                                                                    </li>
+                                                                )
+                                                        )}
                                                     </ul>
                                                 )}
                                             </article>
