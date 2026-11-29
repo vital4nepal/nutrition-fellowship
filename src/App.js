@@ -23,6 +23,7 @@ import Slideshow from './components/Slideshow';
 import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
+import Join from './components/Join';
 import Thoughts from './components/Thoughts';
 import SpeakersPage from './components/SpeakersPage';
 import ScrollToHash from './components/ScrollToHash';
@@ -1260,6 +1261,7 @@ function App() {
                                 <EntryList heading="Upcoming Events" entries={upcomingEvents} />
                                 <EntryList heading="Announcements" entries={announcements} />
                             </Section>
+                            <Join />
                             <Thoughts />
                         </main>
                     }

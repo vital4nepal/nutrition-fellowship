@@ -12,23 +12,31 @@ const inputClass =
     'w-full appearance-none rounded-none border border-line-strong bg-surface px-3 ' +
     'text-body focus:border-green';
 
-const messages = {
-    sending: 'Sending your message...',
-    sent: 'Thank you. We received your message.',
-    error: (
-        <>
-            Could not send your message. Please email us at{' '}
-            <a href={emailHref} className={`underline ${textLink}`}>
-                {email}
-            </a>
-            .
-        </>
-    ),
-};
+const errorText = (
+    <>
+        Could not send your message. Please email us at{' '}
+        <a href={emailHref} className={`underline ${textLink}`}>
+            {email}
+        </a>
+        .
+    </>
+);
 
-/** The message form. The home page and /contact both show it. */
-export function ThoughtsForm({ className = '' }) {
+/**
+ * A form that posts to Web3Forms. `fields` has name, label, type (text, email, textarea or
+ * select), and for a select its `options`. `idPrefix` keeps the field ids unique when two
+ * forms share a page. `subject` is the title of the mail the team receives.
+ */
+export function MessageForm({
+    fields: formFields,
+    idPrefix,
+    subject,
+    submitLabel = 'Submit',
+    sentText = 'Thank you. We received your message.',
+    className = '',
+}) {
     const [status, setStatus] = useState('idle');
+    const messages = { sending: 'Sending your message...', sent: sentText, error: errorText };
 
     const onSubmit = async (event) => {
         event.preventDefault();
@@ -39,6 +47,9 @@ export function ThoughtsForm({ className = '' }) {
         const form = event.target;
         const formData = new FormData(form);
         formData.append('access_key', '6649cfe5-e72b-4818-aa36-de58ef34225d');
+        if (subject) {
+            formData.append('subject', subject);
+        }
 
         setStatus('sending');
         // AbortSignal.timeout is missing in Safari 15, which the browserslist still targets.
@@ -73,8 +84,8 @@ export function ThoughtsForm({ className = '' }) {
             onInput={() => status !== 'sending' && setStatus('idle')}
             className={`flex flex-col gap-5 ${className}`}
         >
-            {fields.map(({ name, label, type, autoComplete }) => {
-                const id = `thoughts-${name}`;
+            {formFields.map(({ name, label, type, autoComplete, options }) => {
+                const id = `${idPrefix}-${name}`;
                 return (
                     <div key={name}>
                         <label htmlFor={id} className="mb-2 block text-ui font-semibold text-ink">
@@ -83,14 +94,33 @@ export function ThoughtsForm({ className = '' }) {
                                 *
                             </span>
                         </label>
-                        {type === 'textarea' ? (
+                        {type === 'textarea' && (
                             <textarea
                                 id={id}
                                 name={name}
                                 required
                                 className={`${inputClass} min-h-[160px] resize-y py-3`}
                             />
-                        ) : (
+                        )}
+                        {type === 'select' && (
+                            <select
+                                id={id}
+                                name={name}
+                                required
+                                defaultValue=""
+                                className={`${inputClass} h-12`}
+                            >
+                                <option value="" disabled>
+                                    Choose one
+                                </option>
+                                {options.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+                        {type !== 'textarea' && type !== 'select' && (
                             <input
                                 id={id}
                                 name={name}
@@ -109,7 +139,7 @@ export function ThoughtsForm({ className = '' }) {
                     aria-disabled={status === 'sending'}
                     className={`h-12 aria-disabled:opacity-60 ${primaryButton}`}
                 >
-                    Submit
+                    {submitLabel}
                 </button>
                 <p role="status" className={status === 'error' ? 'text-ink' : 'text-green'}>
                     {messages[status]}
@@ -117,6 +147,11 @@ export function ThoughtsForm({ className = '' }) {
             </div>
         </form>
     );
+}
+
+/** The message form. The home page and /contact both show it. */
+export function ThoughtsForm({ className = '' }) {
+    return <MessageForm fields={fields} idPrefix="thoughts" className={className} />;
 }
 
 function Thoughts() {

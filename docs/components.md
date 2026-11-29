@@ -22,7 +22,8 @@ All components are in `src/components/`, except the parts that only the home pag
 | `About.js` | Tabs for Our Vision and Value Proposition, then Our Reach with its four figures |
 | `Events.js` | Recent events row. It scrolls sideways and each card links to `/events/:id` |
 | `EntryList.js` | The upcoming events and announcements lists |
-| `Thoughts.js` | Contact form, sent to Web3Forms |
+| `Thoughts.js` | Contact form, sent to Web3Forms. Exports `MessageForm`, the form that `Join.js` also uses (fields, id prefix and mail subject are props) |
+| `Join.js` | "Join Us" section between the updates block and the contact form: a form with name, email, country, "I am a" and a reason, sent to Web3Forms with its own mail subject |
 | `Ticker.js` | `useTicker`: the count-up of the figures |
 
 ## Pages
