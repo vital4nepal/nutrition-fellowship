@@ -1,6 +1,6 @@
 // Facts the chat may quote, each with its source. Not a route: it has no onRequest handler.
-// The numbers come from src/data/anemia.js. Add a fact only after you read it in the source.
-import { NDHS_URL, chartFacts, chartIds } from '../src/data/anemia';
+// The numbers come from src/data/ndhs.js. Add a fact only after you read it in the source.
+import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs';
 
 export { chartIds };
 

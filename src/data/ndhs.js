@@ -4,7 +4,7 @@
 
 export const NDHS_URL = 'https://dhsprogram.com/pubs/pdf/PR142/PR142.pdf';
 
-export const anemiaCharts = {
+export const charts = {
     anemia_stages: {
         title: 'Children with anemia, by stage, 2022',
         note: 'Mild 10.0 to 10.9 g/dL, moderate 7.0 to 9.9, severe below 7.0. Total 43.4%.',
@@ -70,13 +70,13 @@ export const anemiaCharts = {
 };
 
 /** The chart ids the chat may show. */
-export const chartIds = Object.keys(anemiaCharts);
+export const chartIds = Object.keys(charts);
 
 /** One line per chart, for the chat prompt. */
 export const chartFacts = () =>
     chartIds
         .map((id) => {
-            const { title, rows } = anemiaCharts[id];
+            const { title, rows } = charts[id];
             const values = rows.map((r) => r.value);
             const highest = rows.find((r) => r.value === Math.max(...values)).label;
             const lowest = rows.find((r) => r.value === Math.min(...values)).label;

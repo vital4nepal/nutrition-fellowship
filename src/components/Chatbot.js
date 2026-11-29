@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { MessageCircle, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
-import { anemiaCharts, NDHS_URL } from '../data/anemia';
+import { charts, NDHS_URL } from '../data/ndhs';
 import { textLink } from './ui';
 
 const STARTERS = [
@@ -13,7 +13,7 @@ const STARTERS = [
 
 /** A bar chart of one split. The longest bar is orange. Numbers are on the bars. */
 function ChatChart({ id }) {
-    const chart = anemiaCharts[id];
+    const chart = charts[id];
     if (!chart) {
         return null;
     }

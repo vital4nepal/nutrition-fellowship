@@ -3,7 +3,7 @@
 ## Overview
 
 The site is a single-page React app built with Create React App. There is no database.
-Cloudflare Pages serves the static `build/` folder. One Pages Function, `functions/api/chat.js`, serves `/api/chat` for the chat. Its facts and sources are in `functions/_knowledge.js` and `src/data/anemia.js`. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`.
+Cloudflare Pages serves the static `build/` folder. One Pages Function, `functions/api/chat.js`, serves `/api/chat` for the chat. Its facts and sources are in `functions/_knowledge.js` and `src/data/ndhs.js`. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`.
 
 ```
 Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
