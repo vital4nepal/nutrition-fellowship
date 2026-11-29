@@ -33,7 +33,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ChapterPage.js` | `/chapters/:id`: the chapter name, "Coming soon." and the map. The map frame keeps its height while the map loads |
 | `ChapterMap.js` | A Leaflet street map of one country: OpenStreetMap tiles, the borders from `chapterBorders.json` and a pin on the capital. The mouse wheel zooms, and a drag on a phone moves the map, only after a click or a tap on the map |
 | `ChapterMap.css` | Leaflet controls in the site tokens, and the gray tone of the tiles |
-| `SpeakersPage.js` | `/d4n-speakers`, "Learning Lab Guest Speakers and Team": a photo, name and role for each person in `data/speakers.js`, in two groups (guest speakers, then the team). The bio opens with "Read bio". Exports `SpeakersPreview`, the row of three speakers in the D4N section that links to the page |
+| `SpeakersPage.js` | `/d4n-speakers`, "Learning Lab Guest Speakers and Team": a photo, name and role for each person in `data/speakers.js`, in two groups (the speakers of Learning Session 1C, then the team). Exports `SpeakersPreview`, the row of three speakers in the D4N section that links to the page |
 | `ResourcesPage.js` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
