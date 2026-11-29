@@ -1053,13 +1053,22 @@ function App() {
                                          * One height for every logo,
                                          * a thin rule between them as on the flyer.
                                          */}
-                                        <ul className="mt-4 flex flex-wrap items-center gap-y-5">
+                                        {/* On a phone: three logos a row, two rows. */}
+                                        <ul
+                                            className={
+                                                'mt-4 grid grid-cols-3 items-center gap-y-5 ' +
+                                                'sm:flex sm:flex-wrap'
+                                            }
+                                        >
                                             {partners.map(({ name, src }) => (
                                                 <li
                                                     key={name}
                                                     className={
-                                                        'border-r border-line px-3.5 first:pl-0 ' +
-                                                        'last:border-r-0 last:pr-0'
+                                                        'flex justify-center border-r border-line px-2 ' +
+                                                        '[&:nth-child(3n)]:border-r-0 ' +
+                                                        'sm:justify-start sm:px-3.5 sm:first:pl-0 ' +
+                                                        'sm:[&:nth-child(3n)]:border-r ' +
+                                                        'sm:last:border-r-0 sm:last:pr-0'
                                                     }
                                                 >
                                                     <img
@@ -1067,7 +1076,7 @@ function App() {
                                                         alt={name}
                                                         loading="lazy"
                                                         className={
-                                                            'h-11 w-auto object-contain ' +
+                                                            'h-11 w-auto max-w-full object-contain ' +
                                                             'sm:h-14'
                                                         }
                                                     />
