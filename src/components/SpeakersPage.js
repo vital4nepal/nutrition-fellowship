@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { speakers } from '../data/speakers';
 import { SectionTitle, SubTitle, textLink, useDocumentTitle } from './ui';
 
-const TITLE = 'Speakers';
-const DESCRIPTION = 'The speakers of the D4N 2026 Learning Lab.';
-const PREVIEW = 4;
+const TITLE = 'Learning Lab Guest Speakers and Team';
+const DESCRIPTION = 'The guest speakers and the team of the D4N 2026 Learning Lab.';
+const PREVIEW = 3;
 
 function Photo({ photo, name, className }) {
-    // No photo yet: a flat block holds the place so the grid keeps its shape.
-    return photo ? (
-        <img src={photo} alt={name} loading="lazy" className={`bg-line object-cover ${className}`} />
-    ) : (
-        <div aria-hidden="true" className={`bg-line ${className}`} />
+    return (
+        <img
+            src={photo}
+            alt={name}
+            loading="lazy"
+            className={`bg-line object-cover object-top ${className}`}
+        />
     );
 }
 
@@ -28,18 +30,25 @@ export function SpeakersPreview() {
                 }
             >
                 <div className="flex items-baseline justify-between gap-4">
-                    <SubTitle as="h3">Speakers</SubTitle>
-                    <span className="inline-flex min-h-11 items-center gap-2 font-semibold text-green underline-offset-4 group-hover:underline">
-                        All {speakers.length} speakers
+                    <SubTitle as="h3">{TITLE}</SubTitle>
+                    <span
+                        className={
+                            'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' +
+                            'underline-offset-4 group-hover:underline'
+                        }
+                    >
+                        All {speakers.length} profiles
                         <ArrowRight size={18} aria-hidden="true" />
                     </span>
                 </div>
-                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
+                <ul className="mt-4 grid grid-cols-3 gap-3 md:gap-6">
                     {speakers.slice(0, PREVIEW).map(({ name, role, org, photo }) => (
                         <li key={name}>
                             <Photo photo={photo} name={name} className="aspect-[4/5] w-full" />
-                            <p className="mt-3 font-serif text-[1.125rem] leading-snug text-ink">{name}</p>
-                            <p className="mt-0.5 text-meta leading-snug text-muted">
+                            <p className="mt-3 font-serif text-[1rem] leading-snug text-ink md:text-[1.125rem]">
+                                {name}
+                            </p>
+                            <p className="mt-0.5 hidden text-meta leading-snug text-muted sm:block">
                                 {role}, {org}
                             </p>
                         </li>
@@ -50,11 +59,12 @@ export function SpeakersPreview() {
     );
 }
 
-/** /d4n-speakers. The keynote speakers large, then the other speakers in a grid. */
+/**
+ * /d4n-speakers. A photo, a name and a role for each speaker.
+ * The long bio stays closed until the visitor opens it.
+ */
 export default function SpeakersPage() {
     useDocumentTitle(TITLE, DESCRIPTION);
-    const keynotes = speakers.filter((s) => s.keynote);
-    const others = speakers.filter((s) => !s.keynote);
 
     return (
         <>
@@ -74,32 +84,54 @@ export default function SpeakersPage() {
                 {DESCRIPTION}
             </p>
 
-            <ul className="mt-10 grid gap-8 border-b border-line pb-12 md:grid-cols-2 md:gap-12">
-                {keynotes.map(({ name, role, org, photo }) => (
-                    <li key={name} className="grid grid-cols-[7.5rem_1fr] items-end gap-5 md:grid-cols-[11rem_1fr]">
-                        <Photo photo={photo} name={name} className="aspect-[4/5] w-full" />
-                        <div>
-                            <p className="text-meta text-muted">Keynote</p>
-                            <p className="font-serif text-title-sm text-ink">{name}</p>
-                            <p className="mt-1 text-meta text-muted">
-                                {role}, {org}
-                            </p>
-                        </div>
-                    </li>
-                ))}
-            </ul>
-
-            <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6 md:gap-y-10">
-                {others.map(({ name, role, org, photo }) => (
-                    <li key={name}>
-                        <Photo photo={photo} name={name} className="aspect-[4/5] w-full" />
-                        <p className="mt-3 font-serif text-[1.125rem] leading-snug text-ink">{name}</p>
-                        <p className="mt-0.5 text-meta leading-snug text-muted">
-                            {role}, {org}
-                        </p>
-                    </li>
-                ))}
-            </ul>
+            <Group title="Guest speakers" people={speakers.filter((s) => !s.team)} />
+            <Group title="Team" people={speakers.filter((s) => s.team)} />
         </>
+    );
+}
+
+function Group({ title, people }) {
+    return (
+        <section className="mt-12 border-t border-line pt-8">
+            <SubTitle as="h2">{title}</SubTitle>
+            <ul className="mt-6 grid items-start gap-x-6 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
+                {people.map(({ name, role, org, photo, bio }) => (
+                    <li
+                        key={name}
+                        className="grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-4 md:block"
+                    >
+                        <Photo photo={photo} name={name} className="aspect-[4/5] w-full" />
+                        <div className="md:mt-4">
+                            <h3 className="font-serif text-[1.25rem] leading-snug text-ink">
+                                {name}
+                            </h3>
+                            <p className="mt-1 text-meta leading-snug text-ink">{role}</p>
+                            <p className="text-meta leading-snug text-muted">{org}</p>
+                        </div>
+                        <details className="group col-span-2 border-t border-line pt-3 md:mt-4">
+                            <summary
+                                className={
+                                    'flex min-h-11 cursor-pointer list-none items-center gap-2 ' +
+                                    'font-semibold text-green [&::-webkit-details-marker]:hidden'
+                                }
+                            >
+                                <span className="group-open:hidden">Read bio</span>
+                                <span className="hidden group-open:inline">Hide bio</span>
+                                <ChevronDown
+                                    size={18}
+                                    aria-hidden="true"
+                                    className="transition-transform group-open:rotate-180"
+                                />
+                            </summary>
+                            <div className="mt-2 space-y-3 text-meta text-ink">
+                                {bio.map((paragraph) => (
+                                    <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                                ))}
+                            </div>
+                        </details>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
