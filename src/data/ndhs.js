@@ -346,6 +346,47 @@ const labelsAt = (rows, value) =>
         .map((row) => row.label)
         .join(' and ');
 
+const round = (n) => Math.round(n * 10) / 10;
+
+/**
+ * The numbers an analyst asks for, worked out here so the model does not do arithmetic.
+ * A trend chart (rows in time order) gets the change from first to last and the biggest fall
+ * between two surveys. Any other chart gets the gap between the highest and lowest row,
+ * how many times higher the highest is, and the spread from the mean.
+ */
+function analytics(id, rows) {
+    // The rows of these charts are different things (indicators or stages), not groups of people.
+    if (id === 'growth_overview' || id.endsWith('_stages')) {
+        return 'These rows are not groups, so give no gap or ratio.';
+    }
+    const values = rows.map((r) => r.value);
+    if (id.endsWith('_trend') && rows.length > 1) {
+        const first = rows[0];
+        const last = rows[rows.length - 1];
+        const change = round(last.value - first.value);
+        const percent = first.value ? round((change / first.value) * 100) : 0;
+        let worst = null;
+        for (let i = 1; i < rows.length; i += 1) {
+            const step = round(rows[i].value - rows[i - 1].value);
+            if (!worst || step < worst.step) {
+                worst = { from: rows[i - 1].label, to: rows[i].label, step };
+            }
+        }
+        return (
+            `Change from ${first.label} to ${last.label}: ${change} points (${percent}%). ` +
+            `Biggest single change: ${worst.from} to ${worst.to}, ${worst.step} points.`
+        );
+    }
+    const max = Math.max(...values);
+    const min = Math.min(...values);
+    const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+    const ratio = min ? `${round(max / min)} times` : 'no ratio (lowest is 0)';
+    return (
+        `Gap, highest minus lowest: ${round(max - min)} points. ` +
+        `Highest is ${ratio} the lowest. Mean of the rows: ${round(mean)}%.`
+    );
+}
+
 /** One line per chart id, for the chat prompt. It names the highest and lowest rows, so the model does not guess. */
 export const chartFacts = (ids) =>
     ids
@@ -355,7 +396,8 @@ export const chartFacts = (ids) =>
             return (
                 `- ${id} (${title}): ${rows.map((r) => `${r.label} ${r.value}%`).join(', ')}. ` +
                 `Highest: ${labelsAt(rows, Math.max(...values))}. ` +
-                `Lowest: ${labelsAt(rows, Math.min(...values))}.`
+                `Lowest: ${labelsAt(rows, Math.min(...values))}. ` +
+                analytics(id, rows)
             );
         })
         .join('\n');

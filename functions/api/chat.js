@@ -20,7 +20,8 @@ const RULES = [
     'Write plain text only. No markdown, no tables, no bold. Put each URL on its own line.',
     'For a general question on nutrition in Nepal, give the HEADLINES numbers and name the topics the visitor can ask about.',
     'To draw a chart, put one line [chart:ID] after your text. The IDs are the first word of each line under CHARTS. With no CHARTS list, draw no chart.',
-    'Draw a chart when the answer gives a split by stage, year, province, age, zone, wealth, education or ethnic group. Use the chart of the indicator in the question. Draw at most two. Do not repeat all the numbers in text when a chart shows them.',
+    'Draw a chart when the answer gives a split by stage, year, province, age, zone, wealth, education or ethnic group. Use the chart of the indicator in the question. Draw at most three. Do not repeat all the numbers in text when a chart shows them.',
+    'For a question that asks to analyze, compare, rank, or measure inequality, use the Gap, Ratio, Mean and Change figures in the FACTS block. Name the group, give the number, say what it means in one short sentence. Compare groups only inside one indicator. Never present the difference between two different indicators as a gap or as inequality. Never work out a figure that the FACTS block does not give. If the data cannot answer, say so.',
     'If the FACTS block does not answer the question, say so and point to /contact or the email.',
     'Never invent a date, a number, a name or a source.',
     'Report statistics as they are. Give no medical advice and no diet advice. For health questions about one child or person, say a qualified clinician must answer.',
@@ -88,11 +89,11 @@ export async function onRequestPost({ request, env }) {
 
     const data = await upstream.json();
     const raw = data.choices?.[0]?.message?.content ?? '';
-    // Take the [chart:ID] lines out of the text. Keep only ids the prompt listed, at most two.
+    // Take the [chart:ID] lines out of the text. Keep only ids the prompt listed, at most three.
     const charts = [];
     const reply = raw
         .replace(/\[chart:([a-z_]+)\]/g, (_, id) => {
-            if (ids.includes(id) && !charts.includes(id) && charts.length < 2) {
+            if (ids.includes(id) && !charts.includes(id) && charts.length < 3) {
                 charts.push(id);
             }
             return '';
