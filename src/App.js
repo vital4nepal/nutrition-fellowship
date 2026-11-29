@@ -1366,8 +1366,8 @@ function App() {
                                 className="h-16 w-auto"
                             />
                             <p className="mt-4 max-w-[60ch] text-ui">
-                                Nutrition Fellowship aims to unite three generations of
-                                stakeholders from Nepal and around the world.
+                                Bound by Purpose, United for Nutrition:
+                                <br />A Fellowship to Nourish Generations
                             </p>
                         </div>
 
