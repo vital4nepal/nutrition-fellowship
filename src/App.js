@@ -982,15 +982,24 @@ function App() {
                                             ))}
                                         </ul>
 
-                                        <a
-                                            href={d4n.registerHref}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className={`mt-6 ${primaryButton}`}
-                                        >
-                                            Register
-                                            <ArrowUpRight size={18} aria-hidden="true" />
-                                        </a>
+                                        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                                            <a
+                                                href={d4n.registerHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className={primaryButton}
+                                            >
+                                                Register
+                                                <ArrowUpRight size={18} aria-hidden="true" />
+                                            </a>
+                                            <Link
+                                                to="/d4n-speakers"
+                                                className={`font-semibold text-green ${cardLink}`}
+                                            >
+                                                Our speakers
+                                                <ArrowRight size={18} aria-hidden="true" />
+                                            </Link>
+                                        </div>
                                         <p className="mt-4 text-meta text-muted">
                                             For more information, contact us at:{' '}
                                             <a
