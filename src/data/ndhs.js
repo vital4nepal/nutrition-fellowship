@@ -61,11 +61,11 @@ export const charts = {
         title: 'Children with anemia, by wealth group, 2022',
         note: 'Anemia is not highest in the poorest group.',
         rows: [
-            { label: 'Lowest', value: 41.7 },
+            { label: 'Poorest', value: 41.7 },
             { label: 'Second', value: 45.5 },
             { label: 'Middle', value: 45.9 },
             { label: 'Fourth', value: 49.2 },
-            { label: 'Highest', value: 32.3 },
+            { label: 'Richest', value: 32.3 },
         ],
     },
 
@@ -130,11 +130,11 @@ export const charts = {
         title: 'Stunted children under 5, by wealth group, 2022',
         note: 'Stunting falls with each step up in wealth.',
         rows: [
-            { label: 'Lowest', value: 36.9 },
+            { label: 'Poorest', value: 36.9 },
             { label: 'Second', value: 28.4 },
             { label: 'Middle', value: 22.3 },
             { label: 'Fourth', value: 17.7 },
-            { label: 'Highest', value: 13.1 },
+            { label: 'Richest', value: 13.1 },
         ],
     },
     stunting_mother_education: {
@@ -198,11 +198,11 @@ export const charts = {
         title: 'Wasted children under 5, by wealth group, 2022',
         note: 'Wasting is not highest in the poorest group.',
         rows: [
-            { label: 'Lowest', value: 5.6 },
+            { label: 'Poorest', value: 5.6 },
             { label: 'Second', value: 7.8 },
             { label: 'Middle', value: 8.5 },
             { label: 'Fourth', value: 8.4 },
-            { label: 'Highest', value: 9.2 },
+            { label: 'Richest', value: 9.2 },
         ],
     },
 
@@ -244,11 +244,11 @@ export const charts = {
         title: 'Underweight children under 5, by wealth group, 2022',
         note: 'Highest in orange.',
         rows: [
-            { label: 'Lowest', value: 20.4 },
+            { label: 'Poorest', value: 20.4 },
             { label: 'Second', value: 22.8 },
             { label: 'Middle', value: 19.2 },
             { label: 'Fourth', value: 17.0 },
-            { label: 'Highest', value: 11.7 },
+            { label: 'Richest', value: 11.7 },
         ],
     },
 
@@ -306,11 +306,11 @@ export const charts = {
         title: 'Women age 15 to 49 with anemia, by wealth group, 2022',
         note: 'Anemia is lowest in the poorest group.',
         rows: [
-            { label: 'Lowest', value: 25.7 },
+            { label: 'Poorest', value: 25.7 },
             { label: 'Second', value: 35.4 },
             { label: 'Middle', value: 41.2 },
             { label: 'Fourth', value: 37.1 },
-            { label: 'Highest', value: 29.7 },
+            { label: 'Richest', value: 29.7 },
         ],
     },
     women_anemia_ethnic_group: {
