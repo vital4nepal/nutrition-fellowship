@@ -120,6 +120,11 @@ const slides = [
         width: 1280,
     },
     {
+        name: 'computer-lab-session',
+        caption: 'Data Camp-Dietary Assessment-Sindh University, Pakistan',
+        focus: '50% 55%',
+    },
+    {
         name: 'brac-bangladesh-camp',
         caption: 'WHA assessment camp in Bangladesh University of Health Sciences',
         clip: true,
