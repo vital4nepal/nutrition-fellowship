@@ -6,9 +6,11 @@ import { textLink } from './ui';
 
 const STARTERS = [
     'What are the stages of child anemia in Nepal?',
-    'How has child anemia changed over time?',
     'Which children have the most anemia?',
     'Which policies address child anemia?',
+    'How has child stunting changed since 1996?',
+    'Where is child wasting highest?',
+    'How common is anemia in women?',
 ];
 
 /** A bar chart of one split. The longest bar is orange. Numbers are on the bars. */
@@ -52,8 +54,8 @@ function ChatChart({ id }) {
 }
 
 const GREETING =
-    'Hello. Ask me about the Nutrition Fellowship and about child anemia in Nepal. ' +
-    'I do not give medical advice.';
+    'Hello. Ask me about the Fellowship, or about child growth and anemia in Nepal. ' +
+    'I give no medical advice.';
 
 const MAX_CHARS = 600;
 
