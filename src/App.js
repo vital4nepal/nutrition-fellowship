@@ -24,7 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import Thoughts from './components/Thoughts';
-import SpeakersPage, { SpeakersPreview } from './components/SpeakersPage';
+import SpeakersPage from './components/SpeakersPage';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -1103,12 +1103,8 @@ function App() {
                                                 }
                                             />
                                         </a>
-                                        <figcaption className="mt-2 text-meta text-muted">
-                                            The event flyer. Select it to open the full size.
-                                        </figcaption>
                                     </figure>
                                 </div>
-                                <SpeakersPreview />
                             </Section>
 
                             <Section name="initiatives" id="initiatives">

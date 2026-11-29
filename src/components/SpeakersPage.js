@@ -36,58 +36,6 @@ function Photo({ person, className = '' }) {
     );
 }
 
-/** The speakers on the home page: one row on a wide screen, a swipe row on a small one. */
-export function SpeakersPreview() {
-    return (
-        <div className="mt-16 border-t border-line pt-10">
-            <div className="flex items-baseline justify-between gap-4">
-                <SubTitle as="h3">{TITLE}</SubTitle>
-                <Link
-                    to="/d4n-speakers"
-                    className={
-                        'inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold ' +
-                        'text-green underline-offset-4 hover:underline'
-                    }
-                >
-                    See all {speakers.length}
-                    <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-            </div>
-            <ul
-                className={
-                    'mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-4 pt-1 ' +
-                    'lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:pb-0'
-                }
-            >
-                {guests.map((person) => (
-                    <li key={person.name} className="w-28 shrink-0 snap-start lg:w-auto">
-                        <Link
-                            to="/d4n-speakers"
-                            className={
-                                'group block text-center focus-visible:outline focus-visible:outline-2 ' +
-                                'focus-visible:outline-offset-4 focus-visible:outline-green'
-                            }
-                        >
-                            <Photo
-                                person={person}
-                                className="mx-auto w-24 group-hover:ring-green lg:w-28"
-                            />
-                            <span
-                                className={
-                                    'mt-3 block font-serif text-[0.9375rem] leading-snug ' +
-                                    'text-ink text-balance'
-                                }
-                            >
-                                {person.name}
-                            </span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
-}
-
 /** /d4n-speakers. The speakers of Learning Session 1C, then the team. */
 export default function SpeakersPage() {
     useDocumentTitle(TITLE, DESCRIPTION);
@@ -245,29 +193,30 @@ function BioDialog({ person, onClose }) {
                     >
                         <X size={22} aria-hidden="true" />
                     </button>
-                    <div className="min-h-0 flex-1 overflow-y-auto p-6 pb-16 md:p-8 md:pb-10">
+                    <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-16 pt-8 md:px-12 md:pb-12 md:pt-10">
                         {/* The photo and the name sit in the middle, above the bio. */}
-                        <div className="flex flex-col items-center gap-5 text-center">
+                        <div className="flex flex-col items-center gap-6 text-center">
                             <Photo
                                 person={person}
                                 className="w-36 shrink-0 ring-offset-surface"
                             />
-                            <div className="max-w-[40ch]">
+                            <div className="max-w-[36ch]">
                                 <h2 id="bio-name" className="font-serif text-title-sm text-ink text-balance">
                                     {person.name}
                                 </h2>
-                                <p className="mt-1 text-body leading-snug text-ink text-balance">
+                                <p className="mt-2 text-[1.0625rem] leading-snug text-ink text-balance">
                                     {person.role}
                                 </p>
-                                <p className="mt-1 text-body leading-snug text-muted text-balance">
+                                <p className="mt-1 text-[1rem] leading-snug text-muted text-balance">
                                     {person.org}
                                 </p>
                             </div>
                         </div>
+                        {/* One size for every paragraph, with a long line height to read easily. */}
                         <div
                             className={
-                                'mt-6 max-w-[62ch] space-y-4 border-t border-line pt-6 text-body ' +
-                                '[&>p:first-child]:text-[1.125rem]'
+                                'mx-auto mt-8 max-w-[58ch] space-y-5 border-t border-line pt-8 ' +
+                                'text-[1rem] leading-[1.75] text-ink md:text-[1.0625rem]'
                             }
                         >
                             {person.bio.map((paragraph, index) => (
