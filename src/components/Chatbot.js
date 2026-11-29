@@ -1,13 +1,80 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { MessageCircle, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
+import { anemiaCharts, NDHS_URL } from '../data/anemia';
 import { textLink } from './ui';
 
+const STARTERS = [
+    'What are the stages of child anemia in Nepal?',
+    'How has child anemia changed over time?',
+    'Which children have the most anemia?',
+    'Which policies address child anemia?',
+];
+
+/** A bar chart of one split. The longest bar is orange. Numbers are on the bars. */
+function ChatChart({ id }) {
+    const chart = anemiaCharts[id];
+    if (!chart) {
+        return null;
+    }
+    const max = Math.max(...chart.rows.map((row) => row.value));
+    return (
+        <figure className="max-w-full animate-pop border border-line bg-surface p-3">
+            <figcaption className="text-ui font-semibold text-ink">{chart.title}</figcaption>
+            <ul className="mt-2 space-y-1.5">
+                {chart.rows.map(({ label, value }) => (
+                    <li key={label} className="grid grid-cols-[8.75rem_1fr] items-center gap-2">
+                        <span className="text-meta text-muted">{label}</span>
+                        <span className="flex items-center gap-2">
+                            <span
+                                aria-hidden="true"
+                                style={{ width: `${(value / max) * 100}%` }}
+                                className={`h-4 ${value === max ? 'bg-chart-neg-strong' : 'bg-green'}`}
+                            />
+                            <span className="text-meta font-semibold text-ink">{value}%</span>
+                        </span>
+                    </li>
+                ))}
+            </ul>
+            <p className="mt-2 text-meta text-muted">
+                {chart.note}{' '}
+                <a
+                    href={NDHS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`underline ${textLink}`}
+                >
+                    NDHS 2022
+                </a>
+            </p>
+        </figure>
+    );
+}
+
 const GREETING =
-    'Hello. Ask me about the Nutrition Fellowship, its events and its projects. ' +
+    'Hello. Ask me about the Nutrition Fellowship and about child anemia in Nepal. ' +
     'I do not give medical advice.';
 
 const MAX_CHARS = 600;
+
+/** Turn each http(s) URL in a reply into a link. The rest stays plain text. */
+function withLinks(text) {
+    return text.split(/(https?:\/\/[^\s<>"')]+)/g).map((part, index) =>
+        index % 2 === 1 ? (
+            <a
+                key={index}
+                href={part}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`break-all underline ${textLink}`}
+            >
+                {part}
+            </a>
+        ) : (
+            part
+        ),
+    );
+}
 
 const failure = (
     <>
@@ -32,6 +99,7 @@ function Chatbot() {
     const inputRef = useRef(null);
     const buttonRef = useRef(null);
     const endRef = useRef(null);
+    const answerRef = useRef(null);
 
     useEffect(() => {
         if (open) {
@@ -39,8 +107,14 @@ function Chatbot() {
         }
     }, [open]);
 
+    // A new answer scrolls to its first line, so the reader starts at the text, not the charts.
     useEffect(() => {
-        endRef.current?.scrollIntoView({ block: 'end' });
+        const last = messages[messages.length - 1];
+        if (last?.role === 'assistant' && !failed) {
+            answerRef.current?.scrollIntoView({ block: 'start' });
+        } else {
+            endRef.current?.scrollIntoView({ block: 'end' });
+        }
     }, [messages, failed, open]);
 
     const close = () => {
@@ -48,14 +122,20 @@ function Chatbot() {
         buttonRef.current?.focus();
     };
 
-    const send = async (event) => {
+    const send = (event) => {
         event.preventDefault();
         const text = inputRef.current.value.trim();
-        if (!text || sending) {
+        if (text && !sending) {
+            inputRef.current.value = '';
+            ask(text);
+        }
+    };
+
+    const ask = async (text) => {
+        if (sending) {
             return;
         }
         const next = [...messages, { role: 'user', content: text }];
-        inputRef.current.value = '';
         setMessages(next);
         setFailed(false);
         setSending(true);
@@ -74,7 +154,10 @@ function Chatbot() {
             if (!result?.reply) {
                 throw new Error('chat failed');
             }
-            setMessages([...next, { role: 'assistant', content: result.reply }]);
+            setMessages([
+                ...next,
+                { role: 'assistant', content: result.reply, charts: result.charts ?? [] },
+            ]);
         } catch {
             setFailed(true);
         } finally {
@@ -92,7 +175,7 @@ function Chatbot() {
                     className={
                         'fixed bottom-24 right-4 z-40 flex h-[min(32rem,calc(100dvh-8rem))] ' +
                         'origin-bottom-right animate-chat ' +
-                        'w-[min(24rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
+                        'w-[min(26rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
                         'bg-surface lg:right-8'
                     }
                 >
@@ -118,18 +201,39 @@ function Chatbot() {
                         <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
                             {GREETING}
                         </p>
-                        {messages.map(({ role, content }, index) => (
-                            <p
-                                key={index}
-                                className={
-                                    'max-w-[85%] animate-pop whitespace-pre-wrap px-3 py-2 ' +
-                                    (role === 'user'
-                                        ? 'self-end bg-green text-paper'
-                                        : 'self-start border border-line bg-paper text-ink')
-                                }
-                            >
-                                {content}
-                            </p>
+                        {messages.length === 0 && (
+                            <ul className="flex flex-col items-start gap-2">
+                                {STARTERS.map((question) => (
+                                    <li key={question}>
+                                        <button
+                                            type="button"
+                                            onClick={() => ask(question)}
+                                            aria-disabled={sending}
+                                            className="border border-green px-3 py-2 text-left text-ui font-semibold text-green transition-colors hover:bg-green hover:text-paper"
+                                        >
+                                            {question}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {messages.map(({ role, content, charts = [] }, index) => (
+                            <Fragment key={index}>
+                                <p
+                                    ref={index === messages.length - 1 ? answerRef : null}
+                                    className={
+                                        'max-w-[90%] animate-pop whitespace-pre-wrap px-3 py-2 ' +
+                                        (role === 'user'
+                                            ? 'self-end bg-green text-paper'
+                                            : 'self-start border border-line bg-paper text-ink')
+                                    }
+                                >
+                                    {role === 'assistant' ? withLinks(content) : content}
+                                </p>
+                                {charts.map((id) => (
+                                    <ChatChart key={id} id={id} />
+                                ))}
+                            </Fragment>
                         ))}
                         {sending && <p className="self-start text-muted">Thinking...</p>}
                         {failed && (

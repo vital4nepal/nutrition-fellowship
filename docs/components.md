@@ -10,7 +10,8 @@ All components are in `src/components/`, except the parts that only the home pag
 | `Navbar.js` | Desktop nav with the Country Chapters dropdown, and the mobile menu |
 | `ui.js` | Shared parts: `Section`, `SectionTitle`, `SubTitle`, `SiteLink`, `container`, link classes, `primaryButton` (the one green button fill), `SITE_TITLE`, `useDocumentTitle` (title, description and canonical link of a route) and `prefersReducedMotion` |
 | `ScrollToHash.js` | Lands hash links on their section and restores scroll on Back and Forward |
-| `Chatbot.js` | The floating chat button and chat panel on every page. It posts to `/api/chat` |
+| `Chatbot.js` | The floating chat button and chat panel on every page. It posts to `/api/chat`, shows four starter questions, turns source URLs into links and draws the charts that the function names (`ChatChart`) |
+| `data/anemia.js` | The child anemia numbers (NDHS 2022, Table 14). The chat charts and the function prompt both read it. Add a number only after you read it in the source |
 
 ## Home page sections
 
