@@ -346,9 +346,9 @@ const labelsAt = (rows, value) =>
         .map((row) => row.label)
         .join(' and ');
 
-/** One line per chart, for the chat prompt. It names the highest and lowest rows, so the model does not guess. */
-export const chartFacts = () =>
-    chartIds
+/** One line per chart id, for the chat prompt. It names the highest and lowest rows, so the model does not guess. */
+export const chartFacts = (ids) =>
+    ids
         .map((id) => {
             const { title, rows } = charts[id];
             const values = rows.map((r) => r.value);
