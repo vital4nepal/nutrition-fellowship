@@ -246,22 +246,22 @@ function BioDialog({ person, onClose }) {
                         <X size={22} aria-hidden="true" />
                     </button>
                     <div className="min-h-0 flex-1 overflow-y-auto p-6 pb-16 md:p-8 md:pb-10">
-                        <div
-                            className={
-                                'flex flex-col items-center gap-5 text-center sm:flex-row ' +
-                                'sm:text-left'
-                            }
-                        >
+                        {/* The photo and the name sit in the middle, above the bio. */}
+                        <div className="flex flex-col items-center gap-5 text-center">
                             <Photo
                                 person={person}
-                                className="w-32 shrink-0 ring-offset-surface sm:w-36"
+                                className="w-36 shrink-0 ring-offset-surface"
                             />
-                            <div className="sm:pr-8">
-                                <h2 id="bio-name" className="font-serif text-title-sm text-ink">
+                            <div className="max-w-[40ch]">
+                                <h2 id="bio-name" className="font-serif text-title-sm text-ink text-balance">
                                     {person.name}
                                 </h2>
-                                <p className="mt-1 text-body leading-snug text-ink">{person.role}</p>
-                                <p className="mt-1 text-body leading-snug text-muted">{person.org}</p>
+                                <p className="mt-1 text-body leading-snug text-ink text-balance">
+                                    {person.role}
+                                </p>
+                                <p className="mt-1 text-body leading-snug text-muted text-balance">
+                                    {person.org}
+                                </p>
                             </div>
                         </div>
                         <div
