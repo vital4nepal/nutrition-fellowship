@@ -104,11 +104,9 @@ function PhotoCarousel({ label, photos }) {
                             '(min-width: 1280px) 780px, (min-width: 1024px) 62vw, ' +
                             'calc(100vw - 32px)'
                         }
-                        alt={
-                            index === current
-                                ? photos[index].alt ?? `${label}, ${index + 1} of ${total}`
-                                : ''
-                        }
+                        // A photo with no `alt` is a plain event photo. The count below the photo
+                        // and the caption already tell the visitor where they are.
+                        alt={index === current ? photos[index].alt ?? '' : ''}
                         // The first photo is the largest paint of a folder page,
                         // so it loads ahead of the strip.
                         fetchpriority={index === 0 ? 'high' : undefined}
