@@ -79,13 +79,11 @@ export const themes = [
             {
                 id: 'job-confidence',
                 value: 'Only 53%',
-                share: [53, 100],
                 text: 'feel confident of landing a nutrition job',
             },
             {
                 id: 'job-status',
                 value: '4 out of 10',
-                share: [4, 10],
                 text: 'are working or looking for work',
             },
         ],

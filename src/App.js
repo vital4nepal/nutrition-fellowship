@@ -269,12 +269,8 @@ const hues = {
     skills: { rule: 'border-t-green', text: 'text-green' },
     challenges: { rule: 'border-t-accent', text: 'text-accent' },
     policy: { rule: 'border-t-deep', text: 'text-deep', wedge: 'fill-deep' },
-    career: {
-        rule: 'border-t-accent',
-        text: 'text-accent',
-        wedge: 'fill-accent',
-        row: 'xl:flex-col xl:items-start xl:gap-3',
-    },
+    // `numbers`: the figures show as large type, not as pies.
+    career: { rule: 'border-t-accent', text: 'text-accent', numbers: true },
 };
 
 // The owner's figure for every student the platform has heard from,
@@ -881,43 +877,60 @@ function App() {
                                                     </>
                                                 )}
                                                 {kind === 'stats' && (
-                                                    // A card with a `row` puts its pies above the
-                                                    // text on a wide screen, where its column is
-                                                    // too narrow for both.
-                                                    <ul className="space-y-5">
+                                                    // A card with `numbers` shows each figure in
+                                                    // large type with its sentence under it.
+                                                    // The other card draws a pie beside the text.
+                                                    <ul
+                                                        className={
+                                                            hue.numbers ? 'space-y-6' : 'space-y-5'
+                                                        }
+                                                    >
                                                         {stats.map(
                                                             ({
                                                                 id: statId,
                                                                 value,
                                                                 share,
                                                                 text,
-                                                            }) => (
-                                                                <li
-                                                                    key={statId}
-                                                                    className={
-                                                                        'flex items-center gap-4 ' +
-                                                                        (hue.row ?? '')
-                                                                    }
-                                                                >
-                                                                    {Array.isArray(share) && (
-                                                                        <Pie
-                                                                            share={share}
-                                                                            hue={hue}
-                                                                        />
-                                                                    )}
-                                                                    <p className="text-ui text-ink">
-                                                                        <strong
+                                                            }) =>
+                                                                hue.numbers ? (
+                                                                    <li key={statId}>
+                                                                        <p
                                                                             className={
-                                                                                'font-semibold ' +
-                                                                                hue.text
+                                                                                'font-serif text-[2rem] ' +
+                                                                                'font-semibold leading-tight ' +
+                                                                                `tabular-nums ${hue.text}`
                                                                             }
                                                                         >
                                                                             {value}
-                                                                        </strong>{' '}
-                                                                        {text}
-                                                                    </p>
-                                                                </li>
-                                                            )
+                                                                        </p>
+                                                                        <p className="mt-1 text-ui text-ink">
+                                                                            {text}
+                                                                        </p>
+                                                                    </li>
+                                                                ) : (
+                                                                    <li
+                                                                        key={statId}
+                                                                        className="flex items-center gap-4"
+                                                                    >
+                                                                        {Array.isArray(share) && (
+                                                                            <Pie
+                                                                                share={share}
+                                                                                hue={hue}
+                                                                            />
+                                                                        )}
+                                                                        <p className="text-ui text-ink">
+                                                                            <strong
+                                                                                className={
+                                                                                    'font-semibold ' +
+                                                                                    hue.text
+                                                                                }
+                                                                            >
+                                                                                {value}
+                                                                            </strong>{' '}
+                                                                            {text}
+                                                                        </p>
+                                                                    </li>
+                                                                )
                                                         )}
                                                     </ul>
                                                 )}
