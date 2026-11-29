@@ -96,7 +96,9 @@ export const speakers = [
         org: 'Nutrition Fellowship',
         team: true,
         photo: '/speakers/namrata-shakya.jpg',
-        zoom: 1.25,
+        // A tall portrait. Center the circle on the face.
+        focus: '47% 30%',
+        zoom: 1.75,
         bio: [
             'Namrata Shakya holds a Bachelor’s degree in Food Technology and is pursuing a Master’s in Food and Nutrition at the Central Department of Home Science, Tribhuvan University, Nepal, and also works as a nutrition fellow at the Nutrition Fellowship. Her work bridges food product development and applied nutrition. Alongside her academic and analytical work, she is an entrepreneur producing nutritious traditional Newari food that brings cultural heritage and nutritional value into convenient modern formats.',
         ],

@@ -176,7 +176,7 @@ function BioDialog({ person, onClose }) {
             onClose={onClose}
             onClick={(event) => event.target === ref.current && onClose()}
             className={
-                'm-auto max-h-[88dvh] w-[min(42rem,calc(100vw-2rem))] animate-pop flex-col ' +
+                'm-auto max-h-[88dvh] w-[min(52rem,calc(100vw-2rem))] animate-pop flex-col ' +
                 'border border-line bg-surface p-0 text-ink backdrop:bg-ink/60 open:flex'
             }
         >
@@ -193,9 +193,9 @@ function BioDialog({ person, onClose }) {
                     >
                         <X size={22} aria-hidden="true" />
                     </button>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-16 pt-8 md:px-12 md:pb-12 md:pt-10">
+                    <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-20 pt-12 md:px-16 md:pb-16 md:pt-14">
                         {/* The photo and the name sit in the middle, above the bio. */}
-                        <div className="flex flex-col items-center gap-6 text-center">
+                        <div className="flex flex-col items-center gap-7 text-center">
                             <Photo
                                 person={person}
                                 className="w-36 shrink-0 ring-offset-surface"
@@ -215,8 +215,8 @@ function BioDialog({ person, onClose }) {
                         {/* One size for every paragraph, with a long line height to read easily. */}
                         <div
                             className={
-                                'mx-auto mt-8 max-w-[58ch] space-y-5 border-t border-line pt-8 ' +
-                                'text-[1rem] leading-[1.75] text-ink md:text-[1.0625rem]'
+                                'mx-auto mt-10 max-w-[64ch] space-y-6 border-t border-line pt-10 ' +
+                                'text-[1rem] leading-[1.8] text-ink md:text-[1.0625rem]'
                             }
                         >
                             {person.bio.map((paragraph, index) => (
