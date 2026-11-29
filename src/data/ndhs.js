@@ -1,6 +1,6 @@
 // Nutrition numbers for Nepal. The chat function and the chat charts both read this file.
-// Every number comes from the NDHS 2022 Key Indicators Report: Table 12 and Figure 6 (child growth)
-// and Table 14 and section 3.13 (child anemia).
+// Every number comes from the NDHS 2022 Key Indicators Report: Table 12 and Figure 6 (child growth),
+// Table 14 (child anemia), Table 15 (women's anemia) and section 3.13 (anemia trends).
 // Add a number only after you read it in the source.
 
 export const NDHS_URL = 'https://dhsprogram.com/pubs/pdf/PR142/PR142.pdf';
@@ -249,6 +249,89 @@ export const charts = {
             { label: 'Middle', value: 19.2 },
             { label: 'Fourth', value: 17.0 },
             { label: 'Highest', value: 11.7 },
+        ],
+    },
+
+    women_anemia_stages: {
+        title: 'Women age 15 to 49 with anemia, by stage, 2022',
+        note: 'Not pregnant: mild 11.0 to 11.9 g/dL, moderate 8.0 to 10.9, severe below 8.0. Pregnant: mild 10.0 to 10.9, moderate 7.0 to 9.9, severe below 7.0. Total 34.0%.',
+        rows: [
+            { label: 'Mild', value: 18.4 },
+            { label: 'Moderate', value: 14.5 },
+            { label: 'Severe', value: 1.0 },
+        ],
+    },
+    women_anemia_trend: {
+        title: 'Women age 15 to 49 with anemia, by survey year',
+        note: 'Anemia rose to 2016, then fell. The 2011 figure is not in this report.',
+        rows: [
+            { label: '2006', value: 36 },
+            { label: '2016', value: 41 },
+            { label: '2022', value: 34 },
+        ],
+    },
+    women_anemia_province: {
+        title: 'Women age 15 to 49 with anemia, by province, 2022',
+        note: 'Highest in orange.',
+        rows: [
+            { label: 'Madhesh', value: 52.4 },
+            { label: 'Lumbini', value: 44.4 },
+            { label: 'Province 1', value: 27.6 },
+            { label: 'Sudurpashchim', value: 27.3 },
+            { label: 'Gandaki', value: 25.1 },
+            { label: 'Bagmati', value: 23.1 },
+            { label: 'Karnali', value: 21.2 },
+        ],
+    },
+    women_anemia_age: {
+        title: 'Women with anemia, by age, 2022',
+        note: 'The youngest women have the most anemia.',
+        rows: [
+            { label: '15 to 19 years', value: 39.4 },
+            { label: '20 to 29 years', value: 34.5 },
+            { label: '30 to 39 years', value: 30.2 },
+            { label: '40 to 49 years', value: 33.5 },
+        ],
+    },
+    women_anemia_zone: {
+        title: 'Women age 15 to 49 with anemia, by ecological zone, 2022',
+        note: 'Highest in orange.',
+        rows: [
+            { label: 'Terai', value: 45.3 },
+            { label: 'Mountain', value: 23.0 },
+            { label: 'Hill', value: 20.0 },
+        ],
+    },
+    women_anemia_wealth: {
+        title: 'Women age 15 to 49 with anemia, by wealth group, 2022',
+        note: 'Anemia is lowest in the poorest group.',
+        rows: [
+            { label: 'Lowest', value: 25.7 },
+            { label: 'Second', value: 35.4 },
+            { label: 'Middle', value: 41.2 },
+            { label: 'Fourth', value: 37.1 },
+            { label: 'Highest', value: 29.7 },
+        ],
+    },
+    women_anemia_ethnic_group: {
+        title: 'Women age 15 to 49 with anemia, by ethnic group, 2022',
+        note: 'The report hides the group "Others": too few women.',
+        rows: [
+            { label: 'Muslim', value: 50.0 },
+            { label: 'Madhesi', value: 48.4 },
+            { label: 'Dalit', value: 36.3 },
+            { label: 'Janajati', value: 31.4 },
+            { label: 'Brahmin/Chhetri', value: 25.6 },
+        ],
+    },
+    women_anemia_education: {
+        title: 'Women age 15 to 49 with anemia, by education, 2022',
+        note: 'Basic is grade 1 to 8. Secondary is grade 9 to 12.',
+        rows: [
+            { label: 'No education', value: 38.3 },
+            { label: 'Basic', value: 33.5 },
+            { label: 'Secondary', value: 32.8 },
+            { label: 'More than secondary', value: 24.3 },
         ],
     },
 };

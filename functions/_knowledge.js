@@ -30,6 +30,17 @@ CHILD ANEMIA, children 6 to 59 months, NDHS 2022 (source A, Table 14 and section
 - By sex: male 43.9%, female 42.7%. By residence: urban 43.7%, rural 42.7%. These gaps are small.
 - Anemia is not highest in the poorest group.
 
+WOMEN'S ANEMIA, women age 15 to 49, NDHS 2022 (source A, Table 15 and section 3.13.2)
+- Any anemia: below 12.0 g/dL for a woman who is not pregnant, below 11.0 g/dL for a pregnant woman. Levels are adjusted for altitude and smoking.
+- Stages, not pregnant: mild 11.0 to 11.9 g/dL, moderate 8.0 to 10.9 g/dL, severe below 8.0 g/dL.
+- Stages, pregnant: mild 10.0 to 10.9 g/dL, moderate 7.0 to 9.9 g/dL, severe below 7.0 g/dL.
+- 34.0% of women are anemic: 18.4% mild, 14.5% moderate, 1.0% severe. 7,329 women were tested.
+- Trend: 36% in 2006, 41% in 2016, 34% in 2022.
+- Pregnant women: 32.7% anemic (20.2% mild, 12.4% moderate, 0.2% severe). Women who are not pregnant: 34.0%.
+- By residence: urban 33.8%, rural 34.2%. This gap is small.
+- By number of living children: none 36.0%, one 31.3%, two or three 32.9%, four or five 36.2%, six or more 36.4%.
+- Anemia in women is lowest in the poorest wealth group and highest in the middle group.
+
 CHARTS the chat can draw (same numbers)
 ${chartFacts()}
 
