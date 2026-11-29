@@ -1,8 +1,8 @@
 // Cloudflare Pages Function: POST /api/chat. The browser never sees the API key.
-// Set the secret ANTHROPIC_API_KEY in the Pages project (Settings, Variables and Secrets).
+// Set the secret GROQ_API_KEY in the Pages project (Settings, Variables and Secrets).
 // Without the key this answers 503 and the chat shows its "not available" message.
 
-const MODEL = 'claude-haiku-5-5';
+const MODEL = 'openai/gpt-oss-120b';
 const MAX_MESSAGES = 12;
 const MAX_CHARS = 600;
 
@@ -36,7 +36,7 @@ const valid = (messages) =>
     );
 
 export async function onRequestPost({ request, env }) {
-    if (!env.ANTHROPIC_API_KEY) {
+    if (!env.GROQ_API_KEY) {
         return json({ error: 'not_configured' }, 503);
     }
 
@@ -50,18 +50,21 @@ export async function onRequestPost({ request, env }) {
         return json({ error: 'bad_request' }, 400);
     }
 
-    const upstream = await fetch('https://api.anthropic.com/v1/messages', {
+    const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
-            'x-api-key': env.ANTHROPIC_API_KEY,
-            'anthropic-version': '2023-06-01',
+            Authorization: `Bearer ${env.GROQ_API_KEY}`,
             'content-type': 'application/json',
         },
         body: JSON.stringify({
             model: MODEL,
-            max_tokens: 400,
-            system: SYSTEM,
-            messages: body.messages.map(({ role, content }) => ({ role, content })),
+            // The model thinks first. The token limit covers the thinking and the answer.
+            reasoning_effort: 'low',
+            max_completion_tokens: 800,
+            messages: [
+                { role: 'system', content: SYSTEM },
+                ...body.messages.map(({ role, content }) => ({ role, content })),
+            ],
         }),
     });
     if (!upstream.ok) {
@@ -69,6 +72,6 @@ export async function onRequestPost({ request, env }) {
     }
 
     const data = await upstream.json();
-    const reply = data.content?.find((part) => part.type === 'text')?.text;
+    const reply = data.choices?.[0]?.message?.content?.trim();
     return reply ? json({ reply }) : json({ error: 'upstream' }, 502);
 }
