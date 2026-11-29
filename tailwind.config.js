@@ -12,7 +12,8 @@ module.exports = {
       "chart-pos-strong": "#265728", "chart-pos": "#7DB56A", "chart-neutral": "#CFCBBE",
       "chart-neg": "#E8A46C", "chart-neg-strong": "#B8561B",
     },
-    borderRadius: { none: "0px", DEFAULT: "0px" },
+    // Square corners everywhere, except the round speaker photos.
+    borderRadius: { none: "0px", DEFAULT: "0px", full: "9999px" },
     boxShadow: { none: "none" },
     fontFamily: {
       sans: ['"Public Sans Variable"', '"Public Sans Fallback"', "system-ui", "sans-serif"],
