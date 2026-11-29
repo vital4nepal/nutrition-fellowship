@@ -42,8 +42,6 @@ const facts = [
     },
 ];
 
-const pillars = ['Celebrate', 'Convene', 'Coach', 'Collaborate', 'Connect'];
-
 const tabs = [
     {
         id: 'vision',
@@ -57,11 +55,6 @@ const tabs = [
                 <p className="max-w-[65ch] text-body text-muted">
                     “Bound by Purpose, United for Nutrition.”
                 </p>
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-ui font-semibold text-green">
-                    {pillars.map((pillar) => (
-                        <li key={pillar}>{pillar}</li>
-                    ))}
-                </ul>
             </div>
         ),
     },
