@@ -1,7 +1,8 @@
 // The people of D4N 2026 Learning Session 1C. The order of the speakers follows the session
 // graphic. `role` and `org` are the two short lines under the name. `bio` is a list of
 // paragraphs, shown in the window that "Read bio" opens (text of "Speakers Profile.docx").
-// `photo` is a file in public/speakers/. `focus` moves the round crop to the face.
+// `photo` is a file in public/speakers/. `focus` and `zoom` bring the face to the same size
+// in the round crop (optional: the defaults are the top of the photo, no zoom).
 // `team: true` marks a Nutrition Fellowship team member: the page lists the speakers
 // first, then the team.
 export const speakers = [
@@ -10,8 +11,9 @@ export const speakers = [
         role: 'Director',
         org: 'Bhutan Health Trust Fund',
         photo: '/speakers/gyambo-sithey.jpg',
-        // The photo shows the whole person. Move the circle up to the face.
-        focus: '50% 20%',
+        // The photo shows the whole person. Zoom in on the face.
+        focus: '50% 22%',
+        zoom: 1.9,
         bio: [
             'Dr. Gyambo Sithey is the Director of the Bhutan Health Trust Fund and Founder of The Centre for Research Initiatives in Bhutan. With over 15 years of experience in food and nutrition, health policy, resource mobilization, and program management, he previously served as Bhutan’s National Nutrition Program Manager and held roles with WHO SEARO and the World Bank. He has also consulted for organizations including Save the Children and Health Equity Matters on food and nutrition security, childcare policy, and program evaluation. Dr. Sithey holds a PhD in Public Health from the University of Sydney, an MPA from the University of Canberra, and an MSc in Nutrition for Development from Mahidol University, with peer-reviewed publications on non-communicable diseases, nutrition, and Gross National Happiness.',
         ],
@@ -36,7 +38,7 @@ export const speakers = [
         ],
     },
     {
-        name: 'Dr. Sanam Iram Soomro',
+        name: 'Dr. Sanam Soomro',
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'Aga Khan University, Pakistan',
         photo: '/speakers/sanam-soomro.jpg',
@@ -51,6 +53,7 @@ export const speakers = [
         role: 'Deputy Dean',
         org: 'James P Grant School of Public Health, BRAC University, Bangladesh',
         photo: '/speakers/malay-kanti-mridha.jpg',
+        zoom: 1.2,
         bio: [
             'Dr. Malay Kanti Mridha is a Professor of the BRAC James P Grant School of Public Health of BRAC University, Dhaka, Bangladesh. He is an internationally recognized scientist and leader in public health, non-communicable diseases, and nutrition. He has a unique combination of expertise in medicine, public health, epidemiology, non-communicable diseases, public health nutrition, public health studies and programs, training, teaching, academic supervision. He is also leading a research center of excellence for non-communicable diseases and nutrition. With co-authors, he published more than 134 original research articles and research reports.',
             'As the founding Director of the research center of excellence for non-communicable diseases and nutrition of BRAC University, he is currently in charge of implementing a comprehensive research agenda to control and prevent non-communicable diseases and malnutrition in Bangladesh and the global South.',
@@ -71,6 +74,8 @@ export const speakers = [
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'MMIHS, Nepal',
         photo: '/speakers/rajon-shrestha.jpg',
+        focus: '52% 30%',
+        zoom: 1.7,
         bio: [
             'Rajon Shrestha is a Public Health student at the Manmohan Memorial Institute of Health Sciences (MMIHS), Nepal and serves as a Program Officer for the Nutrition Fellowship. In this role, he coordinates with fellows, students, and partner institutions while managing fellowship communications and collaborative initiatives. His work in nutrition focuses on facilitating data camps and capacity-building sessions, conducting data analysis, contributing to regional pulse survey.',
         ],
@@ -91,6 +96,7 @@ export const speakers = [
         org: 'Nutrition Fellowship',
         team: true,
         photo: '/speakers/namrata-shakya.jpg',
+        zoom: 1.25,
         bio: [
             'Namrata Shakya holds a Bachelor’s degree in Food Technology and is pursuing a Master’s in Food and Nutrition at the Central Department of Home Science, Tribhuvan University, Nepal, and also works as a nutrition fellow at the Nutrition Fellowship. Her work bridges food product development and applied nutrition. Alongside her academic and analytical work, she is an entrepreneur producing nutritious traditional Newari food that brings cultural heritage and nutritional value into convenient modern formats.',
         ],
