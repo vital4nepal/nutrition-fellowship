@@ -5,9 +5,25 @@ import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs';
 export { chartIds };
 
 export const KNOWLEDGE = `
-SOURCE A: Nepal Demographic and Health Survey 2022, Key Indicators Report, Table 14 and section 3.13. ${NDHS_URL}
+SOURCE A: Nepal Demographic and Health Survey 2022, Key Indicators Report. ${NDHS_URL}
 
-CHILD ANEMIA, children 6 to 59 months, NDHS 2022 (source A)
+CHILD GROWTH, children under 5, NDHS 2022 (source A, Table 12, Figure 6 and section 3.11)
+- Stunted: height-for-age below minus 2 SD of the WHO Child Growth Standards median. The child is short for age.
+- Wasted: weight-for-height below minus 2 SD. The child is thin. Wasting describes acute undernutrition.
+- Underweight: weight-for-age below minus 2 SD. Overweight: weight-for-height above plus 2 SD. Severe means below minus 3 SD.
+- 24.8% of children are stunted, 7.7% are wasted, 18.7% are underweight and 1.3% are overweight.
+- Severe forms: 6.0% severely stunted, 0.9% severely wasted, 3.6% severely underweight.
+- 2,765 children were measured. 2,630 had valid height-for-age data.
+- Trend in stunting: 57% in 1996, 57% in 2001, 49% in 2006, 41% in 2011, 36% in 2016, 25% in 2022.
+- Trend in wasting: 15% in 1996, 11% in 2001, 13% in 2006, 11% in 2011, 10% in 2016, 8% in 2022.
+- Overweight was steady at 1% from 1996 to 2022. The report gives no trend for underweight.
+- Government targets, as the report cites them (National Planning Commission 2020): stunting at or below 29% by 2022 and at or below 15% by 2030. Wasting 7% by 2022 and 4% by 2030.
+- By sex: stunting male 24.7%, female 25.0%. Wasting male 8.5%, female 6.9%. Underweight male 16.6%, female 20.9%.
+- By residence: stunting urban 21.5%, rural 31.0%. Wasting urban 7.9%, rural 7.5%. Underweight urban 16.9%, rural 21.9%.
+- By mother's education (no education, basic, secondary, more than secondary): wasting 10.4%, 7.6%, 6.7%, 6.7%. Underweight 29.7%, 19.5%, 13.7%, 6.9%.
+- Wasting is not highest in the poorest group.
+
+CHILD ANEMIA, children 6 to 59 months, NDHS 2022 (source A, Table 14 and section 3.13.1)
 - Stages by hemoglobin (altitude adjusted): mild 10.0 to 10.9 g/dL, moderate 7.0 to 9.9 g/dL, severe below 7.0 g/dL. Any anemia is below 11.0 g/dL.
 - 43.4% of children are anemic. 2,344 children were tested.
 - Trend: 48% in 2006, 53% in 2016, 43% in 2022. The trend was not steady.
