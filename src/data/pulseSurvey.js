@@ -46,25 +46,20 @@ export const themes = [
         title: 'Policy and program awareness',
         kind: 'stats',
         stats: [
-            // `share` as `[filled, total]` draws a pie beside the text.
-            // A percent shows as the number only.
             {
                 id: 'who-targets',
                 value: 'Only 51%',
-                share: 51,
                 text: 'were aware of World Health Assembly nutrition targets',
             },
             // The survey sheets agree: 116 of 376 students answered yes.
             {
                 id: 'sdg-track',
                 value: '1 in 3',
-                share: [1, 3],
                 text: 'think their country is on track for the nutrition SDGs',
             },
             {
                 id: 'programme',
                 value: 'Only 1 in 4',
-                share: [1, 4],
                 text: 'have exposure to a government nutrition program',
             },
         ],
@@ -79,13 +74,11 @@ export const themes = [
             {
                 id: 'job-confidence',
                 value: 'Only 53%',
-                share: [53, 100],
                 text: 'feel confident of landing a nutrition job',
             },
             {
                 id: 'job-status',
                 value: '4 out of 10',
-                share: [4, 10],
                 text: 'are working or looking for work',
             },
         ],

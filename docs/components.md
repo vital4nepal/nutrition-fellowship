@@ -15,7 +15,7 @@ All components are in `src/components/`, except the parts that only the home pag
 
 ## Home page sections
 
-`src/App.js` holds the hero slideshow (with `Collage` and `Clip`), the survey cards (with `SkillStats` and `Pie`), the D4N 2026 Learning Lab, the initiatives, the document list and the updates block. The sections with their own state have their own file.
+`src/App.js` holds the hero slideshow (with `Collage` and `Clip`), the survey cards (with `SkillStats`; the other two cards show each figure as large type), the D4N 2026 Learning Lab, the initiatives, the document list and the updates block. The sections with their own state have their own file.
 
 | File | Section |
 | --- | --- |
