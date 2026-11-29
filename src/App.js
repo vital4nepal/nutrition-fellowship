@@ -24,7 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import Thoughts from './components/Thoughts';
-import Speakers from './components/Speakers';
+import SpeakersPage, { SpeakersPreview } from './components/SpeakersPage';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -1099,7 +1099,7 @@ function App() {
                                         </figcaption>
                                     </figure>
                                 </div>
-                                <Speakers />
+                                <SpeakersPreview />
                             </Section>
 
                             <Section name="initiatives" id="initiatives">
@@ -1280,6 +1280,14 @@ function App() {
                     element={
                         <Page>
                             <ContactPage />
+                        </Page>
+                    }
+                />
+                <Route
+                    path="/d4n-speakers"
+                    element={
+                        <Page>
+                            <SpeakersPage />
                         </Page>
                     }
                 />

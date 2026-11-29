@@ -20,6 +20,7 @@ Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
   the initiatives, the document list, Events, the updates block and Thoughts. Most of them are in `App.js`.
 - `/initiatives/:id` renders `InitiativePage`. `/chapters/:id` renders `ChapterPage`.
 - `ChapterPage` loads `ChapterMap` with `React.lazy`. Leaflet and the border data are in that chunk, so the home page does not load them.
+- `/d4n-speakers` renders `SpeakersPage`. The D4N section links to it from `SpeakersPreview`.
 - `/resources` renders `ResourcesPage`. `/resources/:id` renders `ResourcePage` and `/events/:id` renders `EventPage`. Both are in `ContentPage.js`.
 - The files from Google Drive live in `public/resources/`. The two report PDFs live in `public/document_pdfs/`. No link on the site opens a Drive folder as the main action.
 - `/nutrition-dashboard` renders `ExternalRedirect`, which sends the visitor to the dashboard site. Cloudflare Pages does the same for a direct visit, from `public/_redirects`.
