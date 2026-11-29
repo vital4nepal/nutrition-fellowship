@@ -97,6 +97,9 @@ export async function onRequestPost({ request, env }) {
             }
             return '';
         })
+        // The model writes ranges and compounds with Unicode dashes. The site text has none.
+        .replace(/(\d)\s*[‐-―]\s*(\d)/g, '$1 to $2')
+        .replace(/[‐-―]/g, '-')
         .trim();
     return reply ? json({ reply, charts }) : json({ error: 'upstream' }, 502);
 }
