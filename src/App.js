@@ -24,6 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import Thoughts from './components/Thoughts';
+import LiveNow, { RegisterLink } from './components/LiveNow';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -701,6 +702,7 @@ function App() {
                                                 '[&_:focus-visible]:outline-paper'
                                             }
                                         >
+                                            <LiveNow onDark className="mb-2 text-paper" />
                                             <h2 className="text-sub">D4N 2026 Learning Lab</h2>
                                             <p className="mt-3 text-body text-paper/90">
                                                 {d4n.theme}
@@ -715,10 +717,8 @@ function App() {
                                                     'gap-y-2 pt-4'
                                                 }
                                             >
-                                                <a
-                                                    href={d4n.registerHref}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                <RegisterLink
+                                                    onDark
                                                     // The green fill would match this dark card.
                                                     className={
                                                         'inline-flex min-h-11 items-center ' +
@@ -729,7 +729,7 @@ function App() {
                                                 >
                                                     Register
                                                     <ArrowUpRight size={18} aria-hidden="true" />
-                                                </a>
+                                                </RegisterLink>
                                                 <a href="/#d4n" className={cardLink}>
                                                     Details
                                                     <ArrowDown size={18} aria-hidden="true" />
@@ -981,15 +981,11 @@ function App() {
                                             ))}
                                         </ul>
 
-                                        <a
-                                            href={d4n.registerHref}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className={`mt-6 ${primaryButton}`}
-                                        >
+                                        <LiveNow className="mt-6 text-accent" />
+                                        <RegisterLink className={`mt-3 ${primaryButton}`}>
                                             Register
                                             <ArrowUpRight size={18} aria-hidden="true" />
-                                        </a>
+                                        </RegisterLink>
                                         <p className="mt-4 text-meta text-muted">
                                             For more information, contact us at:{' '}
                                             <a

@@ -40,6 +40,10 @@ module.exports = {
         chat: { from: { opacity: "0", transform: "translateY(16px) scale(0.92)" }, to: { opacity: "1", transform: "none" } },
         pop: { from: { opacity: "0", transform: "translateY(8px)" }, to: { opacity: "1", transform: "none" } },
         swap: { from: { opacity: "0", transform: "rotate(-90deg) scale(0.5)" }, to: { opacity: "1", transform: "none" } },
+        // The glow of the Register button while the event runs.
+        glow: { "0%": { boxShadow: "0 0 0 0 rgba(165, 202, 142, 0.7)" }, "70%, 100%": { boxShadow: "0 0 0 14px rgba(165, 202, 142, 0)" } },
+        // The glow of the green Register button on the light page.
+        glowgreen: { "0%": { boxShadow: "0 0 0 0 rgba(38, 87, 40, 0.5)" }, "70%, 100%": { boxShadow: "0 0 0 14px rgba(38, 87, 40, 0)" } },
       },
       animation: {
         menu: "menu 160ms cubic-bezier(0.2, 0, 0, 1)",
@@ -48,6 +52,8 @@ module.exports = {
         chat: "chat 240ms cubic-bezier(0.2, 0, 0, 1) both",
         pop: "pop 220ms cubic-bezier(0.2, 0, 0, 1) both",
         swap: "swap 220ms cubic-bezier(0.2, 0, 0, 1) both",
+        glow: "glow 1.8s ease-out infinite",
+        glowgreen: "glowgreen 1.8s ease-out infinite",
       },
     },
   },

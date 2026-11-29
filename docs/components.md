@@ -23,6 +23,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `Events.js` | Recent events row. It scrolls sideways and each card links to `/events/:id` |
 | `EntryList.js` | The upcoming events and announcements lists |
 | `Thoughts.js` | Contact form, sent to Web3Forms |
+| `LiveNow.js` | `useLive` (true from `d4n.labStart` to `d4n.labEnd`, checked every 30 seconds), `LiveNow` (the pulsing "Happening now" mark) and `RegisterLink` (the Register link, with a glowing ring while live). Outside the event hours the page looks as before |
 | `Ticker.js` | `useTicker`: the count-up of the figures |
 
 ## Pages

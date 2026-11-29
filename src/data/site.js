@@ -76,6 +76,9 @@ export const d4n = {
     conferenceDates: '30 November to 3 December 2026',
     labDate: '30 November 2026',
     labTime: '13:45 to 15:00 (LKT)',
+    // The same hours as labTime, for the "Happening now" mark. LKT is UTC+05:30.
+    labStart: '2026-11-30T13:45:00+05:30',
+    labEnd: '2026-11-30T15:00:00+05:30',
     venue: 'Shangri-La Hotel, Colombo, Sri Lanka',
 };
 
