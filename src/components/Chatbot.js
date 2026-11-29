@@ -1,8 +1,8 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { MessageCircle, Maximize2, Minimize2, SendHorizontal, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, MessageCircle, Maximize2, Minimize2, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { charts, NDHS_URL } from '../data/ndhs';
-import { textLink } from './ui';
+import { prefersReducedMotion, textLink } from './ui';
 
 const STARTERS = [
     'What are the stages of child anemia in Nepal?',
@@ -78,6 +78,70 @@ function withLinks(text) {
     );
 }
 
+const TYPE_MS = 16;
+// The longest answer takes about 1.6 seconds to type.
+const TYPE_STEPS = 100;
+
+/**
+ * One answer from the chat. A new answer types out, then its charts appear.
+ * The text is complete and checked before it types, so the typing is only for the eye.
+ * A visitor who asks for reduced motion sees the whole answer at once.
+ */
+function Answer({ content, charts: chartIds, fresh, innerRef }) {
+    const animate = fresh && !prefersReducedMotion();
+    const [shown, setShown] = useState(animate ? 0 : content.length);
+
+    useEffect(() => {
+        if (shown >= content.length) {
+            return undefined;
+        }
+        const step = Math.max(2, Math.ceil(content.length / TYPE_STEPS));
+        const timer = setTimeout(() => setShown(shown + step), TYPE_MS);
+        return () => clearTimeout(timer);
+    }, [shown, content]);
+
+    return (
+        <>
+            <p
+                ref={innerRef}
+                className="max-w-[90%] animate-pop self-start whitespace-pre-wrap border border-line bg-paper px-3 py-2 text-ink"
+            >
+                {/* The typed part is for the eye. A screen reader gets the whole answer once. */}
+                <span aria-hidden="true">{withLinks(content.slice(0, shown))}</span>
+                <span className="sr-only">{content}</span>
+            </p>
+            {shown >= content.length && chartIds.map((id) => <ChatChart key={id} id={id} />)}
+        </>
+    );
+}
+
+/** The steps the function reports while it works. Done steps get a check, the last one pulses. */
+function Steps({ steps }) {
+    return (
+        <ul className="flex flex-col gap-1 self-start text-meta text-muted" aria-live="polite">
+            {steps.map((step, index) => {
+                const current = index === steps.length - 1;
+                return (
+                    <li key={step} className="flex items-center gap-2">
+                        {current ? (
+                            <span
+                                aria-hidden="true"
+                                className="h-2 w-2 animate-pulse [border-radius:9999px] bg-accent"
+                            />
+                        ) : (
+                            <Check size={14} aria-hidden="true" className="text-green" />
+                        )}
+                        <span className={current ? 'text-ink' : ''}>
+                            {step}
+                            {current ? '...' : ''}
+                        </span>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
+
 const failure = (
     <>
         The chat is not available now. Please use the{' '}
@@ -100,6 +164,8 @@ function Chatbot() {
     const [messages, setMessages] = useState([]);
     const [failed, setFailed] = useState(false);
     const [sending, setSending] = useState(false);
+    // The steps of the answer being made, as the function reports them.
+    const [steps, setSteps] = useState([]);
     const inputRef = useRef(null);
     const buttonRef = useRef(null);
     const endRef = useRef(null);
@@ -146,31 +212,70 @@ function Chatbot() {
         const next = [...messages, { role: 'user', content: text }];
         setMessages(next);
         setFailed(false);
+        setSteps([]);
         setSending(true);
 
         // AbortSignal.timeout is missing in Safari 15, which the browserslist still targets.
+        // The limit covers a second try after a number did not match.
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 25000);
+        const timer = setTimeout(() => controller.abort(), 60000);
         try {
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: next }),
+                body: JSON.stringify({
+                    messages: next.map(({ role, content }) => ({ role, content })),
+                }),
                 signal: controller.signal,
             });
-            const result = res.ok ? await res.json() : null;
+            if (!res.ok || !res.body) {
+                throw new Error('chat failed');
+            }
+            // The reply is lines of JSON: `step` lines, then one line with the reply or an error.
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let result = null;
+            const handle = (line) => {
+                if (!line.trim()) {
+                    return;
+                }
+                const part = JSON.parse(line);
+                if (part.step) {
+                    setSteps((list) => [...list, part.step]);
+                } else {
+                    result = part;
+                }
+            };
+            for (;;) {
+                const { done, value } = await reader.read();
+                buffer += decoder.decode(value, { stream: !done });
+                const lines = buffer.split('\n');
+                buffer = lines.pop();
+                lines.forEach(handle);
+                if (done) {
+                    handle(buffer);
+                    break;
+                }
+            }
             if (!result?.reply) {
                 throw new Error('chat failed');
             }
             setMessages([
                 ...next,
-                { role: 'assistant', content: result.reply, charts: result.charts ?? [] },
+                {
+                    role: 'assistant',
+                    content: result.reply,
+                    charts: result.charts ?? [],
+                    fresh: true,
+                },
             ]);
         } catch {
             setFailed(true);
         } finally {
             clearTimeout(timer);
             setSending(false);
+            setSteps([]);
         }
     };
 
@@ -249,25 +354,27 @@ function Chatbot() {
                                 ))}
                             </ul>
                         )}
-                        {messages.map(({ role, content, charts = [] }, index) => (
-                            <Fragment key={index}>
+                        {messages.map(({ role, content, charts: chartIds = [], fresh }, index) => {
+                            const last = index === messages.length - 1;
+                            return role === 'assistant' ? (
+                                <Answer
+                                    key={index}
+                                    content={content}
+                                    charts={chartIds}
+                                    fresh={fresh}
+                                    innerRef={last ? answerRef : null}
+                                />
+                            ) : (
                                 <p
-                                    ref={index === messages.length - 1 ? answerRef : null}
-                                    className={
-                                        'max-w-[90%] animate-pop whitespace-pre-wrap px-3 py-2 ' +
-                                        (role === 'user'
-                                            ? 'self-end bg-green text-paper'
-                                            : 'self-start border border-line bg-paper text-ink')
-                                    }
+                                    key={index}
+                                    ref={last ? answerRef : null}
+                                    className="max-w-[90%] animate-pop self-end whitespace-pre-wrap bg-green px-3 py-2 text-paper"
                                 >
-                                    {role === 'assistant' ? withLinks(content) : content}
+                                    {content}
                                 </p>
-                                {charts.map((id) => (
-                                    <ChatChart key={id} id={id} />
-                                ))}
-                            </Fragment>
-                        ))}
-                        {sending && <p className="self-start text-muted">Thinking...</p>}
+                            );
+                        })}
+                        {sending && <Steps steps={steps.length ? steps : ['Thinking']} />}
                         {failed && (
                             <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
                                 {failure}
