@@ -19,8 +19,8 @@ const photo = (dir, name, alt) => {
 
 export const resources = [
     {
-        id: 'jan-17-documents',
-        title: 'Jan 17 Documents',
+        id: 'second-meet',
+        title: '2nd Nutrition Fellowship for Nepal Meet',
         date: '17 January 2025',
         description:
             'The 2nd Nutrition Fellowship for Nepal Meet: the agenda, the profiles and the photos.',
