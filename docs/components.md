@@ -50,16 +50,18 @@ The code is plain JavaScript. Imports are relative, with no alias.
 | Folder or file | What it holds |
 | --- | --- |
 | `index.js` | The lazy entry: providers, the `.nf-dashboard` wrapper, the sub-navigation and the routes |
-| `pages/` | `Index`, `Output`, `Impact`, `About`, `Profile`, `Chat`, `DataImport`, `TechnicalSpecs`, `N4GDashboard`, `NotFound` |
-| `components/Layout/` | `Navbar` (the sub-navigation) and `PageWrapper` |
-| `components/Dashboard/` | Charts and cards: `IndicatorChart`, `OutputChart`, `ProgressBar`, `MetricCard` |
-| `components/ui/` | The shadcn parts the pages use: `alert`, `button`, `card`, `input`, `select`, `sonner`, `table`, `tabs`, `toast`, `toaster`, `tooltip`, `Modal` |
+| `pages/` | One file for each route: `Index`, `Output`, `Impact`, `About`, `Profile`, `Chat`, `DataImport`, `TechnicalSpecs`, `N4GDashboard`, `NotFound` |
+| `components/layout/` | `SubNav` (the one local navigation) and `PageWrapper` (title and page width) |
+| `components/charts/` | Charts and cards: `IndicatorChart`, `OutputChart`, `ProgressBar`, `MetricCard` |
+| `components/maps/` | `StaticMap` and `MapLegend`: the drawn province and country placeholders |
+| `components/ui/` | The primitives the pages use: `alert`, `button`, `card`, `select`, `table`, `tabs`, `toast`, `toaster`, `modal`, `info-button` |
 | `context/DataContext.js` | `DataProvider` and `useData`: the chart data and the spreadsheet import |
-| `data/` | Sample indicator data. `monthlyIndicators.js` reads `assets/sample_nutrition_data.csv` |
-| `utils/` | `excelProcessor` (xlsx import and template), `reportGenerator` (PDF report), `testDataGenerator` |
-| `assets/maps/` | `StaticMap` and `MapLegend`: the drawn province and country placeholders |
-| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`) |
-| `styles/` | `dashboard.css` (scoped base rules) and `tabs-fix.css` |
+| `data/` | Sample indicator data. `monthlyIndicators.js` reads `sample_nutrition_data.csv` in the same folder |
+| `hooks/` | `usePageTitle`, `use-mobile`, `use-toast` |
+| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`), `chartColors.js`, `excelProcessor` (xlsx import and template), `reportGenerator` (PDF report), `testDataGenerator` |
+| `styles/` | `dashboard.css`: the scoped base rules |
+
+The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.config.js`. It copies the site tokens. `lib/chartColors.js` holds the same colors as strings for Recharts.
 
 ## Slideshow rules
 

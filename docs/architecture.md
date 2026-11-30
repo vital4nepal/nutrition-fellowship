@@ -63,12 +63,15 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 ## Nutrition Dashboard
 
 - The dashboard is a port of the `nutrition-dashboard-vision` app. It lives in `src/dashboard/`, in plain JavaScript, and it has its own routes, data and providers.
-- `src/dashboard/index.js` is the lazy entry. It wraps the pages in `DataProvider`, `TooltipProvider` and the toasters, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
-- The site header and footer surround the dashboard. `components/Layout/Navbar.js` is only the sub-navigation, sticky under the site header.
+- `src/dashboard/index.js` is the lazy entry. It wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
+- The site header and footer surround the dashboard. The site header is the main navigation. `components/layout/SubNav.js` is the only local navigation: one row of links under the header, scrolling sideways on a phone, with `aria-current="page"` on the current link. The dashboard has no brand or logo of its own.
+- `PageWrapper` uses the same width and side padding as the site header, so the dashboard lines up with it.
+- The dashboard uses the site look: paper background, `surface` cards with a thin `line` border, serif headings, square corners, no shadow, no text under 15px, and 44px touch targets.
 - Imported data lives in `DataProvider` state. It resets when the visitor leaves `/nutrition-dashboard`.
 - Styles never cross over:
   - The dashboard has its own Tailwind config, `tailwind.dashboard.config.js`, with the `important: '.nf-dashboard'` selector and no preflight. `src/dashboard/styles/dashboard.css` loads it with `@config`.
-  - The entry renders everything inside `<div class="nf-dashboard">`. The CSS variables, the border color, the heading reset and `tabs-fix.css` are all scoped to that class.
+  - The entry renders everything inside `<div class="nf-dashboard">`. The base color, the border color and the heading rule are all scoped to that class.
+  - The tokens in `tailwind.dashboard.config.js` copy `tailwind.config.js`. Change both files together.
   - `tailwind.config.js` skips `src/dashboard/**`, so the site stylesheet never holds dashboard classes.
   - A Radix portal must render inside the wrapper. `lib/portal.js` gives `SelectContent` the wrapper as its container.
 - The only unscoped rule in the dashboard CSS is the block of `--tw-*` defaults. Their values match the site defaults.
