@@ -16,7 +16,7 @@ import { resources } from '../data/resources';
 import { DocumentList } from './ContentPage';
 import { PhotoSlideshow } from './Slideshow';
 import NotFound from './NotFound';
-import { SectionTitle, useDocumentTitle } from './ui';
+import { BackLink, SectionTitle, useDocumentTitle } from './ui';
 
 // Same order as `goals` and `steps` in the data file.
 const goalIcons = [Database, Gauge, Flag, Target, PenLine];
@@ -54,7 +54,8 @@ export function InitiativePage() {
     const resource = resources.find((item) => item.id === resourceId);
     return (
         <article className="text-ui">
-            <SectionTitle as="h1" className="max-w-[20ch] !leading-[1.1] lg:!text-[3rem]">
+            <BackLink />
+            <SectionTitle as="h1" className="mt-4 max-w-[20ch] !leading-[1.1] lg:!text-[3rem]">
                 {initiative.title}
             </SectionTitle>
             <p className="mt-3 max-w-[60ch] text-body font-medium text-muted">{subtitle}</p>
