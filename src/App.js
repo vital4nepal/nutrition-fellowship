@@ -726,7 +726,7 @@ function App() {
                                             className="mt-4 sm:col-span-2 lg:col-span-1"
                                         >
                                             <SectionTitle size="sidebar">
-                                                Key Highlights and Alerts
+                                                Key Highlights/Alerts
                                             </SectionTitle>
                                             <ul className="mt-4 border-t border-line">
                                                 {highlights.map((highlight) => (
