@@ -6,9 +6,13 @@ import IndicatorChart from '../components/charts/IndicatorChart';
 import { getMonthlySeries } from '../data/monthlyIndicators';
 import MetricCard from '../components/charts/MetricCard';
 import ProgressBar from '../components/charts/ProgressBar';
-import InfoButton from '../components/ui/info-button';
-import Modal from '../components/ui/modal';
-import { childNutritionInfo, maternalNutritionInfo } from '../data/infoData';
+import InfoTip from '../components/ui/info-tip';
+import {
+  childNutritionInfo,
+  maternalNutritionInfo,
+  impactIndicatorsInfo,
+  inputIndicatorsInfo,
+} from '../data/infoData';
 import { useData } from '../context/DataContext';
 
 const highlights = [
@@ -24,24 +28,16 @@ const completion = [
   { label: 'Target Achievement', percent: 62 },
 ];
 
-const SectionHeading = ({ children, label, onInfo }) => (
+const SectionHeading = ({ children, label, info }) => (
   <div className="mb-5 flex items-center gap-1">
     <h2 className="text-xl text-green lg:text-2xl">{children}</h2>
-    <InfoButton label={label} onClick={onInfo} />
+    <InfoTip label={label}>{info}</InfoTip>
   </div>
 );
 
 const Index = () => {
   usePageTitle('Dashboard Home');
   const { inputMetrics, impactMetrics } = useData();
-
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [modalContent, setModalContent] = React.useState('');
-
-  const openInfo = (content) => {
-    setModalContent(content);
-    setIsModalOpen(true);
-  };
 
   return (
     <PageWrapper>
@@ -62,7 +58,7 @@ const Index = () => {
         </section>
 
         <section className="border-t border-line pt-10">
-          <SectionHeading label="child nutrition indicators" onInfo={() => openInfo(childNutritionInfo)}>
+          <SectionHeading label="child nutrition indicators" info={childNutritionInfo}>
             Child Nutrition Indicators
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -74,7 +70,7 @@ const Index = () => {
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-12 border-t border-line pt-10 lg:grid-cols-12">
           <section className="lg:col-span-8">
-            <SectionHeading label="maternal nutrition indicators" onInfo={() => openInfo(maternalNutritionInfo)}>
+            <SectionHeading label="maternal nutrition indicators" info={maternalNutritionInfo}>
               Maternal Nutrition Indicators
             </SectionHeading>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -118,7 +114,7 @@ const Index = () => {
         </div>
 
         <section className="border-t border-line pt-10">
-          <SectionHeading label="impact indicators" onInfo={() => openInfo(childNutritionInfo)}>
+          <SectionHeading label="impact indicators" info={impactIndicatorsInfo}>
             Impact Indicators
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -136,7 +132,7 @@ const Index = () => {
         </section>
 
         <section className="border-t border-line pt-10">
-          <SectionHeading label="input indicators" onInfo={() => openInfo(childNutritionInfo)}>
+          <SectionHeading label="input indicators" info={inputIndicatorsInfo}>
             Input Indicators
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -150,10 +146,6 @@ const Index = () => {
             ))}
           </div>
         </section>
-
-        <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-          <p className="whitespace-pre-line text-muted">{modalContent}</p>
-        </Modal>
       </div>
     </PageWrapper>
   );

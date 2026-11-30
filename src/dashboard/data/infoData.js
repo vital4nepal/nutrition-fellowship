@@ -1,11 +1,11 @@
-export const childNutritionInfo = `Monitoring these key indicators for child nutrition status:
+export const childNutritionInfo =
+  'Monthly charts of weight and height checks, treatment of acute malnutrition and nutrition counseling sessions for children under five.';
 
-Weight and height measurements for under-five children
-Nutrition counseling sessions for caregivers
-Treatment of acute malnutrition cases`;
+export const maternalNutritionInfo =
+  'Monthly charts of iron-folic acid (IFA) given during antenatal care, nutrition counseling during antenatal visits and maternal weight monitoring.';
 
-export const maternalNutritionInfo = `Tracking these essential maternal health metrics:
+export const impactIndicatorsInfo =
+  'Stunting, anaemia, wasting and exclusive breastfeeding. Each bar shows the current value against the target.';
 
-Iron-Folic Acid (IFA) distribution during ANC
-Nutrition counseling during antenatal visits
-Regular maternal weight monitoring`;
+export const inputIndicatorsInfo =
+  'Facilities out of 77 that report data, have iron-folic acid supply, are supervised and have Ibal Vita.';

@@ -54,7 +54,7 @@ The code is plain JavaScript. Imports are relative, with no alias.
 | `components/layout/` | `SubNav` (the one local navigation) and `PageWrapper` (title and page width) |
 | `components/charts/` | Charts and cards: `IndicatorChart`, `OutputChart`, `ProgressBar`, `MetricCard` |
 | `components/maps/` | `StaticMap` and `MapLegend`: the drawn province and country placeholders |
-| `components/ui/` | The primitives the pages use: `alert`, `button`, `card`, `select`, `table`, `tabs`, `toast`, `toaster`, `modal`, `info-button` |
+| `components/ui/` | The primitives the pages use: `alert`, `button`, `card`, `select`, `table`, `tabs`, `toast`, `toaster`, `info-tip` (the info icon with its tooltip) |
 | `context/DataContext.js` | `DataProvider` and `useData`: the chart data and the spreadsheet import |
 | `data/` | Sample indicator data. `monthlyIndicators.js` reads `sample_nutrition_data.csv` in the same folder |
 | `hooks/` | `usePageTitle`, `use-mobile`, `use-toast` |

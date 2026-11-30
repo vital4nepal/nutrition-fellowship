@@ -11,10 +11,9 @@ import {
   TableRow,
 } from "../components/ui/table";
 import OutputChart from '../components/charts/OutputChart';
-import InfoButton from '../components/ui/info-button';
+import InfoTip from '../components/ui/info-tip';
 import { historicalData } from '../data/historicalData';
 import { whaTargets } from '../data/whaTargets';
-import Modal from '../components/ui/modal';
 import { whaTargetsInfo, indicatorDetailsInfo } from '../data/infoContent';
 
 const START_YEAR = historicalData.stunting[0].year;
@@ -55,11 +54,11 @@ const ProgressBar = ({ start, current, target }) => {
   );
 };
 
-const Panel = ({ title, label, onInfo, children }) => (
+const Panel = ({ title, label, info, children }) => (
   <section className="border border-line bg-surface p-5 lg:p-6">
     <div className="mb-5 flex items-center gap-1">
       <h2 className="text-xl text-ink">{title}</h2>
-      {onInfo && <InfoButton label={label} onClick={onInfo} />}
+      {info && <InfoTip label={label}>{info}</InfoTip>}
     </div>
     {children}
   </section>
@@ -68,8 +67,6 @@ const Panel = ({ title, label, onInfo, children }) => (
 const Impact = () => {
   usePageTitle('Impact Analysis');
   const [activeTab, setActiveTab] = useState('stunting');
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalContent, setModalContent] = useState('');
 
   const getProgressData = (tab) => {
     const row = whaTargets.find((t) => t.indicator.toLowerCase() === tab) ?? whaTargets[0];
@@ -80,15 +77,10 @@ const Impact = () => {
   const offTrack = whaTargets.filter((t) => t.status !== 'On Track');
   const onTrack = whaTargets.filter((t) => t.status === 'On Track');
 
-  const handleInfoClick = (content) => {
-    setModalContent(content);
-    setIsModalOpen(true);
-  };
-
   return (
     <PageWrapper title="Impact Analysis">
       <div className="space-y-8">
-        <Panel title="WHA Targets on Nutrition" label="WHA targets" onInfo={() => handleInfoClick(whaTargetsInfo)}>
+        <Panel title="WHA Targets on Nutrition" label="WHA targets" info={whaTargetsInfo}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -119,7 +111,7 @@ const Impact = () => {
           </Table>
         </Panel>
 
-        <Panel title="Indicator Details" label="indicator details" onInfo={() => handleInfoClick(indicatorDetailsInfo)}>
+        <Panel title="Indicator Details" label="indicator details" info={indicatorDetailsInfo}>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList aria-label="Indicator">
               {tabs.map((tab) => (
@@ -167,10 +159,6 @@ const Impact = () => {
           </ul>
         </Panel>
       </div>
-
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <p className="text-muted">{modalContent}</p>
-      </Modal>
     </PageWrapper>
   );
 };

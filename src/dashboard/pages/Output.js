@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import OutputChart from '../components/charts/OutputChart';
-import InfoButton from '../components/ui/info-button';
+import InfoTip from '../components/ui/info-tip';
 import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import {
   LineChart,
@@ -24,7 +24,6 @@ import {
   Cell
 } from 'recharts';
 import { monthlyData } from '../data/monthlyData';
-import Modal from '../components/ui/modal';
 import { monthlyProgressInfo, cumulativeValuesInfo, annualTargetProgressInfo } from '../data/infoContent';
 import { useIsMobile } from '../hooks/use-mobile';
 import { axisLabel, axisTick, chartColors, tooltipStyle } from '../lib/chartColors';
@@ -40,11 +39,11 @@ const indicators = [
 
 const COLORS = [chartColors.strong, chartColors.neutral];
 
-const Panel = ({ title, label, onInfo, children }) => (
+const Panel = ({ title, label, info, children }) => (
   <section className="border border-line bg-surface p-5 lg:p-6">
     <div className="mb-5 flex items-center gap-1">
       <h2 className="text-xl text-ink">{title}</h2>
-      <InfoButton label={label} onClick={onInfo} />
+      <InfoTip label={label}>{info}</InfoTip>
     </div>
     {children}
   </section>
@@ -60,8 +59,6 @@ const Stat = ({ label, value }) => (
 const Output = () => {
   usePageTitle('Output Analysis');
   const [selectedIndicator, setSelectedIndicator] = useState(indicators[0]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalContent, setModalContent] = useState('');
   const isMobile = useIsMobile();
 
   const data = monthlyData[selectedIndicator] || [];
@@ -81,11 +78,6 @@ const Output = () => {
     { name: 'Remaining', value: Math.max(0, annualTarget - totalReached) },
   ];
 
-  const handleInfoClick = (content) => {
-    setModalContent(content);
-    setIsModalOpen(true);
-  };
-
   return (
     <PageWrapper title="Output Analysis">
       <div className="space-y-8">
@@ -104,7 +96,7 @@ const Output = () => {
           </Select>
         </div>
 
-        <Panel title="Monthly Progress" label="monthly progress" onInfo={() => handleInfoClick(monthlyProgressInfo)}>
+        <Panel title="Monthly Progress" label="monthly progress" info={monthlyProgressInfo}>
           <div className="h-[360px] lg:h-[400px]">
             <OutputChart
               data={data}
@@ -116,7 +108,7 @@ const Output = () => {
           </div>
         </Panel>
 
-        <Panel title="Cumulative Values" label="cumulative values" onInfo={() => handleInfoClick(cumulativeValuesInfo)}>
+        <Panel title="Cumulative Values" label="cumulative values" info={cumulativeValuesInfo}>
           <div className="h-[360px] lg:h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={cumulativeData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
@@ -155,7 +147,7 @@ const Output = () => {
           </div>
         </Panel>
 
-        <Panel title="Annual Target Progress" label="annual target progress" onInfo={() => handleInfoClick(annualTargetProgressInfo)}>
+        <Panel title="Annual Target Progress" label="annual target progress" info={annualTargetProgressInfo}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="relative h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -217,10 +209,6 @@ const Output = () => {
           </div>
         </Panel>
       </div>
-
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <p className="text-muted">{modalContent}</p>
-      </Modal>
     </PageWrapper>
   );
 };
