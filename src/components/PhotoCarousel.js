@@ -15,6 +15,9 @@ function PhotoCarousel({ label, photos }) {
     const [previous, setPrevious] = useState(0);
     const [stopped, setStopped] = useState(prefersReducedMotion);
     const strip = useRef(null);
+    // Previous and Next are one Tab stop. The one that was used last keeps it.
+    const [pairStop, setPairStop] = useState('previous');
+    const buttons = { previous: useRef(null), next: useRef(null) };
     const total = photos.length;
     const hasCaptions = photos.some((photo) => photo.caption);
 
@@ -53,13 +56,18 @@ function PhotoCarousel({ label, photos }) {
     const swipe = useSwipe(move);
 
     // The strip has one tab stop, the current thumbnail. Focus follows an arrow key.
+    // On Previous or Next, an arrow key moves the photo and focus to the matching button.
     const onKeyDown = (event) => {
         const onStrip = strip.current.contains(event.target);
+        const onPair =
+            event.target === buttons.previous.current || event.target === buttons.next.current;
         arrowKeys((direction) => {
             move(direction);
             if (onStrip) {
                 const next = (current + direction + total) % total;
                 strip.current.children[next].querySelector('button').focus({ preventScroll: true });
+            } else if (onPair) {
+                buttons[direction < 0 ? 'previous' : 'next'].current.focus();
             }
         })(event);
     };
@@ -125,8 +133,11 @@ function PhotoCarousel({ label, photos }) {
             {total > 1 && (
                 <div className="mt-3 flex items-center justify-between gap-3">
                     <button
+                        ref={buttons.previous}
                         type="button"
                         aria-label="Previous image"
+                        tabIndex={pairStop === 'previous' ? 0 : -1}
+                        onFocus={() => setPairStop('previous')}
                         onClick={() => move(-1)}
                         className={control}
                     >
@@ -154,8 +165,11 @@ function PhotoCarousel({ label, photos }) {
                         </p>
                     </div>
                     <button
+                        ref={buttons.next}
                         type="button"
                         aria-label="Next image"
+                        tabIndex={pairStop === 'next' ? 0 : -1}
+                        onFocus={() => setPairStop('next')}
                         onClick={() => move(1)}
                         className={control}
                     >
