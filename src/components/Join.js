@@ -51,24 +51,3 @@ export function JoinBand() {
         </Section>
     );
 }
-
-function Join() {
-    return (
-        <Section name="join" id="join" className="grid gap-8 lg:grid-cols-12">
-            <div
-                className={
-                    'lg:sticky lg:top-[calc(var(--nf-header-h)+32px)] lg:col-span-5 ' +
-                    'lg:self-start'
-                }
-            >
-                <SectionTitle>Join Us</SectionTitle>
-                <p className="mt-3 text-body text-muted">
-                    Tell us about yourself. Your details go to the Nutrition Fellowship team.
-                </p>
-            </div>
-            <JoinForm className="md:max-w-form lg:col-span-6 lg:col-start-7 lg:max-w-none" />
-        </Section>
-    );
-}
-
-export default Join;
