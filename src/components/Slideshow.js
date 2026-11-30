@@ -46,7 +46,7 @@ export function useSwipe(step) {
     };
 }
 
-// `state` has `layer` (fade classes), `visible`, `wanted` (false until slide 0 shows),
+// `state` has `layer` (fade classes), `visible`, `wanted` (true for the slide on screen and the next one),
 // `playable` (false under reduced motion until Play) and `settle` (call once loaded or failed).
 function Slideshow({ label, slides, renderSlide, gestures = false }) {
     const [current, setCurrent] = useState(0);
@@ -58,6 +58,17 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
     const [settled, setSettled] = useState(() => new Set());
     // The clock starts after slide 0 shows and never waits on later loads.
     const autoplaying = settled.has(0) && !stopped;
+    // Slides allowed to load. After slide 0 shows, only the one on screen and the next one load.
+    const [requested, setRequested] = useState(() => new Set([0]));
+    useEffect(() => {
+        if (!settled.has(0)) {
+            return;
+        }
+        const next = (current + 1) % slides.length;
+        setRequested((set) =>
+            set.has(current) && set.has(next) ? set : new Set(set).add(current).add(next)
+        );
+    }, [current, settled, slides.length]);
 
     // One timer, reset only when the slide changes or the slideshow starts or stops.
     useEffect(() => {
@@ -115,7 +126,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                             'absolute inset-0 transition-opacity will-change-[opacity] ' +
                             `motion-reduce:transition-none ${transition}`,
                         visible,
-                        wanted: index === 0 || settled.has(0),
+                        wanted: index === current || requested.has(index),
                         playable: !calm || !stopped,
                         settle: () =>
                             setSettled((done) =>
