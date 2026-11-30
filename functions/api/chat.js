@@ -78,7 +78,8 @@ async function askModel(env, system, messages) {
 function clean(raw, ids) {
     const charts = [];
     const reply = raw
-        .replace(/\[chart:([a-z_]+)\]/g, (_, id) => {
+        // The model sometimes writes [chart: ID] with a space.
+        .replace(/\[chart:\s*([a-z_]+)\s*\]/g, (_, id) => {
             if (ids.includes(id) && !charts.includes(id) && charts.length < 3) {
                 charts.push(id);
             }
