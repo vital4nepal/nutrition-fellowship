@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: POST /api/chat. Needs the secret GROQ_API_KEY, else it answers 503.
 
 import { NDHS_URL } from '../../src/data/ndhs';
-import { knowledgeFor } from '../_knowledge';
+import { followupsFor, knowledgeFor } from '../_knowledge';
 
 const MODEL = 'openai/gpt-oss-120b';
 const MAX_MESSAGES = 12;
@@ -178,7 +178,9 @@ export async function onRequestPost({ request, env }) {
                         reply = dropLines(reply, bad) || UNCHECKED;
                     }
                 }
-                send(reply ? { reply, charts } : { error: 'upstream' });
+                const asked = messages.filter((m) => m.role === 'user').map((m) => m.content);
+                const followups = followupsFor(asked[asked.length - 1] ?? '', asked);
+                send(reply ? { reply, charts, followups } : { error: 'upstream' });
             } catch {
                 send({ error: 'upstream' });
             } finally {
