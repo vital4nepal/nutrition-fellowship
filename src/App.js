@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react
 import {
     ArrowDown,
     ArrowRight,
-    ArrowUpRight,
     BarChart3,
     CalendarDays,
     Clock,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import About from './components/About';
 import Navbar from './components/Navbar';
+import EndedButton from './components/EndedButton';
 import Slideshow from './components/Slideshow';
 import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
@@ -33,7 +33,6 @@ import {
     SubTitle,
     container,
     groupTitleLink,
-    primaryButton,
     textLink,
     underlineLink,
 } from './components/ui';
@@ -115,8 +114,8 @@ const slides = [
     {
         name: 'd4n-2026-session',
         caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}`,
-        action: { label: 'Join now', href: d4n.joinHref },
-        // Longer than the other slides, so there is time to press Join now.
+        // The Learning Lab is over, so the button is disabled.
+        action: { label: 'Join now', href: d4n.joinHref, ended: true },
         duration: 8000,
     },
     {
@@ -744,21 +743,14 @@ function App() {
                                                     'gap-y-2 pt-4'
                                                 }
                                             >
-                                                <a
-                                                    href={d4n.joinHref}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                <EndedButton
+                                                    label="Join now"
                                                     // The green fill would match this dark card.
                                                     className={
                                                         'inline-flex min-h-11 items-center ' +
-                                                        'gap-2 bg-paper px-6 font-semibold ' +
-                                                        'text-deep transition-colors ' +
-                                                        'hover:bg-meadow'
+                                                        'bg-paper px-6 font-semibold text-deep'
                                                     }
-                                                >
-                                                    Join now
-                                                    <ArrowUpRight size={18} aria-hidden="true" />
-                                                </a>
+                                                />
                                                 <a href="/#d4n" className={cardLink}>
                                                     Details
                                                     <ArrowDown size={18} aria-hidden="true" />
@@ -1005,15 +997,13 @@ function App() {
                                         </ul>
 
                                         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-                                            <a
-                                                href={d4n.joinHref}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className={primaryButton}
-                                            >
-                                                Join now
-                                                <ArrowUpRight size={18} aria-hidden="true" />
-                                            </a>
+                                            <EndedButton
+                                                label="Join now"
+                                                className={
+                                                    'inline-flex min-h-11 items-center bg-green px-6 ' +
+                                                    'font-semibold text-paper'
+                                                }
+                                            />
                                             <Link
                                                 to="/d4n-speakers"
                                                 className={`font-semibold text-green ${cardLink}`}
