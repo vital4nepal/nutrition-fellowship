@@ -173,6 +173,9 @@ const failure = (
     </>
 );
 
+// The free Groq key allows only a few answers a minute for all visitors together.
+const busyText = 'Many people are asking right now. Please try again in a minute.';
+
 /** The chat button and panel. The function in functions/api/chat.js holds the API key. */
 function Chatbot() {
     const [open, setOpen] = useState(false);
@@ -274,6 +277,10 @@ function Chatbot() {
                     handle(buffer);
                     break;
                 }
+            }
+            if (result?.error === 'busy') {
+                setFailed('busy');
+                return;
             }
             if (!result?.reply) {
                 throw new Error('chat failed');
@@ -401,7 +408,7 @@ function Chatbot() {
                         {sending && <Steps steps={steps.length ? steps : ['Thinking']} />}
                         {failed && (
                             <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
-                                {failure}
+                                {failed === 'busy' ? busyText : failure}
                             </p>
                         )}
                         <div ref={endRef} />
