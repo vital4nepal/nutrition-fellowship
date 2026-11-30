@@ -74,8 +74,8 @@ export const speakers = [
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'MMIHS, Nepal',
         photo: '/speakers/rajon-shrestha.jpg',
-        focus: '52% 30%',
-        zoom: 1.7,
+        focus: '49% 27%',
+        zoom: 1.9,
         bio: [
             'Rajon Shrestha is a Public Health student at the Manmohan Memorial Institute of Health Sciences (MMIHS), Nepal and serves as a Program Officer for the Nutrition Fellowship. In this role, he coordinates with fellows, students, and partner institutions while managing fellowship communications and collaborative initiatives. His work in nutrition focuses on facilitating data camps and capacity-building sessions, conducting data analysis, contributing to regional pulse survey.',
         ],
@@ -106,8 +106,8 @@ export const speakers = [
         org: 'BRAC University, Bangladesh',
         team: true,
         photo: '/speakers/mahsina-akter.jpg',
-        focus: '49% 40%',
-        zoom: 1,
+        focus: '50% 42%',
+        zoom: 1.15,
         bio: [
             'Mahsina Syeda Akter, MSc, MSc, PhD is a public health nutrition professional with an academic background in food and nutrition. Currently she is an Assistant Scientist with the Centre for Non-Communicable Diseases and Nutrition (CNCDN), the James P Grant School of Public Health, BRAC University, Bangladesh. She actively contributes to the SANFN Bangladesh country leadership team, supporting the network\'s activities in Bangladesh and beyond and promoting collaboration and capacity building among students and early-career nutrition professionals.',
             'At CNCDN, she is contributing to research and education through mentorship and training in research grant writing, research implementation, and scientific publishing. She actively builds international and global partnerships to advance collaborative research and education, and to connect students and early-career researchers with wider professional networks.',
