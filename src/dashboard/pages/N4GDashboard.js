@@ -232,7 +232,7 @@ const N4GDashboard = () => {
         `${progressPercent(theme)}%`
       ]);
 
-      doc.autoTable({
+      autoTable(doc, {
         head: [['Theme', 'Total', 'Met', 'On Track', 'Not Met', 'Progress']],
         body: tableData,
         startY: 60
