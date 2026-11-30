@@ -40,9 +40,26 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
 | `PhotoCarousel.js` | One large image, a row of buttons under it and a thumbnail strip. Arrow keys, buttons, thumbnails and swipe change the image |
-| `ExternalRedirect.js` | `/nutrition-dashboard`: sends the visitor to another site |
 | `ComingSoon.js` | Placeholder for a page with no content yet |
 | `NotFound.js` | The 404 page, with links to the most visited sections |
+
+## Nutrition Dashboard (`src/dashboard/`)
+
+The code is plain JavaScript. Imports are relative, with no alias.
+
+| Folder or file | What it holds |
+| --- | --- |
+| `index.js` | The lazy entry: providers, the `.nf-dashboard` wrapper, the sub-navigation and the routes |
+| `pages/` | `Index`, `Output`, `Impact`, `About`, `Profile`, `Chat`, `DataImport`, `TechnicalSpecs`, `N4GDashboard`, `NotFound` |
+| `components/Layout/` | `Navbar` (the sub-navigation) and `PageWrapper` |
+| `components/Dashboard/` | Charts and cards: `IndicatorChart`, `OutputChart`, `ProgressBar`, `MetricCard` |
+| `components/ui/` | The shadcn parts the pages use: `alert`, `button`, `card`, `input`, `select`, `sonner`, `table`, `tabs`, `toast`, `toaster`, `tooltip`, `Modal` |
+| `context/DataContext.js` | `DataProvider` and `useData`: the chart data and the spreadsheet import |
+| `data/` | Sample indicator data. `monthlyIndicators.js` reads `assets/sample_nutrition_data.csv` |
+| `utils/` | `excelProcessor` (xlsx import and template), `reportGenerator` (PDF report), `testDataGenerator` |
+| `assets/maps/` | `StaticMap` and `MapLegend`: the drawn province and country placeholders |
+| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`) |
+| `styles/` | `dashboard.css` (scoped base rules) and `tabs-fix.css` |
 
 ## Slideshow rules
 
