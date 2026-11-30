@@ -130,8 +130,8 @@ export const speakers = [
         role: 'Founder',
         org: 'Nutra-Win Care, Bangladesh',
         photo: '/speakers/alifa-afroze.jpg',
-        focus: '40% 33%',
-        zoom: 1.7,
+        focus: '40% 30%',
+        zoom: 1.05,
         bio: [
             'Alifa Afroze is the Founder of Nutra-Win Care and a public health and nutrition specialist with over 12 years of experience in Bangladesh. She has worked with UNICEF Bangladesh, government ministries, and humanitarian partners, including during the Rohingya crisis. She specializes in nutrition, child protection, policy development, and community resilience. Through Nutra-Win Care and her healthy-aging platform, Boyoser Khutinati, she promotes holistic elderly well-being, nutrition care, and professional caregiving while creating skilled employment opportunities for women and youth.',
         ],
