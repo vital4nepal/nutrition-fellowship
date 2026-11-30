@@ -39,7 +39,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ResourcesPage.js` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
-| `PhotoCarousel.js` | One large image, a row of buttons under it and a thumbnail strip. Arrow keys, buttons, thumbnails and swipe change the image |
+| `PhotoCarousel.js` | One large image, a row of buttons under it and a thumbnail strip. Arrow keys, buttons, thumbnails and swipe change the image. Tab passes the carousel in 3 stops: Previous and Next together (the last one used keeps the stop, and an arrow key moves between them), Pause, and the thumbnail strip |
 | `ExternalRedirect.js` | `/nutrition-dashboard`: sends the visitor to another site |
 | `ComingSoon.js` | Placeholder for a page with no content yet |
 | `NotFound.js` | The 404 page, with links to the most visited sections |
