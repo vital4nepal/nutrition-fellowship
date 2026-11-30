@@ -1,0 +1,24 @@
+@config "../../../tailwind.dashboard.config.js";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Everything below is scoped to .nf-dashboard, so it never reaches a site page. */
+@layer base {
+  .nf-dashboard {
+    @apply bg-paper text-ink font-sans text-base;
+  }
+
+  /* The preflight is off, so a bare `border` needs its color from here. */
+  .nf-dashboard *,
+  .nf-dashboard *::before,
+  .nf-dashboard *::after {
+    @apply border-line;
+  }
+
+  /* Headings inherit the site serif. Card and table headings opt out with font-sans. */
+  .nf-dashboard :is(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+}

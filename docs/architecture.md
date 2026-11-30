@@ -3,7 +3,7 @@
 ## Overview
 
 The site is a single-page React app built with Vite. There is no database.
-Cloudflare Pages serves the static `build/` folder. One Pages Function, `functions/api/chat.js`, serves `/api/chat` for the chat. Its facts and sources are in `functions/_knowledge.js` and `src/data/ndhs.js`. `knowledgeFor` reads the conversation and sends only the facts of the topics it names (child growth, child anemia, women's anemia, policies), plus a short headline list. The Groq key allows 8,000 tokens per minute and the whole fact list is about 3,500, so one prompt stays near 1,500. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`. The function answers with lines of JSON: `step` lines while it works (finding the facts, writing, checking every number), then one line with `reply`, `charts` and `followups`, or `error`. `followupsFor` in `functions/_knowledge.js` picks up to three next questions in code, with no model call: one on the same topic, one on another topic and one on policy, never one the visitor already asked. Before it sends a reply, it checks that every number in the reply appears in the facts it gave the model, in the visitor's words or in the rules. On a mismatch it asks the model once more, then drops the lines that still hold an unverified number.
+Cloudflare Pages serves the static `build/` folder. One Pages Function, `functions/api/chat.js`, serves `/api/chat` for the chat. Its facts and sources are in `functions/_knowledge.js` and `src/data/ndhs.js`. `knowledgeFor` reads the conversation and sends only the facts of the topics it names (child growth, child anemia, women's anemia, policies, and the Nutrition Dashboard when the question names it, about 270 tokens), plus a short headline list. The Groq key allows 8,000 tokens per minute and the whole fact list is about 3,500, so one prompt stays near 1,500. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`. The function answers with lines of JSON: `step` lines while it works (finding the facts, writing, checking every number), then one line with `reply`, `charts` and `followups`, or `error`. `followupsFor` in `functions/_knowledge.js` picks up to three next questions in code, with no model call: one on the same topic, one on another topic and one on policy, never one the visitor already asked. Before it sends a reply, it checks that every number in the reply appears in the facts it gave the model, in the visitor's words or in the rules. On a mismatch it asks the model once more, then drops the lines that still hold an unverified number.
 
 ```
 Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
@@ -23,7 +23,7 @@ Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
 - `/d4n-speakers` renders `SpeakersPage`. The D4N section links to it with "Our speakers", beside the Register button.
 - `/resources` renders `ResourcesPage`. `/resources/:id` renders `ResourcePage` and `/events/:id` renders `EventPage`. Both are in `ContentPage.js`.
 - The files from Google Drive live in `public/resources/`. The two report PDFs live in `public/document_pdfs/`. No link on the site opens a Drive folder as the main action.
-- `/nutrition-dashboard` renders `ExternalRedirect`, which sends the visitor to the dashboard site. Cloudflare Pages does the same for a direct visit, from `public/_redirects`.
+- `/nutrition-dashboard/*` renders the Nutrition Dashboard from `src/dashboard/`. `App.js` loads it with `React.lazy`, so recharts, xlsx and jspdf stay out of the main bundle. See "Nutrition Dashboard" below.
 - Five old inner pages render `ComingSoon`. Every unknown address renders `NotFound`.
 
 Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a route works.
@@ -59,6 +59,24 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 - Sections fade in on scroll with CSS `animation-timeline: view()`. A browser without support shows them
   without the animation.
 - `prefers-reduced-motion` turns every animation off.
+
+## Nutrition Dashboard
+
+- The dashboard is a port of the `nutrition-dashboard-vision` app. It lives in `src/dashboard/`, in plain JavaScript, and it has its own routes, data and providers.
+- `src/dashboard/index.js` is the lazy entry. It wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
+- The site header and footer surround the dashboard. The site header is the main navigation. `components/layout/SubNav.js` is the only local navigation: a sticky bar under the site header (`top` is `--nf-header-h`) with "Nutrition Dashboard" on the left and short page names on the right, with `aria-current="page"` on the current link. On a phone the current page name is a button (`aria-expanded`, `aria-controls`) that opens the page list. Escape and a chosen link close it. The dashboard has no brand or logo of its own.
+- `PageWrapper` uses the same width and side padding as the site header, so the dashboard lines up with it.
+- The dashboard uses the site look: paper background, `surface` cards with a thin `line` border, serif headings, square corners, no shadow, no text under 15px, and 44px touch targets.
+- The Profile page maps are inline SVG, not Leaflet. `components/maps/NepalMap.js` draws the province outlines in `data/nepalProvinces.js` (about 14 KB, in the dashboard chunk only) and places the dots of `data/nepalCities.js`. There are no tiles and no network request, so the maps work offline. The city list under each map is the text twin.
+- Imported data lives in `DataProvider` state. It resets when the visitor leaves `/nutrition-dashboard`.
+- Styles never cross over:
+  - The dashboard has its own Tailwind config, `tailwind.dashboard.config.js`, with the `important: '.nf-dashboard'` selector and no preflight. `src/dashboard/styles/dashboard.css` loads it with `@config`.
+  - The entry renders everything inside `<div class="nf-dashboard">`. The base color, the border color and the heading rule are all scoped to that class.
+  - The tokens in `tailwind.dashboard.config.js` copy `tailwind.config.js`. Change both files together.
+  - `tailwind.config.js` skips `src/dashboard/**`, so the site stylesheet never holds dashboard classes.
+  - A Radix portal must render inside the wrapper. `lib/portal.js` gives `SelectContent` the wrapper as its container.
+- The only unscoped rule in the dashboard CSS is the block of `--tw-*` defaults. Their values match the site defaults.
+- `useDocumentTitle` from `src/components/ui.js` sets the page title through `usePageTitle`, so the title returns to the home value when the visitor leaves.
 
 ## Images
 

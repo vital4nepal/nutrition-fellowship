@@ -1,5 +1,6 @@
 module.exports = {
-  content: ["./src/**/*.{js,jsx}", "./index.html"],
+  // src/dashboard is styled by tailwind.dashboard.config.js, so the site scan skips it.
+  content: ["./src/**/*.{js,jsx}", "!./src/dashboard/**", "./index.html"],
   theme: {
     colors: {
       transparent: "transparent", current: "currentColor", inherit: "inherit",
