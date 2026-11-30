@@ -29,7 +29,7 @@ export function JoinForm({ className }) {
             fields={fields}
             idPrefix="join"
             subject="New join request from the website"
-            submitLabel="Join"
+            submitLabel="Join the Fellowship"
             sentText="Thank you. We received your details."
             className={className}
         />
