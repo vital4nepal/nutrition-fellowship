@@ -37,12 +37,14 @@ import {
     textLink,
     underlineLink,
 } from './components/ui';
-import Chatbot from './components/Chatbot';
 import ExternalRedirect from './components/ExternalRedirect';
 import { initiatives } from './data/initiatives';
 import { countries, skills, themes } from './data/pulseSurvey';
 import { dashboard, resources } from './data/resources';
 import { d4n, email, emailHref, maintenance, socials } from './data/site';
+
+// The chat button loads after the page, so its code and chart data stay out of the main script.
+const Chatbot = lazy(() => import('./components/Chatbot'));
 
 // Every page except the home page loads on demand, so the home page ships less script.
 const ChapterPage = lazy(() => import('./components/ChapterPage'));
@@ -1349,7 +1351,9 @@ function App() {
             </Routes>
             </Suspense>
             <RouteFocus />
-            <Chatbot />
+            <Suspense fallback={null}>
+                <Chatbot />
+            </Suspense>
 
             <footer
                 data-section="footer"
