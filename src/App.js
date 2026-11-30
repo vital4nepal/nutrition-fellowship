@@ -37,11 +37,13 @@ import {
     textLink,
     underlineLink,
 } from './components/ui';
-import ExternalRedirect from './components/ExternalRedirect';
 import { initiatives } from './data/initiatives';
 import { countries, skills, themes } from './data/pulseSurvey';
-import { dashboard, resources } from './data/resources';
+import { resources } from './data/resources';
 import { d4n, email, emailHref, maintenance, socials } from './data/site';
+
+// Charts, spreadsheet and PDF code load only when a visitor opens /nutrition-dashboard.
+const Dashboard = lazy(() => import('./dashboard'));
 
 // The chat button loads after the page, so its code and chart data stay out of the main script.
 const Chatbot = lazy(() => import('./components/Chatbot'));
@@ -1349,11 +1351,22 @@ function App() {
                     }
                 />
                 <Route
-                    path="/nutrition-dashboard"
+                    path="/nutrition-dashboard/*"
                     element={
-                        <Page>
-                            <ExternalRedirect title={dashboard.title} href={dashboard.href} />
-                        </Page>
+                        <main id="main" tabIndex={-1} className="outline-none">
+                            <Suspense
+                                fallback={
+                                    <p
+                                        role="status"
+                                        className={`${container} py-12 text-body text-muted`}
+                                    >
+                                        Loading the dashboard.
+                                    </p>
+                                }
+                            >
+                                <Dashboard />
+                            </Suspense>
+                        </main>
                     }
                 />
                 {innerPages.map(({ path, title }) => (

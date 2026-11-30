@@ -40,9 +40,28 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
 | `PhotoCarousel.js` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |
-| `ExternalRedirect.js` | `/nutrition-dashboard`: sends the visitor to another site |
 | `ComingSoon.js` | Placeholder for a page with no content yet |
 | `NotFound.js` | The 404 page, with links to the most visited sections |
+
+## Nutrition Dashboard (`src/dashboard/`)
+
+The code is plain JavaScript. Imports are relative, with no alias.
+
+| Folder or file | What it holds |
+| --- | --- |
+| `index.js` | The lazy entry: providers, the `.nf-dashboard` wrapper, the sub-navigation and the routes |
+| `pages/` | One file for each route: `Index`, `Output`, `Impact`, `About`, `Profile`, `Chat`, `DataImport`, `TechnicalSpecs`, `N4GDashboard`, `NotFound` |
+| `components/layout/` | `SubNav` (the one local navigation) and `PageWrapper` (title and page width) |
+| `components/charts/` | Charts and cards: `IndicatorChart`, `OutputChart`, `ProgressBar`, `MetricCard` |
+| `components/maps/` | `NepalMap` and `MapLegend`: an inline SVG map of Nepal or one province, drawn from `data/nepalProvinces.js`, with the cities of `data/nepalCities.js` as dots and a text list |
+| `components/ui/` | The primitives the pages use: `alert`, `button`, `card`, `select`, `table`, `tabs`, `toast`, `toaster`, `info-tip` (the info icon with its tooltip) |
+| `context/DataContext.js` | `DataProvider` and `useData`: the chart data and the spreadsheet import |
+| `data/` | Sample indicator data. `monthlyIndicators.js` reads `sample_nutrition_data.csv` in the same folder |
+| `hooks/` | `usePageTitle`, `use-mobile`, `use-toast` |
+| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`), `chartColors.js`, `excelProcessor` (xlsx import and template), `reportGenerator` (PDF report), `testDataGenerator` |
+| `styles/` | `dashboard.css`: the scoped base rules |
+
+The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.config.js`. It copies the site tokens. `lib/chartColors.js` holds the same colors as strings for Recharts.
 
 ## Slideshow rules
 
