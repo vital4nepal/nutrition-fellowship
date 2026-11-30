@@ -60,12 +60,22 @@ POLICIES ON ANEMIA IN NEPAL
 - Nobody has read the MSNP III text for this list. For exact targets, ask the National Planning Commission or the Ministry of Health and Population.
 `.trim();
 
+const DASHBOARD = `
+THE NUTRITION DASHBOARD, https://nutfellowship.com/nutrition-dashboard (source B, the dashboard data, not NDHS 2022)
+- The dashboard tracks nutrition indicators for Nepal. Pages: Overview (child, maternal, impact and input indicators), Output Analysis (monthly, cumulative and annual target charts), Impact Analysis (World Health Assembly targets for 2030), N4G (the 32 Nutrition for Growth commitments of Nepal, in five thematic areas), Profile (maps of Nepal and its provinces, and 2030 target profiles) and Import Data.
+- Import Data: download the Excel template, fill it, upload the file (.xlsx, .xls or .csv), review the rows, approve one row or all rows, then publish. Imported data stays in the browser and resets when the visitor leaves the dashboard.
+- Dashboard figures, current value and target: stunting 24.7% now, target 22.44%. Anaemia 35% now, target 21%. Wasting 10.4% now, target 5%. Exclusive breastfeeding 56% now, target 90%.
+- Dashboard input figures, facilities out of 77: reporting 45 (58%), with IFA supply 42 (55%), supervised 30 (39%), with Ibal Vita 35 (45%).
+`.trim();
+
 const ANEMIA = /an(a)?emi|h(a)?emoglobin|\biron\b/i;
 const WOMEN = /wom[ae]n|pregnan|maternal|adolescent/i;
 const CHILD = /child|kid|infant|bab(y|ies)|toddler|month|under (5|five)/i;
 const GROWTH_WORDS =
     /stunt|wast|underweight|overweight|growth|malnutrition|undernutrition|malnourish|nutritional status|height|weight|short for|\bthin\b/i;
 const POLICY = /polic|plan\b|msnp|program|government|supplement|deworm|protocol|folic/i;
+const DASHBOARD_WORDS =
+    /dashboard|\bn4g\b|nutripulse|output analysis|impact analysis|import data|data import|profile page|indicator target/i;
 // Words that pick one growth indicator, with its chart ids.
 const GROWTH_CHARTS = [
     [/stunt|height|short for/i, /^stunting_/],
@@ -98,6 +108,14 @@ const FOLLOWUPS = [
             'How common is anemia in women?',
             'Are pregnant women more anemic?',
             'How has anemia in women changed since 2006?',
+        ],
+    },
+    {
+        test: DASHBOARD_WORDS,
+        questions: [
+            'What is the Nutrition Dashboard?',
+            'How do I import data into the dashboard?',
+            'What are the stunting and anaemia targets on the dashboard?',
         ],
     },
     {
@@ -173,6 +191,9 @@ export const knowledgeFor = (text) => {
     }
     if (POLICY.test(text)) {
         sections.push(POLICIES);
+    }
+    if (DASHBOARD_WORDS.test(text)) {
+        sections.push(DASHBOARD);
     }
     return { facts: sections.join('\n\n'), ids };
 };
