@@ -32,29 +32,31 @@ const ProgressBar = ({
         <ArrowIcon className={`h-5 w-5 ${arrowColor(behind)}`} aria-hidden="true" />
       </div>
 
-      {/* The goal side of the target is tinted green, so the target reads without a hard line. */}
-      <div className="relative h-3 overflow-hidden border border-line bg-paper">
-        {showTargetIndicator && (
+      {/* A green band under the track marks the goal side of the target. It stays visible when the bar covers it. */}
+      <div className="relative pb-2">
+        <div className="h-3 border border-line bg-paper">
           <div
-            className="absolute inset-y-0 bg-meadow/50"
-            style={
-              isReduction
-                ? { left: 0, width: `${targetPercentage}%` }
-                : { left: `${targetPercentage}%`, right: 0 }
-            }
-            aria-hidden="true"
+            className={`h-full transition-all duration-500 ease-out ${barColor}`}
+            style={{ width: `${currentPercentage}%` }}
           />
-        )}
-        <div
-          className={`relative h-full transition-all duration-500 ease-out ${barColor}`}
-          style={{ width: `${currentPercentage}%` }}
-        />
+        </div>
         {showTargetIndicator && (
-          <div
-            className="absolute inset-y-0 w-0.5 bg-green"
-            style={{ left: `${targetPercentage}%`, transform: 'translateX(-50%)' }}
-            aria-hidden="true"
-          />
+          <>
+            <div
+              className="absolute bottom-0 h-1 bg-chart-pos"
+              style={
+                isReduction
+                  ? { left: 0, width: `${targetPercentage}%` }
+                  : { left: `${targetPercentage}%`, right: 0 }
+              }
+              aria-hidden="true"
+            />
+            <div
+              className="absolute inset-y-0 w-0.5 bg-green"
+              style={{ left: `${targetPercentage}%`, transform: 'translateX(-50%)' }}
+              aria-hidden="true"
+            />
+          </>
         )}
       </div>
 
