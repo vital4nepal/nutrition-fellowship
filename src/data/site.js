@@ -69,7 +69,7 @@ export const socials = [
 // From the D4N 2026 event flyer. The register link is where its QR code leads.
 export const d4n = {
     registerHref: 'https://southasia.ifpri.info/d4n-2026-register/',
-    // The online room of the Learning Lab. The "Join now" button on the first home slide opens it.
+    // The online room of the Learning Lab. The lab is over, so no button opens it now.
     joinHref: 'https://ifpri.zoom.us/j/85004933839?pwd=ETPhdSKNoxna5bDoNAuZIjN5CZOKQw.1',
     theme: 'A Workforce Fit to Deliver for Nutrition in South Asia',
     conferenceDates: '30 November to 3 December 2026',
