@@ -49,6 +49,8 @@ const valid = (messages) =>
     );
 
 /** One call to the model. Returns null when the call fails. */
+const BUSY = Symbol('busy');
+
 async function askModel(env, system, messages) {
     const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -68,7 +70,8 @@ async function askModel(env, system, messages) {
         }),
     });
     if (!upstream.ok) {
-        return null;
+        // 429 means the shared free limit of the Groq key is used up for this minute.
+        return upstream.status === 429 ? BUSY : null;
     }
     const data = await upstream.json();
     return data.choices?.[0]?.message?.content ?? null;
@@ -153,8 +156,8 @@ export async function onRequestPost({ request, env }) {
 
                 send({ step: 'Writing the answer' });
                 let raw = await askModel(env, system, messages);
-                if (!raw) {
-                    send({ error: 'upstream' });
+                if (!raw || raw === BUSY) {
+                    send({ error: raw === BUSY ? 'busy' : 'upstream' });
                     return;
                 }
                 let { reply, charts } = clean(raw, ids);
@@ -169,7 +172,7 @@ export async function onRequestPost({ request, env }) {
                             'Write the answer again. Every number must appear in the FACTS block.',
                         messages,
                     );
-                    if (again) {
+                    if (again && again !== BUSY) {
                         ({ reply, charts } = clean(again, ids));
                         bad = unverified(reply, allowedText);
                     }
