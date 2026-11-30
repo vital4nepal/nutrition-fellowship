@@ -1,7 +1,5 @@
-// Nutrition numbers for Nepal. The chat function and the chat charts both read this file.
-// Every number comes from the NDHS 2022 Key Indicators Report: Table 12 and Figure 6 (child growth),
-// Table 14 (child anemia), Table 15 (women's anemia) and section 3.13 (anemia trends).
-// Add a number only after you read it in the source.
+// Source: NDHS 2022 Key Indicators Report: Table 12 and Figure 6 (child growth), Table 14 (child anemia),
+// Table 15 (women's anemia), section 3.13 (anemia trends). Add a number only after you read it there.
 
 export const NDHS_URL = 'https://dhsprogram.com/pubs/pdf/PR142/PR142.pdf';
 
@@ -348,14 +346,10 @@ const labelsAt = (rows, value) =>
 
 const round = (n) => Math.round(n * 10) / 10;
 
-/**
- * The numbers an analyst asks for, worked out here so the model does not do arithmetic.
- * A trend chart (rows in time order) gets the change from first to last and the biggest fall
- * between two surveys. Any other chart gets the gap between the highest and lowest row,
- * how many times higher the highest is, and the spread from the mean.
- */
+// Worked out here so the model does no arithmetic. A trend chart gets the change and the biggest fall;
+// any other chart gets the gap, the ratio and the spread from the mean.
 function analytics(id, rows) {
-    // The rows of these charts are different things (indicators or stages), not groups of people.
+    // These rows are indicators or stages, not groups of people.
     if (id === 'growth_overview' || id.endsWith('_stages')) {
         return 'These rows are not groups, so give no gap or ratio.';
     }
@@ -387,7 +381,7 @@ function analytics(id, rows) {
     );
 }
 
-/** One line per chart id, for the chat prompt. It names the highest and lowest rows, so the model does not guess. */
+/** One line per chart id for the chat prompt, naming the highest and lowest rows. */
 export const chartFacts = (ids) =>
     ids
         .map((id) => {

@@ -10,10 +10,8 @@ const campLinks = [
     { href: '/resources/data-camp', label: 'Data Camp agenda, slides and photos' },
 ];
 
-// `date` is month/day/year. The newest event comes last.
-// `img` is the card photo: a 960px copy in thumbs/, with a `-640` copy beside it.
-// An event with `photos`, `documents` or `summary` shows them on its page at /events/<id>.
-// One without shows its card photo.
+// `date` is month/day/year, newest last. `img` is a 960px copy in thumbs/ with a `-640` copy beside it.
+// An event page at /events/<id> shows `photos`, `documents` or `summary`, else the card photo.
 export const events = [
     {
         id: 'first-meet',

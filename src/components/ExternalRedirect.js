@@ -2,11 +2,7 @@ import { useEffect } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SITE_TITLE, SectionTitle, textLink, useDocumentTitle } from './ui';
 
-/**
- * A site address that sends the visitor to another site.
- * A click inside the site lands here. A direct visit never does:
- * the server redirects it, see public/_redirects.
- */
+/** Only an in-site click lands here. A direct visit is redirected by public/_redirects. */
 function ExternalRedirect({ title, href }) {
     useDocumentTitle(title, `Opens the ${title} of the ${SITE_TITLE} on another site.`);
     useEffect(() => {

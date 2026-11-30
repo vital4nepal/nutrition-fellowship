@@ -20,7 +20,7 @@ const facts = [
     {
         value: '2 out of 3',
         label: 'members are students or emerging professionals',
-        // Three people, two of them filled: the figure drawn at its real share.
+        // Three people, two filled: the real share.
         icon: (
             <span className="flex gap-1.5">
                 {[true, true, false].map((filled, index) => (
@@ -82,10 +82,7 @@ const tabs = [
     },
 ];
 
-/**
- * The About Us tabs under the hero, then the reach.
- * The arrow keys, Home and End move between the tabs.
- */
+/** The arrow keys, Home and End move between the tabs. */
 const About = () => {
     const [activeTab, setActiveTab] = useState(tabs[0].id);
     const [reachRef, progress] = useTicker();
@@ -164,8 +161,7 @@ const About = () => {
                     className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4"
                 >
                     {facts.map(({ value, label, icon }) => {
-                        // A figure like "500+" counts up from 0.
-                        // Any other figure, like "2 out of 3", shows as it is.
+                        // A figure like "500+" counts up. Any other figure shows as it is.
                         const match = /^(\d+)(\+?)$/.exec(value);
                         return (
                             <div

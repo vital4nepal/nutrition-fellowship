@@ -1,5 +1,4 @@
-// Facts the chat may quote, each with its source. Not a route: it has no onRequest handler.
-// The numbers come from src/data/ndhs.js. Add a fact only after you read it in the source.
+// Facts the chat may quote. Not a route. Numbers come from src/data/ndhs.js: add one only after you read it there.
 import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs';
 
 const HEADLINES = `
@@ -67,20 +66,15 @@ const CHILD = /child|kid|infant|bab(y|ies)|toddler|month|under (5|five)/i;
 const GROWTH_WORDS =
     /stunt|wast|underweight|overweight|growth|malnutrition|undernutrition|malnourish|nutritional status|height|weight|short for|\bthin\b/i;
 const POLICY = /polic|plan\b|msnp|program|government|supplement|deworm|protocol|folic/i;
-// The words that pick one growth indicator, and the chart ids of that indicator.
+// Words that pick one growth indicator, with its chart ids.
 const GROWTH_CHARTS = [
     [/stunt|height|short for/i, /^stunting_/],
     [/wast|\bthin\b/i, /^wasting_/],
     [/underweight/i, /^underweight_/],
 ];
 
-/**
- * The facts for one conversation: the headlines, and the sections whose topic the text names.
- * The whole fact list is about 3,500 tokens and the Groq key allows 8,000 tokens per minute,
- * so the function sends only the topics it needs.
- * @param {string} text Every message of the conversation, joined.
- * @returns {{ facts: string, ids: string[] }} The facts block and the chart ids it lists.
- */
+// Returns `{ facts, ids }` for the topics `text` names. All facts are about 3,500 tokens
+// and the Groq key allows 8,000 per minute, so only the needed topics go out.
 export const knowledgeFor = (text) => {
     const anemia = ANEMIA.test(text);
     const women = WOMEN.test(text);

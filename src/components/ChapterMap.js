@@ -5,8 +5,7 @@ import './ChapterMap.css';
 import borders from '../data/chapterBorders.json';
 import { chapterPages } from '../data/chapterPages';
 
-// The OpenStreetMap tile policy asks for this exact address
-// and for the credit to stay on the map.
+// The OpenStreetMap tile policy requires this address and the credit on the map.
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION =
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -15,7 +14,6 @@ const PIN_SIZE = 40;
 
 const line = { interactive: false, fill: false };
 
-/** A street map of one chapter country: its borders, its neighbours and a pin on the capital. */
 export default function ChapterMap({ id, label }) {
     const frame = useRef(null);
     const { capital, at } = chapterPages[id];
@@ -23,8 +21,7 @@ export default function ChapterMap({ id, label }) {
     useEffect(() => {
         const node = frame.current;
         const { bounds, limit, land, inner, neighbours } = borders[id];
-        // On a phone a drag over the map must scroll the page,
-        // so the map takes drags only after a tap.
+        // On a phone a drag must scroll the page, so the map drags only after a tap.
         const map = L.map(node, {
             scrollWheelZoom: false,
             dragging: !L.Browser.mobile,
@@ -40,8 +37,7 @@ export default function ChapterMap({ id, label }) {
             weight: 1.5,
             className: 'stroke-line-strong',
         }).addTo(map);
-        // Each ring is its own polygon.
-        // As rings of one polygon, the islands would be cut out as holes.
+        // One polygon per ring: rings of one polygon would cut the islands out as holes.
         L.polygon(
             land.map((ring) => [ring]),
             {
@@ -52,8 +48,7 @@ export default function ChapterMap({ id, label }) {
             }
         ).addTo(map);
         L.polyline(inner, { ...line, weight: 1, className: 'stroke-green' }).addTo(map);
-        // The Lucide MapPin shape, filled.
-        // Its tip is at 12, 22 in a 24 unit box, and the marker anchors there.
+        // Lucide MapPin, filled. Its tip is at 12, 22 in a 24 unit box, where the marker anchors.
         const icon = L.divIcon({
             className: '',
             iconSize: [PIN_SIZE, PIN_SIZE],
@@ -82,8 +77,7 @@ export default function ChapterMap({ id, label }) {
                 map.dragging.disable();
             }
         };
-        // A tap outside does not always move the focus on a phone,
-        // so it drops the focus by hand.
+        // A tap outside does not always move focus on a phone, so blur by hand.
         const release = (event) => {
             if (!node.contains(event.target) && node.contains(document.activeElement)) {
                 document.activeElement.blur();

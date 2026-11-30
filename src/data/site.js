@@ -1,5 +1,4 @@
-// The build reads REACT_APP_MAINTENANCE.
-// The value "true" turns the maintenance page on. Any other value or none turns it off.
+// REACT_APP_MAINTENANCE="true" turns the maintenance page on. Any other value turns it off.
 export const maintenance = process.env.REACT_APP_MAINTENANCE === 'true';
 
 export const siteUrl = 'https://nutfellowship.com';
@@ -9,7 +8,6 @@ export const emailHref = `mailto:${email}`;
 
 // The marks are Font Awesome Free 6.7.2 brand icons, CC BY 4.0.
 // License: https://fontawesome.com/license/free
-// Each mark keeps its own `viewBox`, so the width follows the height.
 export const socials = [
     {
         name: 'Facebook',
@@ -68,8 +66,7 @@ export const socials = [
     },
 ];
 
-// The D4N 2026 Learning Lab, from the event flyer.
-// The register link is where the flyer's QR code leads.
+// From the D4N 2026 event flyer. The register link is where its QR code leads.
 export const d4n = {
     registerHref: 'https://southasia.ifpri.info/d4n-2026-register/',
     theme: 'A Workforce Fit to Deliver for Nutrition in South Asia',
@@ -79,8 +76,7 @@ export const d4n = {
     venue: 'Shangri-La Hotel, Colombo, Sri Lanka',
 };
 
-// Each chapter has its own page at /chapters/<id>.
-// The capital for the map pin is in chapterPages.js.
+// Pages are at /chapters/<id>. The map pin capital is in chapterPages.js.
 export const chapters = [
     { id: 'nepal', label: 'Nepal', href: '/chapters/nepal' },
     { id: 'bangladesh', label: 'Bangladesh', href: '/chapters/bangladesh' },

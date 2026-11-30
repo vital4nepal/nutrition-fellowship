@@ -18,32 +18,25 @@ import { PhotoSlideshow } from './Slideshow';
 import NotFound from './NotFound';
 import { SectionTitle, useDocumentTitle } from './ui';
 
-// One icon for each goal and each step, in the order of `goals` and `steps` in the data file.
+// Same order as `goals` and `steps` in the data file.
 const goalIcons = [Database, Gauge, Flag, Target, PenLine];
 const stepIcons = [MapIcon, Table2, BookOpen, Presentation];
 
-// The two lists are one pair: the same bare green icons, the same rules and the same row rhythm.
-// The icon sits level with the first line of its text.
+// Both lists share these styles. The icon sits level with the first line of text.
 const tile = 'mt-px shrink-0 text-green';
 const list = 'mt-5 border-t border-line';
 const row = 'flex items-start gap-4 border-b border-line py-4';
 
 const Icon = ({ icon: Glyph }) => <Glyph size={22} strokeWidth={1.75} aria-hidden="true" />;
 
-/**
- * A section title on this page, one size down from the page title,
- * the same as the Documents title.
- */
+// One size down from the page title, the same as the Documents title.
 const PartTitle = ({ id, children }) => (
     <SectionTitle as="h2" size="sidebar">
         <span id={id}>{children}</span>
     </SectionTitle>
 );
 
-/**
- * /initiatives/:id. An initiative with no `page` yet shows "Coming soon".
- * An unknown id shows the 404 page.
- */
+/** /initiatives/:id. No `page` yet shows "Coming soon". An unknown id shows the 404 page. */
 export function InitiativePage() {
     const { id } = useParams();
     const initiative = initiatives.find((item) => item.id === id);
@@ -119,10 +112,7 @@ export function InitiativePage() {
                 </section>
             </div>
 
-            {/*
-             * On a wide screen the documents sit beside the photos.
-             * On a narrow one they follow them.
-             */}
+            {/* Documents sit beside the photos on a wide screen and below them on a narrow one. */}
             <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:grid-cols-12">
                 <section className="min-w-0 lg:col-span-8" aria-labelledby="data-camp-photos">
                     <PartTitle id="data-camp-photos">Data Camp photos</PartTitle>

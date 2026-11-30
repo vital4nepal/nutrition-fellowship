@@ -82,11 +82,7 @@ const TYPE_MS = 16;
 // The longest answer takes about 1.6 seconds to type.
 const TYPE_STEPS = 100;
 
-/**
- * One answer from the chat. A new answer types out, then its charts appear.
- * The text is complete and checked before it types, so the typing is only for the eye.
- * A visitor who asks for reduced motion sees the whole answer at once.
- */
+/** One answer. A new one types out, then its charts appear. Reduced motion shows it at once. */
 function Answer({ content, charts: chartIds, fresh, innerRef }) {
     const animate = fresh && !prefersReducedMotion();
     const [shown, setShown] = useState(animate ? 0 : content.length);

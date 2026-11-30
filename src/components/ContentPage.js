@@ -16,12 +16,7 @@ import {
 
 const link = 'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' + textLink;
 
-/**
- * The documents as cards.
- * On its own the list is a section with a rule above it and up to three cards a row.
- * `beside` is for a list in a side column next to photos:
- * no rule, and one card a row on a wide screen.
- */
+/** The documents as cards. `beside` is for a side column: no rule, one card a row. */
 export function DocumentList({ documents, beside = false }) {
     return (
         <section
@@ -78,14 +73,7 @@ export function DocumentList({ documents, beside = false }) {
     );
 }
 
-/**
- * The page of one resource folder or one event:
- * images in a carousel, a summary beside it, then the documents as cards.
- * With `slideshow`, the images show in the home page slideshow instead;
- * every image then needs a caption.
- * `links` end the page.
- * An address that starts with "/" is a site page, any other is an outside link.
- */
+/** The page of one resource or event. With `slideshow`, every image needs a caption. */
 function ContentPage({
     section,
     backTo,
@@ -124,10 +112,7 @@ function ContentPage({
             )}
 
             <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
-                {/*
-                 * min-w-0: a grid item grows to its content,
-                 * and the thumbnail strip is wider than the screen.
-                 */}
+                {/* min-w-0: the thumbnail strip is wider than the screen. */}
                 <div className="min-w-0 animate-rise [animation-delay:120ms] lg:col-span-8">
                     {slideshow ? (
                         <PhotoSlideshow label={`${title}, ${imageKind}s`} photos={images} />

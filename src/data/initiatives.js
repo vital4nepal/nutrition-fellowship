@@ -1,7 +1,5 @@
-// Each initiative has its own page at /initiatives/<id>.
-// One without `page` shows "Coming soon".
-// The Gen-N page is from the Data Camp agenda in the Data Camps folder
-// on the fellowship Google Drive.
+// Pages are at /initiatives/<id>. No `page` shows "Coming soon".
+// The Gen-N page is from the Data Camp agenda in the Data Camps folder on the fellowship Drive.
 export const initiatives = [
     {
         id: 'gen-n',

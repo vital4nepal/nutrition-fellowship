@@ -1,11 +1,5 @@
-// Each entry is one group of files, with a card on /resources and a page at /resources/<id>.
-// A group from a Drive folder has `driveHref` and its files are in public/resources/<folder>/.
-// Spreadsheets with participant names and costs, videos and large decks stay in Drive only.
-// A photo has a 1400px file (longest side), an `-800` copy 800px wide,
-// and in thumbs/ a 480px copy and a `-192` copy 128px high for the strip.
-// `imageKind` names the images when they are not photos.
-// `alt` is one short sentence, only for an image that holds text (flyer, slide, page).
-// A plain photo has none, so a screen reader skips it.
+// One card on /resources and one page at /resources/<id> per entry. Files are in public/resources/<folder>/.
+// Spreadsheets with names, videos and large decks stay in Drive. Photo sizes: 1400px, `-800`, thumbs/ 480px and `-192`.
 const photo = (dir, name, alt) => {
     const src = `/resources/${dir}/${name}.jpg`;
     const thumb = `/resources/${dir}/thumbs/${name}.jpg`;
@@ -117,7 +111,7 @@ export const resources = [
             'Learn how to analyse a target and come up with recommendations.',
         ],
         cover: photo('data-camp', 'cafodat1'),
-        // Every photo has a caption, so the page shows them in the home page slideshow.
+        // Every photo has a caption, so the page uses the slideshow.
         slideshow: true,
         documents: [
             {
@@ -142,8 +136,7 @@ export const resources = [
                 size: '0.1 MB',
             },
         ],
-        // Each caption says only what the photo shows.
-        // The CAFODAT and MMIHS camps are from the Gen-N page.
+        // Captions say only what the photo shows. The CAFODAT and MMIHS camps are from the Gen-N page.
         photos: [
             ['cafodat1', 'Facilitators guide students at their laptops, CAFODAT, January 2025'],
             ['cafodat2', 'Students and facilitators work through a session, CAFODAT, January 2025'],

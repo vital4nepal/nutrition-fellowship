@@ -9,13 +9,8 @@ export const prefersReducedMotion = () =>
 
 const headTag = (selector) => document.head.querySelector(selector);
 
-/**
- * The tab title is "page | site" while the page shows, and the site name after.
- * An empty `page` leaves it alone.
- * With a `description`, the page also sets the description meta and the canonical link
- * of its route. index.html holds the home values, and the cleanup puts them back.
- * A page with no description, such as the 404 page, has no canonical address.
- */
+// Sets the tab title to "page | site". A `description` also sets the description meta and canonical
+// link. The cleanup restores the index.html home values.
 export function useDocumentTitle(page, description) {
     const { pathname } = useLocation();
 
@@ -43,14 +38,13 @@ export function useDocumentTitle(page, description) {
 export const container = 'mx-auto max-w-content px-4 lg:px-6';
 export const underlineLink = 'underline-offset-4 transition-colors hover:underline';
 export const textLink = `${underlineLink} hover:text-green`;
-// The one fill for a primary action: Register, Submit and the 404 home button.
 export const primaryButton =
     'inline-flex min-h-11 items-center gap-2 bg-green px-6 font-semibold text-paper ' +
     'transition-colors hover:bg-deep';
-// For a title inside a link row: the row carries `group`, so the whole row is the hover target.
+// For a title in a link row. The row carries `group`, so the whole row is the hover target.
 export const groupTitleLink =
     'underline-offset-4 transition-colors group-hover:text-green group-hover:underline';
-// The page h1 is one step above a section h2 on a phone. From lg both use the display size.
+// On a phone the page h1 is one step above a section h2. From lg both use the display size.
 const titleSizes = {
     page: 'text-title lg:text-display',
     section: 'text-title-sm lg:text-display',
@@ -70,10 +64,7 @@ export function SiteLink({ href, children, ...props }) {
     );
 }
 
-/**
- * A home page band: optional hairline on top, the page container inside,
- * and the data-section name the screenshots key on.
- */
+// `name` is the data-section value the screenshots key on.
 export function Section({
     name,
     id,

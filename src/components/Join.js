@@ -22,7 +22,6 @@ const fields = [
     },
 ];
 
-/** The join form: its details go to the team by mail. */
 export function JoinForm({ className }) {
     return (
         <MessageForm
@@ -36,7 +35,6 @@ export function JoinForm({ className }) {
     );
 }
 
-/** A short "Join us" band with a link to /join. */
 export function JoinBand() {
     return (
         <Section name="join" id="join" className="flex flex-wrap items-center justify-between gap-6">
@@ -53,25 +51,3 @@ export function JoinBand() {
         </Section>
     );
 }
-
-/** The "Join us" section: a short form whose details go to the team by mail. */
-function Join() {
-    return (
-        <Section name="join" id="join" className="grid gap-8 lg:grid-cols-12">
-            <div
-                className={
-                    'lg:sticky lg:top-[calc(var(--nf-header-h)+32px)] lg:col-span-5 ' +
-                    'lg:self-start'
-                }
-            >
-                <SectionTitle>Join Us</SectionTitle>
-                <p className="mt-3 text-body text-muted">
-                    Tell us about yourself. Your details go to the Nutrition Fellowship team.
-                </p>
-            </div>
-            <JoinForm className="md:max-w-form lg:col-span-6 lg:col-start-7 lg:max-w-none" />
-        </Section>
-    );
-}
-
-export default Join;

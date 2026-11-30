@@ -1,7 +1,5 @@
-// Counts from the Nutrition Student Pulse Survey analysis sheets.
-// Each array is in the order of `countries`.
-// A percentage is always computed from these counts,
-// so a new count never leaves a stale percentage behind.
+// Counts from the Nutrition Student Pulse Survey sheets, in the order of `countries`.
+// Percentages are always computed from these counts, never typed.
 export const countries = [
     { id: 'nepal', label: 'Nepal', respondents: 85 },
     { id: 'bangladesh', label: 'Bangladesh', respondents: 119 },
@@ -23,8 +21,7 @@ export const skills = [
     { id: 'policy-analysis', label: 'Policy analysis', counts: [4, 15, 7, 4] },
 ];
 
-// The four dashboard themes in display order. Only "skills" is computed from the counts above;
-// the rest is typed from the owner's website updates document and has no per-country split.
+// Only "skills" is computed from the counts above. The rest is typed from the owner's website updates document.
 export const themes = [
     { id: 'skills', title: 'Skills students want to build', kind: 'bars' },
     {
@@ -46,8 +43,7 @@ export const themes = [
         title: 'Policy and program awareness',
         kind: 'stats',
         stats: [
-            // `share` as `[filled, total]` draws a pie beside the text.
-            // A percent shows as the number only.
+            // `share` as `[filled, total]` draws a pie. A percent shows as the number only.
             {
                 id: 'who-targets',
                 value: 'Only 51%',

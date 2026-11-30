@@ -22,12 +22,8 @@ const errorText = (
     </>
 );
 
-/**
- * A form that posts to Web3Forms. `fields` has name, label, type (text, email, textarea or
- * select), for a select its `options`, and for a textarea an optional `maxLength` that also
- * shows a count under it. `idPrefix` keeps the field ids unique when two
- * forms share a page. `subject` is the title of the mail the team receives.
- */
+// Posts to Web3Forms. `fields` has name, label, type, and `options` (select) or `maxLength` (textarea).
+// `idPrefix` keeps ids unique when two forms share a page. `subject` is the mail title.
 export function MessageForm({
     fields: formFields,
     idPrefix,
@@ -37,7 +33,6 @@ export function MessageForm({
     className = '',
 }) {
     const [status, setStatus] = useState('idle');
-    // The typed length of each text area that has a `maxLength`.
     const [counts, setCounts] = useState({});
     const messages = { sending: 'Sending your message...', sent: sentText, error: errorText };
 
@@ -167,7 +162,6 @@ export function MessageForm({
     );
 }
 
-/** The message form. The home page and /contact both show it. */
 export function ThoughtsForm({ className = '' }) {
     return <MessageForm fields={fields} idPrefix="thoughts" className={className} />;
 }
