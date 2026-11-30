@@ -1,5 +1,5 @@
 module.exports = {
-  content: ["./src/**/*.{js,jsx}", "./public/index.html"],
+  content: ["./src/**/*.{js,jsx}", "./index.html"],
   theme: {
     colors: {
       transparent: "transparent", current: "currentColor", inherit: "inherit",
