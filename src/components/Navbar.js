@@ -243,22 +243,12 @@ const Navbar = () => {
                 {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
 
-            {isOpen && (
-                <div
-                    aria-hidden="true"
-                    onClick={() => setIsOpen(false)}
-                    className={
-                        'lg:hidden fixed inset-x-0 bottom-0 top-[var(--nf-header-h)] bg-ink/20'
-                    }
-                />
-            )}
-
+            {/* The open menu fills the screen under the header, so nothing of the page shows. */}
             <ul
                 id="main-menu"
                 className={
-                    `${isOpen ? 'block' : 'hidden'} lg:hidden absolute top-full inset-x-0 ` +
-                    'max-h-[calc(100dvh-var(--nf-header-h))] overflow-y-auto bg-paper ' +
-                    'border-b border-line px-4'
+                    `${isOpen ? 'block' : 'hidden'} lg:hidden fixed inset-x-0 bottom-0 ` +
+                    'top-[var(--nf-header-h)] overflow-y-auto bg-paper px-4 pb-8'
                 }
             >
                 {links.map((link) => (

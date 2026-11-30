@@ -35,6 +35,14 @@
             --nf-header-h: 72px;
         }
     }
+    /*
+     * A phone lets the page bounce past its top and bottom edge and shows the page canvas there.
+     * The top half of the canvas is the header color, the bottom half is the footer color,
+     * so the bounce at the bottom shows green and not a light strip.
+     */
+    html {
+        background: linear-gradient(theme('colors.paper') 50%, theme('colors.deep') 50%);
+    }
     body {
         @apply bg-paper text-ink font-sans text-base leading-relaxed antialiased;
     }
