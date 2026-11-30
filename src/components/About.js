@@ -49,8 +49,8 @@ const tabs = [
         panel: (
             <div className="space-y-3">
                 <p className="max-w-[65ch] font-serif text-sub font-semibold text-green">
-                    “No child and women is deprived of right to be free from undernutrition and
-                    suffer from ills effect of overnutrition”
+                    “No child or woman is deprived of the right to be free from undernutrition, or
+                    suffers from the ill effects of overnutrition.”
                 </p>
                 <p className="max-w-[65ch] text-body text-muted">
                     “Bound by Purpose, United for Nutrition.”
@@ -64,9 +64,9 @@ const tabs = [
         panel: (
             <div className="space-y-3 text-body text-ink">
                 <p className="max-w-[65ch]">
-                    The Network brings together stakeholders to strengthen the skills and
+                    The Fellowship brings together stakeholders to strengthen the skills and
                     competencies of students and young professionals so they can help address the
-                    unfinished issue of under-nutrition as well as emerging nutrition challenges
+                    unfinished issue of undernutrition as well as emerging nutrition challenges
                     the world is facing. Students and young professionals work with experts,
                     mentors, learn directly from nutrition programs, and build their skills in
                     data analysis, research and evidence generation.

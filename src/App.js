@@ -55,10 +55,10 @@ import { d4n, email, emailHref, maintenance, socials } from './data/site';
 
 const innerPages = [
     { path: '/profile', title: 'Nutrition Profile' },
-    { path: '/policy2025', title: 'Policy 2025' },
+    { path: '/policy2025', title: 'Nutrition Policy 2025' },
     { path: '/aiinnutrition', title: 'Research on AI in nutrition' },
     { path: '/nfn2ndmeetblog', title: '2nd Nutrition Fellowship for Nepal Meet blog' },
-    { path: '/nrcinternblog', title: 'Nutrition Rehabilitation Center: Internship blog' },
+    { path: '/nrcinternblog', title: 'Internship at Nutrition Rehabilitation Center' },
 ];
 
 const upcomingEvents = [
@@ -102,7 +102,7 @@ const slides = [
     {
         name: 'vitamin-a',
         caption:
-            'National Vitamin A Supplementation- Monitoring by Students in Nepal, ' +
+            'National Vitamin A Supplementation: Monitoring by Students in Nepal, ' +
             'November 2026',
         collage: [
             { name: 'vita-2', focus: '55% 45%', area: 'col-span-2 row-span-3', sizes: BIG_TILE },
@@ -119,7 +119,7 @@ const slides = [
     },
     {
         name: 'computer-lab-session',
-        caption: 'Data Camp-Dietary Assessment-Sindh University, Pakistan',
+        caption: 'Data Camp: Dietary Assessment, Sindh University, Pakistan',
         focus: '50% 55%',
     },
     {
@@ -781,7 +781,7 @@ function App() {
                             {/* On a wide screen the Challenges card (longest lines) gets more width, so the four cards match in height. */}
                             <Section name="dashboard" id="dashboard">
                                 <SectionTitle>
-                                    South Asian Student’s Aspirations and Challenges
+                                    South Asian Students’ Aspirations and Challenges
                                 </SectionTitle>
                                 <p className="mt-3 max-w-[60ch] text-body">
                                     In the South Asia Pulse Survey, we asked nutrition students what
@@ -1163,7 +1163,7 @@ function App() {
 
                             <Section name="resources" id="documents">
                                 <SectionTitle className="mb-8">
-                                    Resources & Publications
+                                    Resources and Publications
                                 </SectionTitle>
                                 <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
                                     {documents.map(({ category, links }) => (

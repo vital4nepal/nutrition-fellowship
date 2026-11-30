@@ -4,7 +4,7 @@ import { email, emailHref } from '../data/site';
 import { ThoughtsForm } from './Thoughts';
 import { SectionTitle, textLink, useDocumentTitle } from './ui';
 
-const TITLE = 'Contact us';
+const TITLE = 'Contact Us';
 const DESCRIPTION = 'Send a question or feedback to the Nutrition Fellowship for Nepal team.';
 
 /** /contact. The same message form as the home page, with the email address beside it. */
