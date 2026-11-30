@@ -78,7 +78,11 @@ const NepalMap = ({ type, province = 1 }) => {
                 vectorEffect="non-scaling-stroke"
                 strokeLinejoin="round"
                 strokeWidth={active && !national ? 2 : 1.25}
-                className={active ? 'fill-meadow/40 stroke-green' : 'fill-paper stroke-line-strong'}
+                className={
+                  active
+                    ? `stroke-green ${national && number % 2 === 0 ? 'fill-meadow/60' : 'fill-meadow/30'}`
+                    : 'fill-transparent stroke-line-strong'
+                }
               />
             );
           })}

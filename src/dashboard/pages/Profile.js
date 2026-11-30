@@ -72,9 +72,7 @@ const RegionVisualization = ({ region }) => {
 
   return (
     <div className="w-full h-full">
-      <div className="border border-line">
-        <NepalMap type="province" province={getProvinceNumber()} />
-      </div>
+      <NepalMap type="province" province={getProvinceNumber()} />
       <MapLegend />
     </div>
   );
