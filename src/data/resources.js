@@ -194,10 +194,3 @@ export const resources = [
         ],
     },
 ];
-
-// The dashboard is a separate app. /nutrition-dashboard sends the visitor to it.
-// Change the address in public/_redirects too.
-export const dashboard = {
-    title: 'Nutrition Dashboard',
-    href: 'https://nutrition-dashboard-vision.vercel.app/',
-};
