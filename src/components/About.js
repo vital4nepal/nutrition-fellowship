@@ -49,8 +49,8 @@ const tabs = [
         panel: (
             <div className="space-y-3">
                 <p className="max-w-[65ch] font-serif text-sub font-semibold text-green">
-                    “No child and women is deprived of right to be free from undernutrition and
-                    suffer from ills effect of overnutrition”
+                    “No child or woman is deprived of the right to be free from undernutrition, or
+                    suffers from the ill effects of overnutrition.”
                 </p>
                 <p className="max-w-[65ch] text-body text-muted">
                     “Bound by Purpose, United for Nutrition.”
