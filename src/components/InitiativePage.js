@@ -55,7 +55,7 @@ export function InitiativePage() {
     return (
         <article className="text-ui">
             <BackLink />
-            <SectionTitle as="h1" className="mt-4 max-w-[20ch] !leading-[1.1] lg:!text-[3rem]">
+            <SectionTitle as="h1" className="mt-4 max-w-[20ch] !leading-[1.1]">
                 {initiative.title}
             </SectionTitle>
             <p className="mt-3 max-w-[60ch] text-body font-medium text-muted">{subtitle}</p>
