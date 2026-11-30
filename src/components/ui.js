@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { siteUrl } from '../data/site';
 
 export const SITE_TITLE = 'Nutrition Fellowship';
@@ -50,6 +51,19 @@ const titleSizes = {
     section: 'text-title-sm lg:text-display',
     sidebar: 'text-sub',
 };
+
+/** The first line of an inner page. It sits at the top left, above the page title. */
+export function BackLink({ to = '/', children = 'Back to home' }) {
+    return (
+        <Link
+            to={to}
+            className={'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' + textLink}
+        >
+            <ArrowLeft size={18} aria-hidden="true" />
+            {children}
+        </Link>
+    );
+}
 
 /** A site route opens without a reload. Any other address is an outside link. */
 export function SiteLink({ href, children, ...props }) {

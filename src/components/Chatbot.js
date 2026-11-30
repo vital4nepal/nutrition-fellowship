@@ -324,7 +324,7 @@ function Chatbot() {
                     <header
                         className={`flex items-center justify-between bg-green px-4 text-paper ${column}`}
                     >
-                        <h2 className="py-3 font-serif text-base font-semibold">
+                        <h2 className="py-3 font-serif text-body font-semibold">
                             Ask Nutrition Fellowship
                         </h2>
                         <div className="flex">

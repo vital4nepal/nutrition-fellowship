@@ -90,7 +90,7 @@ function Group({ title, people, onOpen, first = false }) {
                             }
                         />
                         <div className="min-w-0 flex-1 md:mt-5 md:flex md:w-full md:flex-col md:items-center">
-                            <h3 className="font-serif text-[1.125rem] font-semibold leading-snug text-ink text-balance md:text-[1.1875rem] lg:text-[1.25rem]">
+                            <h3 className="font-serif text-body font-semibold leading-snug text-ink text-balance lg:text-sub">
                                 {/* The button covers the whole card, so the card is one target. */}
                                 <button
                                     type="button"
@@ -185,10 +185,10 @@ function BioDialog({ person, onClose }) {
                                 <h2 id="bio-name" className="font-serif text-title-sm text-ink text-balance">
                                     {person.name}
                                 </h2>
-                                <p className="mt-2 text-[1.0625rem] leading-snug text-ink text-balance">
+                                <p className="mt-2 text-body leading-snug text-ink text-balance">
                                     {person.role}
                                 </p>
-                                <p className="mt-1 text-[1rem] leading-snug text-muted text-balance">
+                                <p className="mt-1 text-ui leading-snug text-muted text-balance">
                                     {person.org}
                                 </p>
                             </div>
@@ -197,7 +197,7 @@ function BioDialog({ person, onClose }) {
                         <div
                             className={
                                 'mx-auto mt-10 max-w-[64ch] space-y-6 border-t border-line pt-10 ' +
-                                'text-[1rem] leading-[1.8] text-ink md:text-[1.0625rem]'
+                                'text-body leading-[1.8] text-ink'
                             }
                         >
                             {person.bio.map((paragraph, index) => (

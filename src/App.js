@@ -305,7 +305,7 @@ const SkillStats = ({ hue }) => {
             <p className="flex items-center gap-3 border-b border-line pb-4">
                 <span
                     className={
-                        'shrink-0 font-serif text-[2.5rem] font-semibold leading-none ' +
+                        'shrink-0 font-serif text-display font-semibold leading-none ' +
                         `tabular-nums ${hue.text}`
                     }
                     aria-hidden="true"
@@ -326,7 +326,7 @@ const SkillStats = ({ hue }) => {
                             </span>
                             <span
                                 className={
-                                    'font-serif text-[1.75rem] font-semibold leading-none ' +
+                                    'font-serif text-title-sm font-semibold leading-none ' +
                                     `tabular-nums ${hue.text}`
                                 }
                             >
@@ -569,7 +569,7 @@ function App() {
                         />
                         <span
                             className={
-                                'hidden font-serif text-base font-semibold text-green ' +
+                                'hidden font-serif text-body font-semibold text-green ' +
                                 `sm:block ${groupTitleLink}`
                             }
                         >
@@ -905,7 +905,7 @@ function App() {
                                                                     <li key={statId}>
                                                                         <p
                                                                             className={
-                                                                                'font-serif text-[2rem] ' +
+                                                                                'font-serif text-title ' +
                                                                                 'font-semibold leading-tight ' +
                                                                                 `tabular-nums ${hue.text}`
                                                                             }
