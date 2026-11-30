@@ -922,7 +922,7 @@ function App() {
                             <Section name="d4n" id="d4n">
                                 <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
                                     <div className="lg:col-span-7">
-                                        <SectionTitle>D4N 2026 Learning Lab</SectionTitle>
+                                        <SectionTitle>About the D4N 2026 Learning Lab</SectionTitle>
                                         <p
                                             className={
                                                 'mt-4 max-w-[48ch] font-serif text-sub ' +
@@ -1163,7 +1163,7 @@ function App() {
 
                             <Section name="resources" id="documents">
                                 <SectionTitle className="mb-8">
-                                    Resources & Publications
+                                    Resources and Publications
                                 </SectionTitle>
                                 <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
                                     {documents.map(({ category, links }) => (
