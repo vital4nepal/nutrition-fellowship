@@ -5,7 +5,7 @@ const MapLegend = () => {
     <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-muted">
       <div className="flex items-center gap-2">
         <span aria-hidden="true" className="h-3 w-3 rounded-full bg-green" />
-        <span>Provincial Capital</span>
+        <span>Capital</span>
       </div>
       <div className="flex items-center gap-2">
         <span aria-hidden="true" className="h-3 w-3 rounded-full bg-accent" />

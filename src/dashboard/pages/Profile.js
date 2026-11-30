@@ -14,7 +14,7 @@ import { historicalData } from '../data/historicalData';
 import MetricCard from "../components/charts/MetricCard";
 import OutputChart from "../components/charts/OutputChart";
 import MapLegend from "../components/maps/MapLegend";
-import StaticMap from "../components/maps/StaticMap";
+import NepalMap from "../components/maps/NepalMap";
 
 const countryFacts = [
   { label: 'Population', value: '29,164,578' },
@@ -72,8 +72,8 @@ const RegionVisualization = ({ region }) => {
 
   return (
     <div className="w-full h-full">
-      <div className="h-64 overflow-hidden border border-line bg-surface">
-        <StaticMap type="province" province={getProvinceNumber()} />
+      <div className="border border-line">
+        <NepalMap type="province" province={getProvinceNumber()} />
       </div>
       <MapLegend />
     </div>
@@ -223,8 +223,8 @@ const Profile = () => {
         </Panel>
 
         <Panel title="National Overview">
-          <div className="h-64 overflow-hidden border border-line">
-            <StaticMap type="nepal" />
+          <div className="border border-line">
+            <NepalMap type="nepal" />
           </div>
           <MapLegend />
         </Panel>
