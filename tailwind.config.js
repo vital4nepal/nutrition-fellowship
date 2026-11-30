@@ -9,9 +9,9 @@ module.exports = {
       green: "#265728", deep: "#183A1B", accent: "#B15219", meadow: "#A5CA8E",
       // The required-field star. 6:1 on the surface color.
       danger: "#B3261E",
-      // Chart fills on the light surface: two greens, a neutral and two oranges.
-      "chart-pos-strong": "#265728", "chart-pos": "#7DB56A", "chart-neutral": "#CFCBBE",
-      "chart-neg": "#E8A46C", "chart-neg-strong": "#B8561B",
+      // Chart fills on the light surface: two greens, a neutral and two oranges. Each is 3:1 or more.
+      "chart-pos-strong": "#265728", "chart-pos": "#5E9A4A", "chart-neutral": "#8F8B80",
+      "chart-neg": "#CF7A33", "chart-neg-strong": "#B8561B",
     },
     // Square corners everywhere, except the round speaker photos.
     borderRadius: { none: "0px", DEFAULT: "0px", full: "9999px" },

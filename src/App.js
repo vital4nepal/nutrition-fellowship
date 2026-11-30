@@ -113,6 +113,13 @@ const BIG_TILE = '(min-width: 1024px) 540px, calc((100vw - 2rem) * 2 / 3)';
 const SMALL_TILE = '(min-width: 1024px) 270px, calc((100vw - 2rem) / 3)';
 const slides = [
     {
+        name: 'd4n-2026-colombo',
+        caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}. Join online.`,
+        action: { label: 'Join now', href: d4n.joinHref },
+        // Longer than the other slides, so there is time to press Join now.
+        duration: 8000,
+    },
+    {
         name: 'vitamin-a',
         caption:
             'National Vitamin A Supplementation: Monitoring by Students in Nepal, ' +
@@ -307,7 +314,7 @@ const SkillStats = ({ hue }) => {
             <p className="flex items-center gap-3 border-b border-line pb-4">
                 <span
                     className={
-                        'shrink-0 font-serif text-[2.5rem] font-semibold leading-none ' +
+                        'shrink-0 font-serif text-display font-semibold leading-none ' +
                         `tabular-nums ${hue.text}`
                     }
                     aria-hidden="true"
@@ -328,7 +335,7 @@ const SkillStats = ({ hue }) => {
                             </span>
                             <span
                                 className={
-                                    'font-serif text-[1.75rem] font-semibold leading-none ' +
+                                    'font-serif text-title-sm font-semibold leading-none ' +
                                     `tabular-nums ${hue.text}`
                                 }
                             >
@@ -571,7 +578,7 @@ function App() {
                         />
                         <span
                             className={
-                                'hidden font-serif text-base font-semibold text-green ' +
+                                'hidden font-serif text-body font-semibold text-green ' +
                                 `sm:block ${groupTitleLink}`
                             }
                         >
@@ -662,6 +669,11 @@ function App() {
                                                             }
                                                             sizes="(min-width: 1024px) 800px, 100vw"
                                                             alt=""
+                                                            fetchpriority={
+                                                                name === slides[0].name
+                                                                    ? 'high'
+                                                                    : undefined
+                                                            }
                                                             onLoad={settle}
                                                             onError={settle}
                                                             style={{ objectPosition: focus }}
@@ -907,7 +919,7 @@ function App() {
                                                                     <li key={statId}>
                                                                         <p
                                                                             className={
-                                                                                'font-serif text-[2rem] ' +
+                                                                                'font-serif text-title ' +
                                                                                 'font-semibold leading-tight ' +
                                                                                 `tabular-nums ${hue.text}`
                                                                             }

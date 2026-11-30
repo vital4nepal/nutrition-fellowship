@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { prefersReducedMotion } from './ui';
 
 // Slide time is counted from the start of its fade in.
@@ -78,9 +78,9 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
         const timer = setTimeout(() => {
             lastAdvance.current = performance.now();
             setCurrent((index) => (index + 1) % slides.length);
-        }, SLIDE_MS);
+        }, slides[current].duration ?? SLIDE_MS);
         return () => clearTimeout(timer);
-    }, [autoplaying, current, slides.length]);
+    }, [autoplaying, current, slides]);
 
     // A visitor's step stops the slideshow. A step during a fade is ignored.
     const step = (offset) => {
@@ -136,9 +136,13 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                 })}
                 <div
                     aria-hidden="true"
+                    // A slide with a button gets a deeper shade, so its caption reads over a bright photo.
                     className={
                         'pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-1/2 ' +
-                        'bg-gradient-to-t from-ink/90 via-transparent to-transparent lg:block'
+                        'bg-gradient-to-t to-transparent transition-colors duration-[900ms] lg:block ' +
+                        (slides[current].action
+                            ? 'from-ink via-ink/70'
+                            : 'from-ink/90 via-transparent')
                     }
                 />
             </div>
@@ -149,16 +153,34 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     'sm:gap-4 lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:p-6'
                 }
             >
-                {/* Announced only after the visitor takes control, not on each autoplay turn. */}
-                <p
-                    aria-live={stopped ? 'polite' : 'off'}
-                    className={
-                        'max-w-[46ch] font-serif text-meta font-semibold leading-snug ' +
-                        'text-paper sm:text-body lg:text-sub'
-                    }
-                >
-                    {slides[current].caption}
-                </p>
+                <div className="flex flex-col items-start gap-3">
+                    {/* Announced only after the visitor takes control, not on each autoplay turn. */}
+                    <p
+                        aria-live={stopped ? 'polite' : 'off'}
+                        className={
+                            'max-w-[46ch] font-serif text-meta font-semibold leading-snug ' +
+                            'text-paper sm:text-body lg:text-sub'
+                        }
+                    >
+                        {slides[current].caption}
+                    </p>
+                    {/* A slide with an `action` shows its link, for example "Join now". */}
+                    {slides[current].action && (
+                        <a
+                            key={current}
+                            href={slides[current].action.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={
+                                'inline-flex min-h-11 animate-pop items-center gap-2 bg-paper px-5 ' +
+                                'font-semibold text-ink transition-colors hover:bg-meadow'
+                            }
+                        >
+                            {slides[current].action.label}
+                            <ArrowUpRight size={18} aria-hidden="true" />
+                        </a>
+                    )}
+                </div>
                 <div className="flex shrink-0 items-center gap-1.5 self-end">
                     <span className="mr-1 hidden text-meta tabular-nums text-paper/80 sm:block">
                         {current + 1} / {slides.length}

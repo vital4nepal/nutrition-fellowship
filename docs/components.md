@@ -8,7 +8,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | --- | --- |
 | `App.js` | The routes (every page except home loads with `React.lazy`), the maintenance banner (`Maintenance`), the sticky header and the footer with the social links |
 | `Navbar.js` | Desktop nav with the Country Chapters dropdown, and the mobile menu |
-| `ui.js` | Shared parts: `Section`, `SectionTitle`, `SubTitle`, `SiteLink`, `container`, link classes, `primaryButton` (the one green button fill), `SITE_TITLE`, `useDocumentTitle` (title, description and canonical link of a route) and `prefersReducedMotion` |
+| `ui.js` | Shared parts: `Section`, `SectionTitle`, `SubTitle`, `SiteLink`, `BackLink` (the first line of an inner page), `container`, link classes, `primaryButton` (the one green button fill), `SITE_TITLE`, `useDocumentTitle` (title, description and canonical link of a route) and `prefersReducedMotion` |
 | `ScrollToHash.js` | Lands hash links on their section and restores scroll on Back and Forward |
 | `Chatbot.js` | The floating chat button and chat panel on every page. It posts to `/api/chat`, shows six starter questions, shows the steps that the function reports while it works (`Steps`), types a new answer out and then shows its charts (`Answer`), turns source URLs into links and draws the charts that the function names (`ChatChart`). Under the last answer it shows the next questions the function sends (`Followups`): two on a phone, three from `sm` |
 | `data/ndhs.js` | The child growth numbers (stunting, wasting, underweight: NDHS 2022, Table 12 and Figure 6) the child anemia numbers (Table 14) and the women's anemia numbers (Table 15), as one `charts` object. The chat charts and the function prompt both read it. `chartFacts` names the highest and lowest row of each chart for the prompt, plus the gap, the ratio and the mean (or, for a trend, the change from first to last), worked out in code so the model does no arithmetic. Add a number only after you read it in the source |
@@ -39,7 +39,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ResourcesPage.js` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
-| `PhotoCarousel.js` | One large image, a row of buttons under it and a thumbnail strip. Arrow keys, buttons, thumbnails and swipe change the image |
+| `PhotoCarousel.js` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |
 | `ComingSoon.js` | Placeholder for a page with no content yet |
 | `NotFound.js` | The 404 page, with links to the most visited sections |
 
@@ -68,6 +68,7 @@ The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.
 - Below lg the caption and the buttons sit in a bar under the photos. From lg they sit over the photo.
 - The first slide loads first. After it shows, only the slide on screen and the next one load.
 - Autoplay starts after every slide loads. It stops on hover, on Pause and on a Previous or Next click.
+- A slide can have `action` (`label` and `href`): the caption bar shows it as a button that opens in a new tab, and the photo gets a deeper shade. `duration` sets its own time in ms. The first home slide uses both for the D4N 2026 "Join now" link (`d4n.joinHref` in `src/data/site.js`).
 - In the collage the big tile loads first and shows at once. The small tiles load after it and fade in. The big photo, darkened, sits behind the tiles so the slide counts as full size for Largest Contentful Paint.
 - `vite.config.js` preloads the two Latin text fonts.
 - A clip slide is a muted video with a poster. It plays from the start each time its slide shows. A visitor who asks for reduced motion sees the poster until they press Play.
