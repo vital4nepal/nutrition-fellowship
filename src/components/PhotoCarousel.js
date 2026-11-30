@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { SLIDE_MS, arrowKeys, useSwipe } from './Slideshow';
 import { prefersReducedMotion } from './ui';
@@ -14,7 +14,6 @@ function PhotoCarousel({ label, photos }) {
     // Kept under the new photo until the fade covers it.
     const [previous, setPrevious] = useState(0);
     const [stopped, setStopped] = useState(prefersReducedMotion);
-    const strip = useRef(null);
     const total = photos.length;
     const hasCaptions = photos.some((photo) => photo.caption);
 
@@ -22,21 +21,8 @@ function PhotoCarousel({ label, photos }) {
         if (total < 2) {
             return;
         }
-        const next = (index + total) % total;
         setPrevious(current);
-        setCurrent(next);
-        // Not scrollIntoView: it would also move the page when the strip is below the fold.
-        const thumb = strip.current.children[next];
-        strip.current.scrollTo({
-            left: thumb.offsetLeft - (strip.current.clientWidth - thumb.clientWidth) / 2,
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
-    };
-
-    // A visitor's own pick stops the slideshow, as on the home page.
-    const go = (index) => {
-        setStopped(true);
-        show(index);
+        setCurrent((index + total) % total);
     };
 
     // One timer, reset only when the photo changes or the slideshow starts or stops.
@@ -49,32 +35,24 @@ function PhotoCarousel({ label, photos }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [current, stopped, total]);
 
-    const move = (direction) => go(current + direction);
-    const swipe = useSwipe(move);
-
-    // The strip has one tab stop, the current thumbnail. Focus follows an arrow key.
-    const onKeyDown = (event) => {
-        const onStrip = strip.current.contains(event.target);
-        arrowKeys((direction) => {
-            move(direction);
-            if (onStrip) {
-                const next = (current + direction + total) % total;
-                strip.current.children[next].querySelector('button').focus({ preventScroll: true });
-            }
-        })(event);
+    // A visitor's own step stops the slideshow, as on the home page.
+    const move = (direction) => {
+        setStopped(true);
+        show(current + direction);
     };
+    const swipe = useSwipe(move);
 
     const near = [previous, current - 1, current, current + 1].map(
         (index) => (index + total) % total
     );
 
     return (
-        // Arrow keys work while focus is on a button or a thumbnail.
+        // Three Tab stops: Previous, Play or Pause, Next. Arrow keys work on any of them.
         <div
             role="group"
             aria-roledescription="carousel"
             aria-label={label}
-            onKeyDown={onKeyDown}
+            onKeyDown={arrowKeys(move)}
         >
             <div
                 {...swipe}
@@ -162,41 +140,6 @@ function PhotoCarousel({ label, photos }) {
                         <ChevronRight size={22} aria-hidden="true" />
                     </button>
                 </div>
-            )}
-
-            {total > 1 && (
-                <ul ref={strip} className="relative mt-3 flex gap-2 overflow-x-auto p-1">
-                    {photos.map(({ src, strip: stripSrc }, index) => (
-                        <li key={src} className="shrink-0">
-                            <button
-                                type="button"
-                                aria-label={`Show image ${index + 1}`}
-                                aria-current={index === current}
-                                tabIndex={index === current ? 0 : -1}
-                                onClick={() => go(index)}
-                                // Dimming sits on the img: opacity on the button would fade its focus outline.
-                                className={
-                                    'group block border-b-4 bg-ink ' +
-                                    (index === current ? 'border-green' : 'border-transparent')
-                                }
-                            >
-                                <img
-                                    loading="lazy"
-                                    src={stripSrc}
-                                    alt=""
-                                    width={96}
-                                    height={64}
-                                    className={
-                                        'h-16 w-24 object-cover transition-opacity ' +
-                                        (index === current
-                                            ? ''
-                                            : 'opacity-60 group-hover:opacity-100')
-                                    }
-                                />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
             )}
         </div>
     );
