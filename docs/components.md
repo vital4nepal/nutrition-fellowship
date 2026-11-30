@@ -22,8 +22,8 @@ All components are in `src/components/`, except the parts that only the home pag
 | `About.js` | Tabs for Our Vision and Value Proposition, then Our Reach with its four figures |
 | `Events.js` | Recent events row. It scrolls sideways and each card links to `/events/:id` |
 | `EntryList.js` | The upcoming events and announcements lists |
-| `Thoughts.js` | Contact form, sent to Web3Forms. Exports `MessageForm`, the form that `Join.js` also uses (fields, id prefix and mail subject are props) |
-| `Join.js` | "Join Us" section between the updates block and the contact form: a form with name, email, country, "I am a" and a reason, sent to Web3Forms with its own mail subject |
+| `Thoughts.js` | Contact form, sent to Web3Forms. Exports `MessageForm`, the form that `Join.js` also uses (fields, id prefix and mail subject are props; a textarea field can have `maxLength` and `placeholder`) |
+| `Join.js` | `JoinBand`, the "Join Us" band on the home page between Projects and Resources, with a button to `/join`. `JoinForm` is the form: name, email, country, "I am a" and a reason of up to 500 characters with a count, sent to Web3Forms with its own mail subject |
 | `Ticker.js` | `useTicker`: the count-up of the figures |
 
 ## Pages
@@ -35,6 +35,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ChapterMap.js` | A Leaflet street map of one country: OpenStreetMap tiles, the borders from `chapterBorders.json` and a pin on the capital. The mouse wheel zooms, and a drag on a phone moves the map, only after a click or a tap on the map |
 | `ChapterMap.css` | Leaflet controls in the site tokens, and the gray tone of the tiles |
 | `SpeakersPage.js` | `/d4n-speakers`, "Learning Lab Guest Speakers and Teams": a round photo, name and role for each person in `data/speakers.js`, in two groups (the speakers of Learning Session 1C as 3 over 4, then the team). "Read bio" on a card opens `BioDialog`, a browser `dialog` window with the photo and the full bio. The D4N section in `App.js` links to it with "Our speakers" |
+| `JoinPage.js` | `/join`: the join form on its own page. The nav has a "Join Us" link to it |
 | `ResourcesPage.js` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |

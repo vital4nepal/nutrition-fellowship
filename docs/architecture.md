@@ -17,7 +17,7 @@ Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
 `src/App.js` defines the routes with React Router `BrowserRouter`.
 
 - `/` renders the home page sections in order: the hero slideshow, About, the survey cards, D4N,
-  the initiatives, the document list, Events, the updates block, Join and Thoughts. Most of them are in `App.js`.
+  the initiatives, the document list, Events, the updates block, the Join band and Thoughts. Most of them are in `App.js`.
 - `/initiatives/:id` renders `InitiativePage`. `/chapters/:id` renders `ChapterPage`.
 - `ChapterPage` loads `ChapterMap` with `React.lazy`. Leaflet and the border data are in that chunk, so the home page does not load them.
 - `/d4n-speakers` renders `SpeakersPage`. The D4N section links to it with "Our speakers", beside the Register button.
