@@ -239,7 +239,7 @@ const DataImport = () => {
   return (
     <PageWrapper title="Data Import">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList aria-label="Import steps">
           <TabsTrigger value="upload">Upload Data</TabsTrigger>
           <TabsTrigger value="review">Review Data</TabsTrigger>
           <TabsTrigger value="history">Import History</TabsTrigger>
@@ -247,8 +247,8 @@ const DataImport = () => {
         
         <TabsContent value="upload" className="space-y-6">
           <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Upload Nutrition Data</h2>
-            <p className="text-gray-600 mb-6">
+            <h2 className="mb-4 text-xl text-ink">Upload Nutrition Data</h2>
+            <p className="mb-6 text-muted">
               Upload Excel files containing nutrition indicators data. The file should include columns for month, indicator, value, and optionally province and district.
             </p>
             
@@ -271,19 +271,19 @@ const DataImport = () => {
                     htmlFor="nutrition-file"
                     className={cn(
                       buttonVariants({ variant: 'default' }),
-                      'h-11 w-full cursor-pointer sm:w-auto',
-                      'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2',
+                      'w-full cursor-pointer sm:w-auto',
+                      'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green',
                       'peer-disabled:pointer-events-none peer-disabled:opacity-50'
                     )}
                   >
                     <Upload className="mr-2 h-4 w-4" />
                     Choose file
                   </label>
-                  <p className="mt-2 text-sm text-gray-600">
+                  <p className="mt-2 text-sm text-muted">
                     Accepted: Excel (.xlsx, .xls) or CSV (.csv), up to 5 MB.
                   </p>
                   {selectedFileName && (
-                    <p className="mt-1 text-sm font-medium text-gray-900 break-all" aria-live="polite">
+                    <p className="mt-1 text-sm font-medium text-ink break-all" aria-live="polite">
                       Selected file: {selectedFileName}
                     </p>
                   )}
@@ -308,7 +308,7 @@ const DataImport = () => {
               
               {isProcessing && (
                 <div className="py-2">
-                  <p className="text-sm text-gray-500">Processing file, please wait...</p>
+                  <p className="text-sm text-muted" role="status">Processing file, please wait...</p>
                 </div>
               )}
               
@@ -334,10 +334,10 @@ const DataImport = () => {
           </Card>
           
           <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Instructions</h2>
-            <div className="space-y-6 text-gray-600">
+            <h2 className="mb-4 text-xl text-ink">Instructions</h2>
+            <div className="space-y-6 text-muted">
               <div>
-                <h3 className="mb-2 text-base font-semibold text-gray-900">Required Fields:</h3>
+                <h3 className="mb-2 font-sans text-base font-semibold text-ink">Required Fields:</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   <li>month - Month of data collection (e.g., January, February)</li>
                   <li>indicator - Name of the indicator (e.g., "Children under five measured")</li>
@@ -346,7 +346,7 @@ const DataImport = () => {
               </div>
 
               <div>
-                <h3 className="mb-2 text-base font-semibold text-gray-900">Optional Fields:</h3>
+                <h3 className="mb-2 font-sans text-base font-semibold text-ink">Optional Fields:</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   <li>province - Province name</li>
                   <li>district - District name</li>
@@ -354,7 +354,7 @@ const DataImport = () => {
               </div>
 
               <div>
-                <h3 className="mb-2 text-base font-semibold text-gray-900">Validation Rules:</h3>
+                <h3 className="mb-2 font-sans text-base font-semibold text-ink">Validation Rules:</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   <li>All required fields must be present</li>
                   <li>Values must be valid numbers</li>
@@ -368,17 +368,17 @@ const DataImport = () => {
         
         <TabsContent value="review" className="space-y-6">
           <Card className="p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold">Review Data</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl text-ink">Review Data</h2>
               {pendingData.length > 0 && (
-                <Button onClick={handleApproveAll} className="bg-[#22C55E] hover:bg-[#16A34A]">
+                <Button onClick={handleApproveAll}>
                   Approve All ({pendingData.length})
                 </Button>
               )}
             </div>
-            
+
             {pendingData.length === 0 ? (
-              <div className="py-8 text-center text-gray-500">
+              <div className="py-8 text-center text-muted">
                 No data available for review. Upload a file to get started.
               </div>
             ) : (
@@ -405,18 +405,20 @@ const DataImport = () => {
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
                             <Button
-                              size="sm"
+                              size="icon"
                               variant="ghost"
                               onClick={() => handleApproveRow(idx)}
-                              className="text-green-600 hover:text-green-800 hover:bg-green-100"
+                              aria-label={`Approve ${row.indicator}`}
+                              className="text-green"
                             >
                               <Check className="h-4 w-4" />
                             </Button>
                             <Button
-                              size="sm"
+                              size="icon"
                               variant="ghost"
                               onClick={() => handleRejectRow(idx)}
-                              className="text-red-600 hover:text-red-800 hover:bg-red-100"
+                              aria-label={`Reject ${row.indicator}`}
+                              className="text-danger"
                             >
                               <X className="h-4 w-4" />
                             </Button>
@@ -432,9 +434,9 @@ const DataImport = () => {
           
           {approvedData.length > 0 && (
             <Card className="p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold">Approved Data</h2>
-                <Button onClick={handlePublishData} className="bg-[#22C55E] hover:bg-[#16A34A]">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl text-ink">Approved Data</h2>
+                <Button onClick={handlePublishData}>
                   <Upload className="mr-2 h-4 w-4" />
                   Publish Data
                 </Button>
@@ -470,9 +472,9 @@ const DataImport = () => {
         
         <TabsContent value="history" className="space-y-6">
           <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Import History</h2>
+            <h2 className="mb-4 text-xl text-ink">Import History</h2>
             {importHistory.length === 0 ? (
-              <div className="py-8 text-center text-gray-500">
+              <div className="py-8 text-center text-muted">
                 No import history available.
               </div>
             ) : (
@@ -494,20 +496,20 @@ const DataImport = () => {
                         <TableCell className="text-right">{item.recordCount}</TableCell>
                         <TableCell>
                           {item.status === 'success' && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                              <Check className="w-3 h-3 mr-1" />
+                            <span className="inline-flex items-center gap-1 text-sm font-medium text-green">
+                              <Check className="h-4 w-4" aria-hidden="true" />
                               Success
                             </span>
                           )}
                           {item.status === 'partial' && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                              <AlertCircle className="w-3 h-3 mr-1" />
+                            <span className="inline-flex items-center gap-1 text-sm font-medium text-chart-neg-strong">
+                              <AlertCircle className="h-4 w-4" aria-hidden="true" />
                               Partial
                             </span>
                           )}
                           {item.status === 'failed' && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                              <X className="w-3 h-3 mr-1" />
+                            <span className="inline-flex items-center gap-1 text-sm font-medium text-danger">
+                              <X className="h-4 w-4" aria-hidden="true" />
                               Failed
                             </span>
                           )}

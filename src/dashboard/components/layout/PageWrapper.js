@@ -1,19 +1,12 @@
 import React from 'react';
 
 // The site header and footer surround the dashboard, so this wrapper adds neither.
-const PageWrapper = ({ children, title }) => {
-  return (
-    <div className="bg-gray-50 flex flex-col">
-      <div className="container mx-auto px-4 py-6 animate-fadeIn flex-grow">
-        {title && (
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900 mb-4 md:mb-6">
-            {title}
-          </h1>
-        )}
-        {children}
-      </div>
-    </div>
-  );
-};
+// The width and side padding match the site header.
+const PageWrapper = ({ title, children }) => (
+  <div className="mx-auto max-w-content animate-fadeIn px-4 py-8 lg:px-6 lg:py-12">
+    {title && <h1 className="mb-6 text-2xl text-green lg:mb-8 lg:text-3xl">{title}</h1>}
+    {children}
+  </div>
+);
 
 export default PageWrapper;

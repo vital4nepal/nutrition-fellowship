@@ -1,9 +1,8 @@
-import React, { useState, Suspense } from "react";
-import { lazy } from "react";
+import React, { useState } from "react";
 import PageWrapper from "../components/layout/PageWrapper";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Button } from "../components/ui/button";
-import { Mail, Download, TrendingUp } from "lucide-react";
+import { Mail, Download } from "lucide-react";
 import { Select, SelectTrigger, SelectContent, SelectItem } from "../components/ui/select";
 import { Card } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
@@ -17,14 +16,40 @@ import OutputChart from "../components/charts/OutputChart";
 import MapLegend from "../components/maps/MapLegend";
 import StaticMap from "../components/maps/StaticMap";
 
-// Loading placeholder
-const MapLoadingPlaceholder = () => (
-  <div className="w-full h-64 bg-gray-100 flex items-center justify-center rounded-lg">
-    <p className="text-gray-500">Loading map...</p>
+const countryFacts = [
+  { label: 'Population', value: '29,164,578' },
+  { label: 'Provinces', value: '7' },
+  { label: 'Districts', value: '77' },
+  { label: 'Municipalities', value: '293' },
+  { label: 'Rural Municipalities', value: '460' },
+  { label: 'Total Households', value: '6,660,841' },
+];
+
+const tabs = [
+  { value: 'stunting', label: 'Stunting' },
+  { value: 'wasting', label: 'Wasting' },
+  { value: 'anemia', label: 'Anemia' },
+  { value: 'breastfeeding', label: 'Breastfeeding' },
+];
+
+const Panel = ({ title, children, action }) => (
+  <section className="border-t border-line pt-8">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-xl text-green lg:text-2xl">{title}</h2>
+      {action}
+    </div>
+    {children}
+  </section>
+);
+
+const Fact = ({ label, value }) => (
+  <div>
+    <p className="text-sm text-muted">{label}</p>
+    <p className="mt-1 font-serif text-lg font-semibold text-ink">{value}</p>
   </div>
 );
 
-// Replace the placeholder with our new province map component
+// The province map component takes the province number, not the name.
 const RegionVisualization = ({ region }) => {
   // Extract province number from region name if available
   const getProvinceNumber = () => {
@@ -47,7 +72,7 @@ const RegionVisualization = ({ region }) => {
 
   return (
     <div className="w-full h-full">
-      <div className="h-64 bg-white rounded-lg overflow-hidden border border-gray-200">
+      <div className="h-64 overflow-hidden border border-line bg-surface">
         <StaticMap type="province" province={getProvinceNumber()} />
       </div>
       <MapLegend />
@@ -58,7 +83,7 @@ const RegionVisualization = ({ region }) => {
 // WHA Target Profile
 const WhaTargetProfile = ({ indicator }) => {
   const targetData = whaTargets.find(target => target.indicator.toLowerCase() === indicator.toLowerCase());
-  
+
   // Same series as the Impact page, so both pages show one trend.
   const trendData = historicalData[indicator.toLowerCase()].map(
     ({ year, value }) => ({ name: String(year), value })
@@ -74,98 +99,76 @@ const WhaTargetProfile = ({ indicator }) => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard 
-          title="Current Rate" 
-          value={`${targetData.current}%`} 
-          subtitle="Latest measurement"
-          className="bg-white"
-        />
-        <MetricCard 
-          title="Target 2030" 
-          value={`${targetData.target2030}%`} 
-          subtitle="WHO target"
-          className="bg-white"
-        />
-        <MetricCard 
-          title="Annual Reduction" 
-          value={`${targetData.annualReduction}%`} 
-          subtitle="Current rate"
-          className="bg-white"
-        />
-        <MetricCard 
-          title="Required Reduction" 
-          value={`${targetData.requiredReduction}%`} 
-          subtitle="To meet target"
-          className="bg-white"
-        />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <MetricCard title="Current Rate" value={`${targetData.current}%`} subtitle="Latest measurement" />
+        <MetricCard title="Target 2030" value={`${targetData.target2030}%`} subtitle="WHO target" />
+        <MetricCard title="Annual Reduction" value={`${targetData.annualReduction}%`} subtitle="Current rate" />
+        <MetricCard title="Required Reduction" value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
       </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-4">
-          <h3 className="text-lg font-semibold mb-4">Historical Trend</h3>
-          <div className="h-64">
-            <OutputChart 
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="p-5">
+          <h3 className="mb-4 text-lg text-ink">Historical Trend</h3>
+          <div className="h-72">
+            <OutputChart
               data={trendData}
-              title="Historical Data" 
-              xAxisLabel="Year" 
+              title="Historical Data"
+              xAxisLabel="Year"
               yAxisLabel="Value (%)"
             />
           </div>
         </Card>
-        
-        <Card className="p-4">
-          <h3 className="text-lg font-semibold mb-4">Projection to 2030</h3>
-          <div className="h-64">
-            <OutputChart 
+
+        <Card className="p-5">
+          <h3 className="mb-4 text-lg text-ink">Projection to 2030</h3>
+          <div className="h-72">
+            <OutputChart
               data={projectionData}
               referenceValue={targetData.target2030}
               referenceLabel="2030 target"
               title="Projected Data"
-              xAxisLabel="Year" 
+              xAxisLabel="Year"
               yAxisLabel="Value (%)"
             />
           </div>
         </Card>
       </div>
-      
-      <Card className="p-4">
-        <h3 className="text-lg font-semibold mb-4">Provincial Distribution</h3>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Province</TableHead>
-                <TableHead className="text-right">Stunting</TableHead>
-                <TableHead className="text-right">Wasting</TableHead>
-                <TableHead className="text-right">Anemia</TableHead>
-                <TableHead className="text-right">Breastfeeding</TableHead>
-                <TableHead className="text-right">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {regions.map((region) => {
-                const getIndicatorValue = (baseValue, variance) => (baseValue + (Math.random() * variance - variance/2)).toFixed(1);
-                const getStatus = () => Math.random() > 0.5 ? "On Track" : "Needs Attention";
-                
-                return (
+
+      <Card className="p-5">
+        <h3 className="mb-4 text-lg text-ink">Provincial Distribution</h3>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Province</TableHead>
+              <TableHead className="text-right">Stunting</TableHead>
+              <TableHead className="text-right">Wasting</TableHead>
+              <TableHead className="text-right">Anemia</TableHead>
+              <TableHead className="text-right">Breastfeeding</TableHead>
+              <TableHead className="text-right">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {regions.map((region) => {
+              const getIndicatorValue = (baseValue, variance) => (baseValue + (Math.random() * variance - variance/2)).toFixed(1);
+              const onTrack = Math.random() > 0.5;
+
+              return (
                 <TableRow key={region.name}>
                   <TableCell className="font-medium">{region.name}</TableCell>
-                    <TableCell className="text-right">{getIndicatorValue(whaTargets[0].current, 4)}%</TableCell>
-                    <TableCell className="text-right">{getIndicatorValue(whaTargets[1].current, 3)}%</TableCell>
-                    <TableCell className="text-right">{getIndicatorValue(whaTargets[2].current, 5)}%</TableCell>
-                    <TableCell className="text-right">{getIndicatorValue(whaTargets[3].current, 6)}%</TableCell>
+                  <TableCell className="text-right">{getIndicatorValue(whaTargets[0].current, 4)}%</TableCell>
+                  <TableCell className="text-right">{getIndicatorValue(whaTargets[1].current, 3)}%</TableCell>
+                  <TableCell className="text-right">{getIndicatorValue(whaTargets[2].current, 5)}%</TableCell>
+                  <TableCell className="text-right">{getIndicatorValue(whaTargets[3].current, 6)}%</TableCell>
                   <TableCell className="text-right">
-                    <span className={Math.random() > 0.5 ? "text-green-600" : "text-amber-600"}>
-                        {getStatus()}
+                    <span className={onTrack ? "font-medium text-green" : "font-medium text-chart-neg-strong"}>
+                      {onTrack ? "On Track" : "Needs Attention"}
                     </span>
                   </TableCell>
                 </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+              );
+            })}
+          </TableBody>
+        </Table>
       </Card>
     </div>
   );
@@ -199,170 +202,92 @@ const Profile = () => {
   };
 
   return (
-    <PageWrapper title="Profile" >
-      <div className="space-y-6">
-        {/* Country Profile Section */}
-        <section className="bg-white p-4 rounded-lg shadow-sm">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <h2 className="text-xl font-semibold text-gray-900">Country Profile</h2>
-            <Button onClick={handleDownloadReport} className="w-full sm:w-auto bg-[#22C55E] hover:bg-[#16A34A] text-white">
-              <Download className="mr-2 h-4 w-4" />
+    <PageWrapper title="Profile">
+      <div className="space-y-10">
+        <Panel
+          title="Country Profile"
+          action={
+            <Button onClick={handleDownloadReport} className="w-full sm:w-auto">
+              <Download className="h-4 w-4" aria-hidden="true" />
               Download Report
             </Button>
+          }
+        >
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            {countryFacts.map(({ label, value }) => (
+              <Card key={label} className="p-4">
+                <Fact label={label} value={value} />
+              </Card>
+            ))}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <Card className="p-4">
-              <p className="text-sm text-gray-500">Population</p>
-              <p className="text-lg font-semibold mt-1">29,164,578</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-sm text-gray-500">Provinces</p>
-              <p className="text-lg font-semibold mt-1">7</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-sm text-gray-500">Districts</p>
-              <p className="text-lg font-semibold mt-1">77</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-sm text-gray-500">Municipalities</p>
-              <p className="text-lg font-semibold mt-1">293</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-sm text-gray-500">Rural Municipalities</p>
-              <p className="text-lg font-semibold mt-1">460</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-sm text-gray-500">Total Households</p>
-              <p className="text-lg font-semibold mt-1">6,660,841</p>
-            </Card>
-          </div>
-        </section>
+        </Panel>
 
-        {/* Overall map section */}
-        <section className="bg-white p-4 rounded-lg shadow-sm">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">National Overview</h2>
-          <div className="h-64 border border-gray-200 rounded-lg overflow-hidden">
+        <Panel title="National Overview">
+          <div className="h-64 overflow-hidden border border-line">
             <StaticMap type="nepal" />
           </div>
           <MapLegend />
-        </section>
+        </Panel>
 
-        {/* Provincial Profile Section */}
-        <section className="bg-white p-4 rounded-lg shadow-sm">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Provincial Profile</h2>
-
-          {/* Province selector */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6">
+        <Panel title="Provincial Profile">
+          <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <div className="w-full sm:w-64">
-            <Select onValueChange={(value) => setSelectedRegion(regions.find((r) => r.name === value))}>
-                <SelectTrigger className="w-full bg-white border shadow-sm">
-                <span>{selectedRegion.name}</span>
-              </SelectTrigger>
+              <Select onValueChange={(value) => setSelectedRegion(regions.find((r) => r.name === value))}>
+                <SelectTrigger className="w-full" aria-label="Province">
+                  <span>{selectedRegion.name}</span>
+                </SelectTrigger>
                 <SelectContent>
-                {regions.map((region) => (
+                  {regions.map((region) => (
                     <SelectItem key={region.name} value={region.name}>
-                    {region.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-                <Button
-                  variant="outline"
-              className="w-full sm:w-auto text-[#22C55E] hover:bg-[#F2FCE2]"
-                  onClick={() => handleEmailAuthority(selectedRegion.name)}
-                >
-                  <Mail className="h-4 w-4 mr-2" /> Contact Authority
-                </Button>
-              </div>
-
-          {/* Region details and map */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Region Stats */}
-            <div className="lg:col-span-5">
-              <div className="bg-white p-6 rounded-lg shadow-sm border">
-                <h3 className="font-semibold text-gray-900 mb-4">{selectedRegion.name}</h3>
-                <div className="grid grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-gray-500">Population</p>
-                    <p className="text-lg font-semibold mt-1">{selectedRegion.stats.population}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Districts</p>
-                    <p className="text-lg font-semibold mt-1">{selectedRegion.stats.districts}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Stunting Rate</p>
-                    <p className="text-lg font-semibold mt-1">{selectedRegion.stats.stunting}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Health Facilities</p>
-                    <p className="text-lg font-semibold mt-1">{selectedRegion.stats.facilities}</p>
-                  </div>
-                </div>
-              </div>
+                      {region.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => handleEmailAuthority(selectedRegion.name)}
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" /> Contact Authority
+            </Button>
+          </div>
 
-            {/* Region-Specific Map */}
-            <div className="lg:col-span-7">
-              <div className="bg-white p-4 rounded-lg shadow-sm border h-full">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <Card className="p-6 lg:col-span-5">
+              <h3 className="mb-4 text-lg text-ink">{selectedRegion.name}</h3>
+              <div className="grid grid-cols-2 gap-6">
+                <Fact label="Population" value={selectedRegion.stats.population} />
+                <Fact label="Districts" value={selectedRegion.stats.districts} />
+                <Fact label="Stunting Rate" value={selectedRegion.stats.stunting} />
+                <Fact label="Health Facilities" value={selectedRegion.stats.facilities} />
+              </div>
+            </Card>
+
+            <Card className="p-4 lg:col-span-7">
               <RegionVisualization region={selectedRegion} />
-              </div>
-            </div>
+            </Card>
           </div>
-        </section>
+        </Panel>
 
-        {/* WHA Targets Profile Section */}
-        <section className="bg-white p-4 rounded-lg shadow-sm">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">WHA Target Profiles</h2>
-            <p className="text-gray-500">Track progress towards World Health Assembly nutrition targets for 2030</p>
-          </div>
-          
+        <Panel title="WHA Target Profiles">
+          <p className="mb-6 text-muted">Track progress towards World Health Assembly nutrition targets for 2030</p>
           <Tabs value={activeWhaTab} onValueChange={setActiveWhaTab}>
-            <div className="overflow-x-auto pb-2">
-              <TabsList className="inline-flex w-full md:w-auto min-w-full md:min-w-0 h-10 items-center justify-start md:justify-center text-muted-foreground rounded-lg p-1 bg-muted">
-                <TabsTrigger 
-                  value="stunting" 
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-                >
-                Stunting
-              </TabsTrigger>
-                <TabsTrigger 
-                  value="wasting"
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-                >
-                Wasting
-              </TabsTrigger>
-                <TabsTrigger 
-                  value="anemia"
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-                >
-                Anemia
-              </TabsTrigger>
-                <TabsTrigger 
-                  value="breastfeeding"
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-                >
-                Breastfeeding
-              </TabsTrigger>
+            <TabsList aria-label="Indicator">
+              {tabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
-            </div>
-            
-            <TabsContent value="stunting">
-              <WhaTargetProfile indicator="stunting" />
-            </TabsContent>
-            <TabsContent value="wasting">
-              <WhaTargetProfile indicator="wasting" />
-            </TabsContent>
-            <TabsContent value="anemia">
-              <WhaTargetProfile indicator="anemia" />
-            </TabsContent>
-            <TabsContent value="breastfeeding">
-              <WhaTargetProfile indicator="breastfeeding" />
-            </TabsContent>
+            {tabs.map((tab) => (
+              <TabsContent key={tab.value} value={tab.value}>
+                <WhaTargetProfile indicator={tab.value} />
+              </TabsContent>
+            ))}
           </Tabs>
-        </section>
+        </Panel>
       </div>
     </PageWrapper>
   );

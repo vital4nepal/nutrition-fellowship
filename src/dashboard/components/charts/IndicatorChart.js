@@ -1,5 +1,6 @@
 import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { TrendingDown, TrendingUp } from 'lucide-react';
+import { axisTick, chartColors } from '../../lib/chartColors';
 
 const format = (value) => value.toLocaleString('en-US');
 
@@ -10,10 +11,10 @@ const IndicatorChart = ({ title, data }) => {
   const ChangeIcon = change < 0 ? TrendingDown : TrendingUp;
 
   return (
-    <div className="bg-muted p-4 rounded-lg border border-border">
-      <h3 className="text-sm font-medium text-foreground">{title}</h3>
-      <p className="mt-1 text-3xl font-semibold text-primary">{format(latest.value)}</p>
-      <p className="text-sm text-muted-foreground flex items-center gap-1 min-h-[20px]">
+    <div className="border border-line bg-surface p-5">
+      <h3 className="font-sans text-sm font-medium text-muted">{title}</h3>
+      <p className="mt-1 font-serif text-3xl font-semibold text-green">{format(latest.value)}</p>
+      <p className="flex min-h-6 items-center gap-1 text-sm text-muted">
         {previous && (
           <>
             <ChangeIcon className="h-4 w-4" aria-hidden="true" />
@@ -22,18 +23,18 @@ const IndicatorChart = ({ title, data }) => {
           </>
         )}
       </p>
-      <div className="h-[180px] mt-2 text-primary">
+      <div className="mt-3 h-[180px]">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 20, right: 8, left: 8, bottom: 0 }}>
-            <XAxis dataKey="name" tick={{ fontSize: 14 }} tickLine={false} axisLine={false} />
+          <BarChart data={data} margin={{ top: 22, right: 4, left: 4, bottom: 0 }}>
+            <XAxis dataKey="name" tick={axisTick} tickLine={false} axisLine={{ stroke: chartColors.text }} />
             <YAxis hide domain={[0, 'dataMax']} />
-            <Bar dataKey="value" name={title} fill="currentColor" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+            <Bar dataKey="value" name={title} fill={chartColors.strong} isAnimationActive={false}>
               <LabelList
                 dataKey="value"
                 position="top"
                 formatter={format}
-                fontSize={14}
-                className="fill-foreground"
+                fontSize={15}
+                fill={chartColors.ink}
               />
             </Bar>
           </BarChart>

@@ -9,26 +9,25 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import OutputChart from '../components/charts/OutputChart';
-import { Alert, AlertDescription } from "../components/ui/alert";
-import { AlertCircle, CheckCircle2, Upload, XCircle } from "lucide-react";
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import InfoButton from '../components/ui/info-button';
+import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell
 } from 'recharts';
 import { monthlyData } from '../data/monthlyData';
-import { Info } from "lucide-react";
 import Modal from '../components/ui/modal';
 import { monthlyProgressInfo, cumulativeValuesInfo, annualTargetProgressInfo } from '../data/infoContent';
-import { Button } from '../components/ui/button';
-import { Link } from 'react-router-dom';
+import { useIsMobile } from '../hooks/use-mobile';
+import { axisLabel, axisTick, chartColors, tooltipStyle } from '../lib/chartColors';
 
 const indicators = [
   'Children under five measured',
@@ -39,14 +38,32 @@ const indicators = [
   'Pregnant women weighed',
 ];
 
-const COLORS = ['#22C55E', '#E5E7EB'];
+const COLORS = [chartColors.strong, chartColors.neutral];
+
+const Panel = ({ title, label, onInfo, children }) => (
+  <section className="border border-line bg-surface p-5 lg:p-6">
+    <div className="mb-5 flex items-center gap-1">
+      <h2 className="text-xl text-ink">{title}</h2>
+      <InfoButton label={label} onClick={onInfo} />
+    </div>
+    {children}
+  </section>
+);
+
+const Stat = ({ label, value }) => (
+  <div className="border border-line bg-paper p-4">
+    <h3 className="font-sans text-sm font-medium text-muted">{label}</h3>
+    <p className="mt-1 font-serif text-2xl font-semibold text-ink">{value}</p>
+  </div>
+);
 
 const Output = () => {
   usePageTitle('Output Analysis');
   const [selectedIndicator, setSelectedIndicator] = useState(indicators[0]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalContent, setModalContent] = useState('');
-  
+  const isMobile = useIsMobile();
+
   const data = monthlyData[selectedIndicator] || [];
   const cumulativeData = data.map((item, index) => ({
     month: item.month,
@@ -72,86 +89,75 @@ const Output = () => {
   return (
     <PageWrapper title="Output Analysis">
       <div className="space-y-8">
-        <div className="flex justify-between items-center">
-          <div className="w-full md:w-64">
-            <Select
-              value={selectedIndicator}
-              onValueChange={setSelectedIndicator}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select an indicator" />
-              </SelectTrigger>
-              <SelectContent className="bg-white border shadow-lg">
-                {indicators.map((indicator) => (
-                  <SelectItem key={indicator} value={indicator}>
-                    {indicator}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="w-full md:w-72">
+          <Select value={selectedIndicator} onValueChange={setSelectedIndicator}>
+            <SelectTrigger className="w-full" aria-label="Indicator">
+              <SelectValue placeholder="Select an indicator" />
+            </SelectTrigger>
+            <SelectContent>
+              {indicators.map((indicator) => (
+                <SelectItem key={indicator} value={indicator}>
+                  {indicator}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        {/* Monthly Bar Chart */}
-        <div className="bg-white p-4 md:p-6 rounded-lg shadow-sm">
-          <div className="flex items-center mb-4">
-            <h3 className="text-lg font-semibold">Monthly Progress</h3>
-            <Info className="text-[#22C55E] cursor-pointer ml-2" onClick={() => handleInfoClick(monthlyProgressInfo)} />
-          </div>
-          <div className="h-[400px]">
-            <OutputChart 
-              data={data} 
+        <Panel title="Monthly Progress" label="monthly progress" onInfo={() => handleInfoClick(monthlyProgressInfo)}>
+          <div className="h-[360px] lg:h-[400px]">
+            <OutputChart
+              data={data}
               title="Monthly Progress"
               xAxisLabel="Month"
               yAxisLabel="Value"
               dataKey="month"
             />
           </div>
-        </div>
+        </Panel>
 
-        {/* Cumulative Line Chart */}
-        <div className="bg-white p-4 md:p-6 rounded-lg shadow-sm">
-          <div className="flex items-center mb-4">
-            <h3 className="text-lg font-semibold">Cumulative Values</h3>
-            <Info className="text-[#22C55E] cursor-pointer ml-2" onClick={() => handleInfoClick(cumulativeValuesInfo)} />
-          </div>
-          <div className="h-[400px]">
+        <Panel title="Cumulative Values" label="cumulative values" onInfo={() => handleInfoClick(cumulativeValuesInfo)}>
+          <div className="h-[360px] lg:h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={cumulativeData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f5" />
+              <LineChart data={cumulativeData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke={chartColors.grid} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fontSize: window.innerWidth < 768 ? 10 : 12 }}
-                  hide={window.innerWidth < 640}
+                  tick={axisTick}
+                  tickLine={false}
+                  axisLine={{ stroke: chartColors.text }}
+                  tickMargin={8}
+                  height={56}
+                  label={{ value: 'Month', position: 'insideBottom', ...axisLabel }}
                 />
                 <YAxis
-                  tick={{ fontSize: window.innerWidth < 768 ? 10 : 12 }}
-                  width={window.innerWidth < 768 ? 48 : 60}
+                  tick={axisTick}
+                  tickLine={false}
+                  axisLine={false}
+                  width={isMobile ? 64 : 80}
                   tickFormatter={(value) => value.toLocaleString()}
-                  tickCount={window.innerWidth < 768 ? 4 : 5}
+                  tickCount={isMobile ? 4 : 5}
+                  label={{ value: 'Cumulative value', angle: -90, position: 'insideLeft', offset: 8, style: { textAnchor: 'middle' }, ...axisLabel }}
                 />
-                <Tooltip formatter={(value) => value.toLocaleString()}
-  labelFormatter={(monthLabel) => `${monthLabel}`} />
-                <Line 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="#22C55E" 
-                  dot={{ fill: '#22C55E' }} 
+                <Tooltip
+                  {...tooltipStyle}
+                  formatter={(value) => [value.toLocaleString(), 'Cumulative value']}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke={chartColors.strong}
+                  strokeWidth={2.5}
+                  dot={{ fill: chartColors.strong, r: 4 }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </Panel>
 
-        {/* Annual Target Progress */}
-        <div className="bg-white p-6 md:p-8 rounded-lg shadow-sm">
-          <div className="flex items-center mb-6">
-            <h3 className="text-lg font-semibold">Annual Target Progress</h3>
-            <Info className="text-[#22C55E] cursor-pointer ml-2" onClick={() => handleInfoClick(annualTargetProgressInfo)} />
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Left side - Pie Chart */}
-            <div className="relative h-[300px] flex items-center justify-center">
+        <Panel title="Annual Target Progress" label="annual target progress" onInfo={() => handleInfoClick(annualTargetProgressInfo)}>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="relative h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -166,72 +172,54 @@ const Output = () => {
                     stroke="none"
                   >
                     {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index]} />
+                      <Cell key={entry.name} fill={COLORS[index]} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip {...tooltipStyle} formatter={(value) => value.toLocaleString()} />
                 </PieChart>
               </ResponsiveContainer>
-              {/* Center text in pie chart */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-2xl font-bold text-gray-900">{percentageReached}%</span>
-                <span className="text-sm text-gray-500">Complete</span>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-serif text-2xl font-semibold text-ink">{percentageReached}%</span>
+                <span className="text-sm text-muted">Complete</span>
               </div>
             </div>
 
-            {/* Right side - Stats */}
-            <div className="space-y-6">
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-6">
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="text-sm font-medium text-gray-500 mb-1">Annual Target</h4>
-                  <p className="text-2xl font-bold text-gray-900">{annualTarget.toLocaleString()}</p>
-                </div>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="text-sm font-medium text-gray-500 mb-1">Monthly Target</h4>
-                  <p className="text-2xl font-bold text-gray-900">{monthlyTarget.toLocaleString()}</p>
-                </div>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="text-sm font-medium text-gray-500 mb-1">Total Reached</h4>
-                  <p className="text-2xl font-bold text-gray-900">{totalReached.toLocaleString()}</p>
-                </div>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="text-sm font-medium text-gray-500 mb-1">Remaining</h4>
-                  <p className="text-2xl font-bold text-gray-900">{(annualTarget - totalReached).toLocaleString()}</p>
-                </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <Stat label="Annual Target" value={annualTarget.toLocaleString()} />
+                <Stat label="Monthly Target" value={monthlyTarget.toLocaleString()} />
+                <Stat label="Total Reached" value={totalReached.toLocaleString()} />
+                <Stat label="Remaining" value={(annualTarget - totalReached).toLocaleString()} />
               </div>
 
-              {/* Status Indicator */}
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-medium text-gray-500 mb-1">Current Status</h4>
-                    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-md border text-sm font-medium ${
-                      isOnTrack ? 'bg-green-50 border-green-600 text-green-800' : 'bg-red-50 border-red-600 text-red-800'
-                    }`}>
-                      {isOnTrack ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-                      {isOnTrack ? 'On Track' : 'Off Track'}
-                    </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-paper p-4">
+                <div>
+                  <h3 className="font-sans text-sm font-medium text-muted">Current Status</h3>
+                  <div
+                    className={`mt-1 inline-flex items-center gap-2 border px-3 py-1 text-sm font-medium ${
+                      isOnTrack ? 'border-green text-green' : 'border-danger text-danger'
+                    }`}
+                  >
+                    {isOnTrack ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <XCircle className="h-4 w-4" aria-hidden="true" />}
+                    {isOnTrack ? 'On Track' : 'Off Track'}
                   </div>
-                  {!isOnTrack && (
-                    <div className="flex items-center text-red-600">
-                      <AlertCircle className="h-5 w-5 mr-2" />
-                      <span className="text-sm font-medium">
-                        {(100 - Number(percentageReached)).toFixed(1)}% behind target
-                      </span>
-                    </div>
-                  )}
                 </div>
+                {!isOnTrack && (
+                  <div className="flex items-center gap-2 text-danger">
+                    <AlertCircle className="h-5 w-5" aria-hidden="true" />
+                    <span className="text-sm font-medium">
+                      {(100 - Number(percentageReached)).toFixed(1)}% behind target
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
+        </Panel>
       </div>
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <div className="prose text-gray-600 max-w-3xl">
-          <p className="text-sm md:text-base">{modalContent}</p>
-        </div>
+        <p className="text-muted">{modalContent}</p>
       </Modal>
     </PageWrapper>
   );
