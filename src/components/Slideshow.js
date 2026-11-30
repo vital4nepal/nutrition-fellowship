@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import EndedButton from './EndedButton';
 import { prefersReducedMotion } from './ui';
 
 // Slide time is counted from the start of its fade in.
@@ -165,7 +166,14 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                         {slides[current].caption}
                     </p>
                     {/* A slide with an `action` shows its link, for example "Join now". */}
-                    {slides[current].action && (
+                    {slides[current].action?.ended && (
+                        <EndedButton
+                            key={current}
+                            label={slides[current].action.label}
+                            className="inline-flex min-h-11 items-center bg-paper px-5 font-semibold text-ink"
+                        />
+                    )}
+                    {slides[current].action && !slides[current].action.ended && (
                         <a
                             key={current}
                             href={slides[current].action.href}
