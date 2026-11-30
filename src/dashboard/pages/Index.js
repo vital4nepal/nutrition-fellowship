@@ -92,7 +92,7 @@ const Index = () => {
                 NutriPulse Nepal
             </h2>
               <p className="text-gray-600">
-                NutriPulse Nepal is a cutting-edge online dashboard offering real-time insights into Nepal's key nutrition indicators—from impact and outcomes to outputs and interventions. By tracking performance and trends, and highlighting areas needing attention, it empowers policymakers and practitioners to drive data-informed, accountable actions for nutrition improvements.
+                NutriPulse Nepal is a cutting-edge online dashboard offering real-time insights into Nepal's key nutrition indicators, from impact and outcomes to outputs and interventions. By tracking performance and trends, and highlighting areas needing attention, it empowers policymakers and practitioners to drive data-informed, accountable actions for nutrition improvements.
               </p>
               <p className="text-gray-600">
                 Key features include:
