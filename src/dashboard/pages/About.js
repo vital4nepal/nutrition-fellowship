@@ -3,17 +3,6 @@ import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Mail, MapPin } from 'lucide-react';
 
-const leadTeam = [
-  { name: 'Pragya', role: 'Project Lead' },
-  { name: 'Ishan', role: 'Lead Developer' },
-  { name: 'Raju', role: 'Advisor' },
-];
-
-const devTeam = [
-  { name: 'Binam', role: 'Developer' },
-  { name: 'Sonu', role: 'Developer' },
-];
-
 const whatWeDo = [
   {
     title: 'Data Integration',
@@ -28,22 +17,6 @@ const whatWeDo = [
     text: 'We work with local health authorities to build capacity in data collection, analysis, and utilization for improved nutrition outcomes.',
   },
 ];
-
-// No photos exist, so the initial stands in. The name below carries the meaning.
-const TeamMember = ({ name, role }) => (
-  <div className="flex items-center gap-4">
-    <div
-      aria-hidden="true"
-      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-meadow font-serif text-xl font-semibold text-deep"
-    >
-      {name.charAt(0)}
-    </div>
-    <div>
-      <h3 className="font-sans font-semibold text-ink">{name}</h3>
-      <p className="text-muted">{role}</p>
-    </div>
-  </div>
-);
 
 const Section = ({ title, children }) => (
   <section className="border-t border-line pt-8">
@@ -74,21 +47,6 @@ const About = () => {
                 <h3 className="mb-2 text-lg text-ink">{title}</h3>
                 <p className="text-muted">{text}</p>
               </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section title="Our Team">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {leadTeam.map((member) => (
-              <TeamMember key={member.name} {...member} />
-            ))}
-          </div>
-
-          <h3 className="mb-4 mt-8 text-lg text-ink">Development Team</h3>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {devTeam.map((member) => (
-              <TeamMember key={member.name} {...member} />
             ))}
           </div>
         </Section>
