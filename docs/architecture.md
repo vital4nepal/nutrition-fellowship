@@ -17,7 +17,7 @@ Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
 `src/App.js` defines the routes with React Router `BrowserRouter`.
 
 - `/` renders the home page sections in order: the hero slideshow, About, the survey cards, D4N,
-  the initiatives, the document list, Events, the updates block and Thoughts. Most of them are in `App.js`.
+  the initiatives, the document list, Events, the updates block, the Join band and Thoughts. Most of them are in `App.js`.
 - `/initiatives/:id` renders `InitiativePage`. `/chapters/:id` renders `ChapterPage`.
 - `ChapterPage` loads `ChapterMap` with `React.lazy`. Leaflet and the border data are in that chunk, so the home page does not load them.
 - `/d4n-speakers` renders `SpeakersPage`. The D4N section links to it with "Our speakers", beside the Register button.
@@ -73,7 +73,7 @@ Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a 
 | Service | Use | Where |
 | --- | --- | --- |
 | Cloudflare Pages | Hosting and previews | Project `nut-fellowship` |
-| Web3Forms | Contact form | `src/components/Thoughts.js` (public client key) |
+| Web3Forms | Contact form and Join form | `src/components/Thoughts.js` (public client key) |
 | Groq API | Chat answers | `functions/api/chat.js`. The secret `GROQ_API_KEY` is set in the Pages project, never in the code. Without it the chat shows "not available" |
 | IFPRI | D4N registration | `d4n.registerHref` in `src/data/site.js` |
 | OpenStreetMap | Map tiles from `tile.openstreetmap.org`, no key | `src/components/ChapterMap.js` |
