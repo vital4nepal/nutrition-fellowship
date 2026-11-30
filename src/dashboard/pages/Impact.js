@@ -38,12 +38,11 @@ const ProgressBar = ({ start, current, target }) => {
       <p>
         <span className="font-semibold">{Math.round(percentage)}%</span> of the way from the {START_YEAR} value to the 2030 target
       </p>
-      <div className="relative h-4 border border-line bg-surface">
+      <div className="h-4 border border-line bg-surface">
         <div
           className="h-full bg-chart-pos-strong transition-all duration-500"
           style={{ width: `${percentage}%` }}
         />
-        <div className="absolute -top-1 -bottom-1 right-0 w-0.5 bg-ink" aria-hidden="true" />
       </div>
       <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted">
         <span>{START_YEAR}: {start}%</span>
@@ -124,9 +123,12 @@ const Impact = () => {
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value}>
                 <div className="flex w-full flex-col gap-6 md:flex-row">
-                  <div className="min-w-0 flex-1 border border-line bg-paper p-5">
+                  <div className="flex min-w-0 flex-1 flex-col border border-line bg-paper p-5">
                     <h3 className="mb-6 text-lg text-ink">Current Progress</h3>
-                    <ProgressBar {...getProgressData(tab.value)} />
+                    {/* The bar sits in the middle of the card, level with the trend chart beside it. */}
+                    <div className="flex flex-1 flex-col justify-center">
+                      <ProgressBar {...getProgressData(tab.value)} />
+                    </div>
                   </div>
                   <div className="min-w-0 flex-1 border border-line bg-paper p-5">
                     <h3 className="mb-4 text-lg text-ink">Historical Trend</h3>
