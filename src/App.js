@@ -1449,8 +1449,9 @@ function App() {
                             </a>
                         </p>
                         <p>
-                            Copyright © {new Date().getFullYear()} SidArt Foundation. All Rights
-                            Reserved
+                            Copyright © {new Date().getFullYear()} SidArt Foundation.
+                            <br />
+                            All Rights Reserved
                         </p>
                     </div>
                 </div>
