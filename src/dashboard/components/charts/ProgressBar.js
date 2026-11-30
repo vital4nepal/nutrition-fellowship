@@ -32,14 +32,26 @@ const ProgressBar = ({
         <ArrowIcon className={`h-5 w-5 ${arrowColor(behind)}`} aria-hidden="true" />
       </div>
 
-      <div className="relative h-3 bg-paper border border-line">
+      {/* The goal side of the target is tinted green, so the target reads without a hard line. */}
+      <div className="relative h-3 overflow-hidden border border-line bg-paper">
+        {showTargetIndicator && (
+          <div
+            className="absolute inset-y-0 bg-meadow/50"
+            style={
+              isReduction
+                ? { left: 0, width: `${targetPercentage}%` }
+                : { left: `${targetPercentage}%`, right: 0 }
+            }
+            aria-hidden="true"
+          />
+        )}
         <div
-          className={`h-full transition-all duration-500 ease-out ${barColor}`}
+          className={`relative h-full transition-all duration-500 ease-out ${barColor}`}
           style={{ width: `${currentPercentage}%` }}
         />
         {showTargetIndicator && (
           <div
-            className="absolute -bottom-1 -top-1 w-0.5 bg-ink"
+            className="absolute inset-y-0 w-0.5 bg-green"
             style={{ left: `${targetPercentage}%`, transform: 'translateX(-50%)' }}
             aria-hidden="true"
           />
@@ -48,7 +60,7 @@ const ProgressBar = ({
 
       <div className="flex justify-between text-sm text-muted">
         <span>Current: {current}%</span>
-        <span>Target: {target}%</span>
+        <span className="font-medium text-green">Target: {target}%</span>
       </div>
 
       <p className="text-sm text-muted">
