@@ -743,7 +743,7 @@ function App() {
                                                 }
                                             >
                                                 <a
-                                                    href={d4n.registerHref}
+                                                    href={d4n.joinHref}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     // The green fill would match this dark card.
@@ -754,7 +754,7 @@ function App() {
                                                         'hover:bg-meadow'
                                                     }
                                                 >
-                                                    Register
+                                                    Join now
                                                     <ArrowUpRight size={18} aria-hidden="true" />
                                                 </a>
                                                 <a href="/#d4n" className={cardLink}>
@@ -1004,12 +1004,12 @@ function App() {
 
                                         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
                                             <a
-                                                href={d4n.registerHref}
+                                                href={d4n.joinHref}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className={primaryButton}
                                             >
-                                                Register
+                                                Join now
                                                 <ArrowUpRight size={18} aria-hidden="true" />
                                             </a>
                                             <Link
