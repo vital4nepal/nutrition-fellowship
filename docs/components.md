@@ -34,7 +34,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `ChapterPage.js` | `/chapters/:id`: the chapter name, "Coming soon." and the map. The map frame keeps its height while the map loads |
 | `ChapterMap.js` | A Leaflet street map of one country: OpenStreetMap tiles, the borders from `chapterBorders.json` and a pin on the capital. The mouse wheel zooms, and a drag on a phone moves the map, only after a click or a tap on the map |
 | `ChapterMap.css` | Leaflet controls in the site tokens, and the gray tone of the tiles |
-| `SpeakersPage.js` | `/d4n-speakers`, "Learning Lab Guest Speakers and Teams": a round photo, name and role for each person in `data/speakers.js`, in two groups (the speakers of Learning Session 1C as 3 over 4, then the team). "Read bio" on a card opens `BioDialog`, a browser `dialog` window with the photo and the full bio. The D4N section in `App.js` links to it with "Our speakers" |
+| `SpeakersPage.js` | `/d4n-speakers`, "Learning Lab Guest Speakers and Teams": a round photo, name and role for each person in `data/speakers.js`, in two groups (the speakers of Learning Session 1C four to a row, then the team). "Read bio" on a card opens `BioDialog`, a browser `dialog` window with the photo and the full bio. The D4N section in `App.js` links to it with "Our speakers" |
 | `JoinPage.js` | `/join`: the join form on its own page. The nav has a "Join Us" link to it |
 | `ResourcesPage.js` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |

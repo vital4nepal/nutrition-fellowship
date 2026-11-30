@@ -59,32 +59,21 @@ export default function SpeakersPage() {
                 Learning Session 1C: {d4n.theme}
             </p>
 
-            {/* Seven cards stagger as 3 over 4, like the session graphic. */}
-            <Group
-                title="Speakers"
-                people={guests}
-                start="md:[&:first-child]:col-start-2"
-                onOpen={setOpen}
-                first
-            />
-            <Group
-                title="Team"
-                people={team}
-                start="md:[&:first-child]:col-start-3"
-                onOpen={setOpen}
-            />
+            {/* Four cards on a row. A short last row is centered. */}
+            <Group title="Speakers" people={guests} onOpen={setOpen} first />
+            <Group title="Team" people={team} onOpen={setOpen} />
             <BioDialog person={open} onClose={() => setOpen(null)} />
         </>
     );
 }
 
-function Group({ title, people, start, onOpen, first = false }) {
+function Group({ title, people, onOpen, first = false }) {
     return (
         <section className={first ? 'mt-14' : 'mb-8 mt-16 border-t border-line pt-10'}>
             <SubTitle as="h2">{title}</SubTitle>
             <ul
                 className={
-                    'nf-stagger mt-4 md:mt-10 md:grid md:grid-cols-8 md:gap-x-4 md:gap-y-14 ' +
+                    'nf-stagger mt-4 md:mt-10 md:flex md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-14 ' +
                     'lg:gap-x-6'
                 }
             >
@@ -93,8 +82,8 @@ function Group({ title, people, start, onOpen, first = false }) {
                         key={person.name}
                         className={
                             'group relative flex items-center gap-4 border-b border-line py-4 ' +
-                            'md:col-span-2 md:flex-col md:border-0 md:py-0 md:text-center ' +
-                            start
+                            'md:w-[calc((100%-3rem)/4)] md:flex-col md:border-0 md:py-0 ' +
+                            'md:text-center lg:w-[calc((100%-4.5rem)/4)]'
                         }
                     >
                         <Photo

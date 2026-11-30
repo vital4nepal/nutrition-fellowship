@@ -42,6 +42,9 @@ export const speakers = [
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'Aga Khan University, Pakistan',
         photo: '/speakers/sanam-soomro.jpg',
+        // A tall photo with the face high up. Center the circle on the face.
+        focus: '50% 30%',
+        zoom: 1,
         bio: [
             'Dr. Sanam Iram Soomro is a Senior Instructor in the Department of Community Health Sciences at the Aga Khan University in Karachi, Pakistan. She is a food and nutrition scientist whose work centers on food composition data. Her PhD at the University of Sindh developed a revised and new Food Composition Table for Pakistan using the FAO/INFOODS approach. She later completed a TÜBİTAK postdoctoral fellowship at Selçuk University in Türkiye, focusing on bioactive compounds and nanodelivery systems.',
             'At AKU, she has led dietary assessment and nutrient data work for large maternal, child and adolescent nutrition studies funded by the Gates Foundation and Wellcome Leap. She has also worked with FAO on Bangladesh\'s food composition table and on harmonizing dietary data for FAO/WHO GIFT. She represented Pakistan\'s nutrient dataset at the International Food Composition Data Conference (IFCD) 2025.',
@@ -74,10 +77,21 @@ export const speakers = [
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'MMIHS, Nepal',
         photo: '/speakers/rajon-shrestha.jpg',
-        focus: '52% 30%',
-        zoom: 1.7,
+        focus: '49% 27%',
+        zoom: 1.9,
         bio: [
             'Rajon Shrestha is a Public Health student at the Manmohan Memorial Institute of Health Sciences (MMIHS), Nepal and serves as a Program Officer for the Nutrition Fellowship. In this role, he coordinates with fellows, students, and partner institutions while managing fellowship communications and collaborative initiatives. His work in nutrition focuses on facilitating data camps and capacity-building sessions, conducting data analysis, contributing to regional pulse survey.',
+        ],
+    },
+    {
+        name: 'Dr. Renuka Jayatissa',
+        role: 'Vice Chancellor and Head, Faculty of Food and Nutrition',
+        org: 'International Institute of Health Sciences, Sri Lanka',
+        team: true,
+        photo: '/speakers/renuka-jayatissa.jpg',
+        bio: [
+            'Dr. Renuka Jayatissa MBBS, M.Sc, MD, FPGIM, FCCP, has worked as a Specialist in Public Health and Nutrition for over 25 years. She obtained her nutrition training in the UK and worked as a Consultant Medical Nutritionist and Head of the Department of Nutrition, Medical Research Institute, in the Ministry of Health for 20 years, and as a Nutrition Specialist in UNICEF for 5 years. Currently she is the Vice Chancellor and Head of the Faculty of Food and Nutrition at the International Institute of Health Sciences, and the South Asia Regional Coordinator of the Iodine Global Network. She is the current President of the Association of SAARC Foods in Sri Lanka. She was President of the Sri Lanka Medical Nutrition Association for 8 years, and is a Past President of the Nutrition Society. She pioneered the MD in Clinical Nutrition degree in Sri Lanka.',
+            'Her research interests are child and adult malnutrition, micronutrients, food security and clinical nutrition. She has published widely and is an editor and reviewer for numerous journals.',
         ],
     },
     {
@@ -91,6 +105,43 @@ export const speakers = [
         ],
     },
     {
+        name: 'Ms. Alifa Afroze',
+        role: 'Founder',
+        org: 'Nutra-Win Care, Bangladesh',
+        team: true,
+        photo: '/speakers/alifa-afroze.jpg',
+        focus: '40% 30%',
+        zoom: 1.05,
+        bio: [
+            'Alifa Afroze is the Founder of Nutra-Win Care and a public health and nutrition specialist with over 12 years of experience in Bangladesh. She has worked with UNICEF Bangladesh, government ministries, and humanitarian partners, including during the Rohingya crisis. She specializes in nutrition, child protection, policy development, and community resilience. Through Nutra-Win Care and her healthy-aging platform, Boyoser Khutinati, she promotes holistic elderly well-being, nutrition care, and professional caregiving while creating skilled employment opportunities for women and youth.',
+        ],
+    },
+    {
+        name: 'Ms. Syeda Mahsina Akter',
+        role: 'Assistant Scientist',
+        org: 'BRAC University, Bangladesh',
+        team: true,
+        photo: '/speakers/mahsina-akter.jpg',
+        focus: '50% 42%',
+        zoom: 1.15,
+        bio: [
+            'Mahsina Syeda Akter, MSc, MSc, PhD is a public health nutrition professional with an academic background in food and nutrition. Currently she is an Assistant Scientist with the Centre for Non-Communicable Diseases and Nutrition (CNCDN), the James P Grant School of Public Health, BRAC University, Bangladesh. She actively contributes to the SANFN Bangladesh country leadership team, supporting the network\'s activities in Bangladesh and beyond and promoting collaboration and capacity building among students and early-career nutrition professionals.',
+            'At CNCDN, she is contributing to research and education through mentorship and training in research grant writing, research implementation, and scientific publishing. She actively builds international and global partnerships to advance collaborative research and education, and to connect students and early-career researchers with wider professional networks.',
+        ],
+    },
+    {
+        name: 'Ms. Sushila Shrestha',
+        role: 'Nutrition Fellow',
+        org: 'Tribhuvan University, Nepal',
+        team: true,
+        photo: '/speakers/sushila-shrestha.jpg',
+        focus: '50% 35%',
+        zoom: 1,
+        bio: [
+            'Sushila Shrestha is an MPhil/PhD student at Tribhuvan University, with a background in Public Health and an advanced degree in Home Science (Food and Nutrition). She brings over eight years of experience in public health, nutrition, program management, and health systems strengthening, having worked with government agencies and organizations including Save the Children, UNAIDS, and Research Triangle Institute (RTI). Her areas of expertise include program planning and implementation, maternal and child nutrition, and community systems strengthening. She is currently serving as a Nutrition Fellow with Global Nutrition Fellowship where she coordinates the Vitality, Independence, Thriving and Active Living (VITAL) Healthy Ageing Project, which focuses on promoting nutrition, health, strength, mobility, and independence for healthier ageing.',
+        ],
+    },
+    {
         name: 'Ms. Namrata Shakya',
         role: 'Nutrition Fellow',
         org: 'Nutrition Fellowship',
@@ -98,9 +149,34 @@ export const speakers = [
         photo: '/speakers/namrata-shakya.jpg',
         // A tall portrait. Center the circle on the face.
         focus: '47% 30%',
-        zoom: 1.75,
+        zoom: 1.35,
         bio: [
             'Namrata Shakya holds a Bachelor’s degree in Food Technology and is pursuing a Master’s in Food and Nutrition at the Central Department of Home Science, Tribhuvan University, Nepal, and also works as a nutrition fellow at the Nutrition Fellowship. Her work bridges food product development and applied nutrition. Alongside her academic and analytical work, she is an entrepreneur producing nutritious traditional Newari food that brings cultural heritage and nutritional value into convenient modern formats.',
+        ],
+    },
+    {
+        name: 'Ms. Tisrat Ferdous',
+        role: 'Nutrition Fellow',
+        org: 'Nutrition Fellowship',
+        team: true,
+        photo: '/speakers/tisrat-ferdous.jpg',
+        // A tall photo of the whole person. Zoom in on the face.
+        focus: '57% 43%',
+        zoom: 3,
+        bio: [
+            'Tisrat Ferdous is an undergraduate student of Public Health Nutrition at Primeasia University, Bangladesh, with a keen interest in global nutrition, public health research, and youth engagement. As a Student Fellow of the Nutrition Fellowship, she contributes to collaborative initiatives, student engagement, and the Global Pulse Survey, focusing on data analysis, amplifying student voices, and advocating for stronger nutrition education and professional development.',
+        ],
+    },
+    {
+        name: 'Mr. Sadikur Rahman',
+        role: 'Nutrition Fellow',
+        org: 'Nutrition Fellowship',
+        team: true,
+        photo: '/speakers/sadikur-rahman.jpg',
+        focus: '50% 30%',
+        zoom: 1.1,
+        bio: [
+            'Sadikur Rahman is a Nutrition and Food Science student at National University, Bangladesh, and was the Best Campus Ambassador of Nutrition Summit Bangladesh. A member of Bangladesh Scouts, he is passionate about nutrition, public health, and food safety. At Delivering for Nutrition in South Asia 2026 (D4N2026), he represents Bangladesh through the Global Pulse Survey on nutrition students in Bangladesh.',
         ],
     },
 ];
