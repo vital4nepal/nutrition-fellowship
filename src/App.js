@@ -56,7 +56,7 @@ import { d4n, email, emailHref, maintenance, socials } from './data/site';
 const innerPages = [
     { path: '/profile', title: 'Nutrition Profile' },
     { path: '/policy2025', title: 'Nutrition Policy 2025' },
-    { path: '/aiinnutrition', title: 'AI in Nutrition' },
+    { path: '/aiinnutrition', title: 'Research on AI in nutrition' },
     { path: '/nfn2ndmeetblog', title: '2nd Nutrition Fellowship for Nepal Meet blog' },
     { path: '/nrcinternblog', title: 'Internship at Nutrition Rehabilitation Center' },
 ];
