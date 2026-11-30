@@ -1,12 +1,12 @@
 // One card on /resources and one page at /resources/<id> per entry. Files are in public/resources/<folder>/.
 // Spreadsheets with names, videos and large decks stay in Drive. Photo sizes: 1400px, `-800` and thumbs/ 480px.
 const photo = (dir, name, alt) => {
-    const src = `/resources/${dir}/${name}.jpg`;
-    const thumb = `/resources/${dir}/thumbs/${name}.jpg`;
+    const src = `/resources/${dir}/${name}.webp`;
+    const thumb = `/resources/${dir}/thumbs/${name}.webp`;
     return {
         src,
         thumb,
-        srcSet: `${thumb} 480w, /resources/${dir}/${name}-800.jpg 800w, ${src} 1400w`,
+        srcSet: `${thumb} 480w, /resources/${dir}/${name}-800.webp 800w, ${src} 1400w`,
         alt,
     };
 };

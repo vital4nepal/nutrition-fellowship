@@ -167,7 +167,7 @@ function Collage({ tiles, wanted, onSettle }) {
     // The big photo, darkened to the slide colour, sits behind the tiles. It makes slide 0 full size,
     // so Chrome does not count each later slide as a new, later Largest Contentful Paint.
     const backdrop = wanted
-        ? `linear-gradient(rgb(29 36 32 / 0.97), rgb(29 36 32 / 0.97)), url(/hero/${tiles[0].name}.jpg)`
+        ? `linear-gradient(rgb(29 36 32 / 0.97), rgb(29 36 32 / 0.97)), url(/hero/${tiles[0].name}.webp)`
         : undefined;
 
     return (
@@ -183,10 +183,10 @@ function Collage({ tiles, wanted, onSettle }) {
                 return (
                     <img
                         key={name}
-                        src={load ? `/hero/${name}.jpg` : undefined}
+                        src={load ? `/hero/${name}.webp` : undefined}
                         srcSet={
                             load
-                                ? `/hero/${name}-500.jpg 500w, /hero/${name}.jpg 1000w`
+                                ? `/hero/${name}-500.webp 500w, /hero/${name}.webp 1000w`
                                 : undefined
                         }
                         sizes={sizes}
@@ -230,7 +230,7 @@ function Clip({ name, visible, wanted, playable, onSettle, className }) {
             loop
             playsInline
             preload={wanted ? 'auto' : 'none'}
-            poster={wanted ? `/hero/${name}.jpg` : undefined}
+            poster={wanted ? `/hero/${name}.webp` : undefined}
             onLoadedData={onSettle}
             className={className}
         >
@@ -246,7 +246,7 @@ function Clip({ name, visible, wanted, playable, onSettle, className }) {
 
 const highlights = [
     {
-        image: '/KeyHighlights/thumbs/Dr. RP Bichha-128.jpg',
+        image: '/KeyHighlights/thumbs/Dr. RP Bichha-128.webp',
         topic: 'Dr. RP Bichha Speech',
         description: 'Honorable Member of the National Planning Commission',
         link: 'https://youtu.be/YxI-8DVWIQQ?si=tb7y2lsEyLm8_31v',
@@ -648,13 +648,13 @@ function App() {
                                                             key={name}
                                                             src={
                                                                 wanted
-                                                                    ? `/hero/${name}.jpg`
+                                                                    ? `/hero/${name}.webp`
                                                                     : undefined
                                                             }
                                                             srcSet={
                                                                 wanted && !portrait
-                                                                    ? `/hero/${name}-800.jpg ` +
-                                                                        `800w, /hero/${name}.jpg ` +
+                                                                    ? `/hero/${name}-800.webp ` +
+                                                                        `800w, /hero/${name}.webp ` +
                                                                         `${width}w`
                                                                     : undefined
                                                             }
@@ -1096,13 +1096,13 @@ function App() {
                                         }
                                     >
                                         <a
-                                            href="/d4n-2026-learning-lab.jpg"
+                                            href="/d4n-2026-learning-lab.webp"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="group block"
                                         >
                                             <img
-                                                src="/d4n-2026-learning-lab.jpg"
+                                                src="/d4n-2026-learning-lab.webp"
                                                 alt={
                                                     'D4N 2026 Learning Lab flyer: ' +
                                                     `${d4n.labDate}, ${d4n.labTime}, ${d4n.venue}.`

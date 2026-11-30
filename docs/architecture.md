@@ -62,6 +62,7 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 
 ## Images
 
+- Site photos (`hero/`, `resources/`, `speakers/`, `Recentevents/thumbs/`, the D4N flyer) are WebP files, at quality 80. Logos, partner logos, initiative images and the `og-image.jpg` stay as PNG or JPG.
 - Hero photos have a 1600px file and an `-800` file. Collage tiles have a 1000px file and a `-500` file.
   `srcSet` and `sizes` pick the smaller file on phones.
 - A resource photo has a 1400px file, an `-800` file, and in `thumbs/` a 480px file and a `-192` strip file.

@@ -84,7 +84,7 @@ function Events() {
                                 decoding="async"
                                 src={img}
                                 srcSet={
-                                    `${encodeURI(img.replace('.jpg', '-640.jpg'))} 640w, ` +
+                                    `${encodeURI(img.replace('.webp', '-640.webp'))} 640w, ` +
                                     `${encodeURI(img)} 960w`
                                 }
                                 sizes={

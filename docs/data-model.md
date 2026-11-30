@@ -67,9 +67,10 @@ The source is old for two countries: Nepal shows the 14 zones from before 2015, 
 ## Add or change content
 
 - A new document or photo: copy the file into `public/resources/<folder>/` and add it to `resources`. Resize a photo first.
-- Make the two extra photo files with `sips`, from the 1400px file:
-  - `sips --resampleWidth 800 -s formatOptions 72 <name>.jpg --out <name>-800.jpg`
-  - `sips --resampleHeight 128 -s formatOptions 72 <name>.jpg --out thumbs/<name>-192.jpg`
+- Photos are WebP files. Make the file at 1400px on the longest side, then the two extra files, with `cwebp` (quality 80):
+  - `cwebp -q 80 -m 6 <name>.jpg -o <name>.webp`
+  - `cwebp -q 80 -resize 800 0 <name>.jpg -o <name>-800.webp`
+  - `cwebp -q 80 -resize 0 128 <name>.jpg -o thumbs/<name>-192.webp`
 - Content for an event: add `summary`, `photos` or `documents` to its entry in `events`.
 - A new survey count: edit the `counts` array. Keep the country order.
 - A new initiative page: add a `page` object to its entry.
