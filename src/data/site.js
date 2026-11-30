@@ -1,5 +1,5 @@
 // REACT_APP_MAINTENANCE="true" turns the maintenance page on. Any other value turns it off.
-export const maintenance = process.env.REACT_APP_MAINTENANCE === 'true';
+export const maintenance = import.meta.env.REACT_APP_MAINTENANCE === 'true';
 
 export const siteUrl = 'https://nutfellowship.com';
 

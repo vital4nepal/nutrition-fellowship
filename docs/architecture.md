@@ -2,7 +2,7 @@
 
 ## Overview
 
-The site is a single-page React app built with Create React App. There is no database.
+The site is a single-page React app built with Vite. There is no database.
 Cloudflare Pages serves the static `build/` folder. One Pages Function, `functions/api/chat.js`, serves `/api/chat` for the chat. Its facts and sources are in `functions/_knowledge.js` and `src/data/ndhs.js`. `knowledgeFor` reads the conversation and sends only the facts of the topics it names (child growth, child anemia, women's anemia, policies), plus a short headline list. The Groq key allows 8,000 tokens per minute and the whole fact list is about 3,500, so one prompt stays near 1,500. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`. The function answers with lines of JSON: `step` lines while it works (finding the facts, writing, checking every number), then one line with `reply` and `charts`, or `error`. Before it sends a reply, it checks that every number in the reply appears in the facts it gave the model, in the visitor's words or in the rules. On a mismatch it asks the model once more, then drops the lines that still hold an unverified number.
 
 ```
@@ -37,7 +37,7 @@ Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a 
 
 ## Page head
 
-- `public/index.html` holds the title, the description and the canonical link of the home page.
+- `index.html` (repo root) holds the title, the description and the canonical link of the home page.
 - `useDocumentTitle(page, description)` in `src/components/ui.js` sets the tab title, the description
   and the canonical link of a route. The cleanup puts the home values back.
 - The 404 page passes no description, so it keeps the home description and canonical link.
