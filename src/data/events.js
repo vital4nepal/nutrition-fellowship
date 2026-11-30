@@ -16,19 +16,19 @@ export const events = [
     {
         id: 'first-meet',
         date: '08/01/2024',
-        img: '/Recentevents/thumbs/1st meet.jpg',
+        img: '/Recentevents/thumbs/1st meet.webp',
         title: 'Nutrition Fellowship for Nepal: First Meet',
     },
     {
         id: 'strategic-planning',
         date: '12/26/2024',
-        img: '/Recentevents/thumbs/2nd meet.jpg',
+        img: '/Recentevents/thumbs/2nd meet.webp',
         title: 'Strategic Planning for Fellowship Meet',
     },
     {
         id: 'data-camp-padma-kanya',
         date: '01/02/2025',
-        img: '/Recentevents/thumbs/Pk data camp.jpg',
+        img: '/Recentevents/thumbs/Pk data camp.webp',
         title: 'Nutrition Data Camp at Padma Kanya College',
         summary: campSummary('Padma Kanya College'),
         photos: campPhotos('homescience'),
@@ -37,7 +37,7 @@ export const events = [
     {
         id: 'data-camp-cafodat',
         date: '01/05/2025',
-        img: '/Recentevents/thumbs/CAFODAT data camp.jpg',
+        img: '/Recentevents/thumbs/CAFODAT data camp.webp',
         title: 'Nutrition Data Camp at CAFODAT College',
         summary: campSummary('CAFODAT College'),
         photos: campPhotos('cafodat'),
@@ -46,7 +46,7 @@ export const events = [
     {
         id: 'second-meet',
         date: '01/17/2025',
-        img: '/Recentevents/thumbs/Meet_and_Greet_12.jpg',
+        img: '/Recentevents/thumbs/Meet_and_Greet_12.webp',
         title: '2nd Nutrition Fellowship for Nepal Meet',
         summary: folder('second-meet').summary,
         pointsTitle: folder('second-meet').pointsTitle,
@@ -63,7 +63,7 @@ export const events = [
     {
         id: 'data-camp-mmihs',
         date: '01/20/2025',
-        img: '/Recentevents/thumbs/DC-mmihs1.jpg',
+        img: '/Recentevents/thumbs/DC-mmihs1.webp',
         title: 'Nutrition Data Camp at MMIHS',
         summary: campSummary('MMIHS'),
         photos: campPhotos('mmihs'),
@@ -72,7 +72,7 @@ export const events = [
     {
         id: 'canva-workshop-batch-1',
         date: '02/19/2025',
-        img: '/Recentevents/thumbs/canvabatch1.jpg',
+        img: '/Recentevents/thumbs/canvabatch1.webp',
         title: 'Canva workshop among different colleges: Batch 1',
     },
 ];

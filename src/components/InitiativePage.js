@@ -66,7 +66,7 @@ export function InitiativePage() {
                     <figure key={src}>
                         <img
                             src={src}
-                            srcSet={`${src.replace('.jpg', '-800.jpg')} 800w, ${src} 1600w`}
+                            srcSet={`${src.replace('.webp', '-800.webp')} 800w, ${src} 1600w`}
                             sizes="(min-width: 640px) 50vw, 100vw"
                             alt=""
                             className="aspect-[16/10] w-full border border-line object-cover"

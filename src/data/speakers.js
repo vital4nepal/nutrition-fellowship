@@ -5,7 +5,7 @@ export const speakers = [
         name: 'Dr. Gyambo Sithey',
         role: 'Director',
         org: 'Bhutan Health Trust Fund',
-        photo: '/speakers/gyambo-sithey.jpg',
+        photo: '/speakers/gyambo-sithey.webp',
         // The photo shows the whole person. Zoom in on the face.
         focus: '50% 22%',
         zoom: 1.9,
@@ -17,7 +17,7 @@ export const speakers = [
         name: 'Dr. Monika Wijeratne',
         role: 'Director, Nutrition Department',
         org: 'Ministry of Health, Sri Lanka',
-        photo: '/speakers/monika-wijeratne.jpg',
+        photo: '/speakers/monika-wijeratne.webp',
         bio: [
             'Dr. Monika Wijeratne is a Public Health Expert, currently serves as the Director Nutrition at the Ministry of Health, Sri Lanka. In this position, she oversees the development of National Nutrition policies and guidelines while guiding and coordinating nutrition related programs across the country, coordinating the health and non-health stakeholders including Development partners. She has previously worked as a Public Health Specialist in Maternal and Child care, Epidemiology and Planning under the Ministry of Health. She has previously held several key leadership roles, including serving as the Deputy Director of the National Eye Hospital and the Director of Quarantine at the Ministry of Health. Thus, Dr. Monika has played an administrative as well as technical role for the development of health sector in the country during her working period of 25 years in Health Service.',
         ],
@@ -26,7 +26,7 @@ export const speakers = [
         name: 'Mr. Deepak Jha',
         role: 'Senior Public Health Officer, Nutrition Section',
         org: 'Ministry of Health and Food Safety, Nepal',
-        photo: '/speakers/deepak-jha.jpg',
+        photo: '/speakers/deepak-jha.webp',
         bio: [
             'Deepak Jha is a senior public health and nutrition professional with more than 12 years of experience in national programme implementation, nutrition systems strengthening, and coordinating large-scale household and health-facility surveys in Nepal. He serves as Senior Public Health Officer in the Nutrition Section of the Family Welfare Division, Department of Health Services, Ministry of Health and Food Safety, where he leads and coordinates national nutrition programmes.',
             'He has contributed to key policies and guidelines, including the Nepal Every Newborn Action Plan (2016) and national guidelines for CB-IMNCI, FB-IMNCI, IMAM, and the Free Newborn Care Program. He also led the planning, real-time monitoring, and analysis of the National Nutrition Screening Programme, which reached more than 1.06 million children across all 753 municipalities using KoboToolbox-based digital data collection and a real-time monitoring dashboard. His work involves close collaboration with government agencies and development partners, including UNICEF, WHO, the US Government, and Helen Keller Intl.',
@@ -36,7 +36,7 @@ export const speakers = [
         name: 'Dr. Sanam Soomro',
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'Aga Khan University, Pakistan',
-        photo: '/speakers/sanam-soomro.jpg',
+        photo: '/speakers/sanam-soomro.webp',
         // A tall photo with the face high up. Center the circle on the face.
         focus: '50% 30%',
         zoom: 1,
@@ -50,7 +50,7 @@ export const speakers = [
         name: 'Prof. Malay Kanti Mridha',
         role: 'Deputy Dean',
         org: 'James P Grant School of Public Health, BRAC University, Bangladesh',
-        photo: '/speakers/malay-kanti-mridha.jpg',
+        photo: '/speakers/malay-kanti-mridha.webp',
         zoom: 1.2,
         bio: [
             'Dr. Malay Kanti Mridha is a Professor of the BRAC James P Grant School of Public Health of BRAC University, Dhaka, Bangladesh. He is an internationally recognized scientist and leader in public health, non-communicable diseases, and nutrition. He has a unique combination of expertise in medicine, public health, epidemiology, non-communicable diseases, public health nutrition, public health studies and programs, training, teaching, academic supervision. He is also leading a research center of excellence for non-communicable diseases and nutrition. With co-authors, he published more than 134 original research articles and research reports.',
@@ -61,7 +61,7 @@ export const speakers = [
         name: 'Dr. Purnima Menon',
         role: 'Director for Strategy & Partnerships',
         org: 'IFPRI',
-        photo: '/speakers/purnima-menon.jpg',
+        photo: '/speakers/purnima-menon.webp',
         bio: [
             'Dr. Purnima Menon is Director for Strategy & Partnerships at IFPRI. Dr. Menon works closely with IFPRI’s Director General and IFPRI’s research unit directors to manage IFPRI’s global research strategy.',
             'Dr. Menon has extensive research experience in evaluating large-scale programs in nutrition, health systems, agriculture, gender, technology, and food systems for better nutrition. She has published extensively in high-impact journals across disciplines and has co-authored and/or advised major global reports on nutrition and health. Her contributions to the field are reflected in over 200 peer-reviewed publications. Notably, she has played a pivotal role in agenda-setting academic collaborations, including the Lancet Series on Nutrition, Countdown to 2030, the Global Nutrition Report, and more.',
@@ -71,7 +71,7 @@ export const speakers = [
         name: 'Mr. Rajon Shrestha',
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'MMIHS, Nepal',
-        photo: '/speakers/rajon-shrestha.jpg',
+        photo: '/speakers/rajon-shrestha.webp',
         focus: '49% 27%',
         zoom: 1.9,
         bio: [
@@ -83,7 +83,7 @@ export const speakers = [
         role: 'Vice Chancellor and Head, Faculty of Food and Nutrition',
         org: 'International Institute of Health Sciences, Sri Lanka',
         team: true,
-        photo: '/speakers/renuka-jayatissa.jpg',
+        photo: '/speakers/renuka-jayatissa.webp',
         bio: [
             'Dr. Renuka Jayatissa MBBS, M.Sc, MD, FPGIM, FCCP, has worked as a Specialist in Public Health and Nutrition for over 25 years. She obtained her nutrition training in the UK and worked as a Consultant Medical Nutritionist and Head of the Department of Nutrition, Medical Research Institute, in the Ministry of Health for 20 years, and as a Nutrition Specialist in UNICEF for 5 years. Currently she is the Vice Chancellor and Head of the Faculty of Food and Nutrition at the International Institute of Health Sciences, and the South Asia Regional Coordinator of the Iodine Global Network. She is the current President of the Association of SAARC Foods in Sri Lanka. She was President of the Sri Lanka Medical Nutrition Association for 8 years, and is a Past President of the Nutrition Society. She pioneered the MD in Clinical Nutrition degree in Sri Lanka.',
             'Her research interests are child and adult malnutrition, micronutrients, food security and clinical nutrition. She has published widely and is an editor and reviewer for numerous journals.',
@@ -94,7 +94,7 @@ export const speakers = [
         role: 'Senior Lecturer and Head of the Department of Food Science and Technology',
         org: 'University of Ruhuna, Sri Lanka',
         team: true,
-        photo: '/speakers/sumali-fernando.jpg',
+        photo: '/speakers/sumali-fernando.webp',
         bio: [
             'Dr. Sumali Fernando is a Senior Lecturer and Head of the Department of Food Science and Technology Faculty of Agriculture, University of Ruhuna, Sri Lanka. She holds a PhD in Food Science and Nutrition from the University of Leeds, United Kingdom. Her academic and research interests include food science, nutrition, functional food product development, food quality and safety, and sustainable food systems. She is actively involved in undergraduate and postgraduate teaching, research supervision, curriculum development, and industry-oriented training. She also contributes to capacity-building initiatives that bridge academic research and practical applications in food and nutrition. Dr. Fernando is committed to promoting multidisciplinary collaboration and strengthening the competencies of future professionals to support improved nutrition outcomes.',
         ],
@@ -104,7 +104,7 @@ export const speakers = [
         role: 'Founder',
         org: 'Nutra-Win Care, Bangladesh',
         team: true,
-        photo: '/speakers/alifa-afroze.jpg',
+        photo: '/speakers/alifa-afroze.webp',
         focus: '40% 30%',
         zoom: 1.05,
         bio: [
@@ -116,7 +116,7 @@ export const speakers = [
         role: 'Assistant Scientist',
         org: 'BRAC University, Bangladesh',
         team: true,
-        photo: '/speakers/mahsina-akter.jpg',
+        photo: '/speakers/mahsina-akter.webp',
         focus: '50% 42%',
         zoom: 1.15,
         bio: [
@@ -129,7 +129,7 @@ export const speakers = [
         role: 'Nutrition Fellow',
         org: 'Tribhuvan University, Nepal',
         team: true,
-        photo: '/speakers/sushila-shrestha.jpg',
+        photo: '/speakers/sushila-shrestha.webp',
         focus: '50% 35%',
         zoom: 1,
         bio: [
@@ -141,7 +141,7 @@ export const speakers = [
         role: 'Nutrition Fellow',
         org: 'Nutrition Fellowship',
         team: true,
-        photo: '/speakers/namrata-shakya.jpg',
+        photo: '/speakers/namrata-shakya.webp',
         // A tall portrait. Center the circle on the face.
         focus: '47% 30%',
         zoom: 1.35,
@@ -154,7 +154,7 @@ export const speakers = [
         role: 'Nutrition Fellow',
         org: 'Nutrition Fellowship',
         team: true,
-        photo: '/speakers/tisrat-ferdous.jpg',
+        photo: '/speakers/tisrat-ferdous.webp',
         // A tall photo of the whole person. Zoom in on the face.
         focus: '57% 43%',
         zoom: 3,
@@ -167,7 +167,7 @@ export const speakers = [
         role: 'Nutrition Fellow',
         org: 'Nutrition Fellowship',
         team: true,
-        photo: '/speakers/sadikur-rahman.jpg',
+        photo: '/speakers/sadikur-rahman.webp',
         focus: '50% 30%',
         zoom: 1.1,
         bio: [

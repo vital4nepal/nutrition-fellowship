@@ -15,11 +15,11 @@ export const initiatives = [
                 'where students check how far Nepal is from its nutrition targets.',
             photos: [
                 {
-                    src: '/hero/data-camp-cafodat.jpg',
+                    src: '/hero/data-camp-cafodat.webp',
                     caption: 'Data Camp at CAFODAT College, January 2025',
                 },
                 {
-                    src: '/hero/data-camp-mmihs.jpg',
+                    src: '/hero/data-camp-mmihs.webp',
                     caption: 'Data Camp at MMIHS, January 2025',
                 },
             ],
