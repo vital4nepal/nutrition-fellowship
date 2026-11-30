@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import {
     ArrowDown,
@@ -47,11 +47,13 @@ import { InitiativePage } from './components/InitiativePage';
 import NotFound from './components/NotFound';
 import ResourcesPage from './components/ResourcesPage';
 import { EventPage, ResourcePage } from './components/ContentPage';
-import ExternalRedirect from './components/ExternalRedirect';
 import { initiatives } from './data/initiatives';
 import { countries, skills, themes } from './data/pulseSurvey';
-import { dashboard, resources } from './data/resources';
+import { resources } from './data/resources';
 import { d4n, email, emailHref, maintenance, socials } from './data/site';
+
+// Charts, spreadsheet and PDF code load only when a visitor opens /nutrition-dashboard.
+const Dashboard = lazy(() => import('./dashboard'));
 
 const innerPages = [
     { path: '/profile', title: 'Nutrition Profile' },
@@ -1307,11 +1309,22 @@ function App() {
                     }
                 />
                 <Route
-                    path="/nutrition-dashboard"
+                    path="/nutrition-dashboard/*"
                     element={
-                        <Page>
-                            <ExternalRedirect title={dashboard.title} href={dashboard.href} />
-                        </Page>
+                        <main id="main" tabIndex={-1} className="outline-none">
+                            <Suspense
+                                fallback={
+                                    <p
+                                        role="status"
+                                        className={`${container} py-12 text-body text-muted`}
+                                    >
+                                        Loading the dashboard.
+                                    </p>
+                                }
+                            >
+                                <Dashboard />
+                            </Suspense>
+                        </main>
                     }
                 />
                 {innerPages.map(({ path, title }) => (
