@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import './styles/dashboard.css';
-import './styles/tabs-fix.css';
 import { Toaster } from './components/ui/toaster';
-import { Toaster as Sonner } from './components/ui/sonner';
-import { TooltipProvider } from './components/ui/tooltip';
 import { DataProvider } from './context/DataContext';
 import { PortalContainer } from './lib/portal';
-import Navbar from './components/Layout/Navbar';
+import SubNav from './components/layout/SubNav';
 import Index from './pages/Index';
 import Output from './pages/Output';
 import Impact from './pages/Impact';
@@ -29,27 +26,24 @@ export default function Dashboard() {
 
   return (
     <DataProvider>
-      <TooltipProvider>
-        <PortalContainer.Provider value={root}>
-          <div ref={setRoot} className="nf-dashboard">
-            <Toaster />
-            <Sonner />
-            <Navbar />
-            <Routes>
-              <Route index element={<Index />} />
-              <Route path="output" element={<Output />} />
-              <Route path="impact" element={<Impact />} />
-              <Route path="about" element={<About />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="chat" element={<Chat />} />
-              <Route path="data-import" element={<DataImport />} />
-              <Route path="technical-specs" element={<TechnicalSpecs />} />
-              <Route path="n4g-dashboard" element={<N4GDashboard />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </div>
-        </PortalContainer.Provider>
-      </TooltipProvider>
+      <PortalContainer.Provider value={root}>
+        <div ref={setRoot} className="nf-dashboard">
+          <Toaster />
+          <SubNav />
+          <Routes>
+            <Route index element={<Index />} />
+            <Route path="output" element={<Output />} />
+            <Route path="impact" element={<Impact />} />
+            <Route path="about" element={<About />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="chat" element={<Chat />} />
+            <Route path="data-import" element={<DataImport />} />
+            <Route path="technical-specs" element={<TechnicalSpecs />} />
+            <Route path="n4g-dashboard" element={<N4GDashboard />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
+      </PortalContainer.Provider>
     </DataProvider>
   );
 }

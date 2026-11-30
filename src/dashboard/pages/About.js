@@ -1,5 +1,5 @@
 import React from 'react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Mail, MapPin } from 'lucide-react';
 

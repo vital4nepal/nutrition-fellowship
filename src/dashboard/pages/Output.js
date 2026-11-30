@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import {
   Select,
@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
-import OutputChart from '../components/Dashboard/OutputChart';
+import OutputChart from '../components/charts/OutputChart';
 import { Alert, AlertDescription } from "../components/ui/alert";
 import { AlertCircle, CheckCircle2, Upload, XCircle } from "lucide-react";
 import { 
@@ -25,7 +25,7 @@ import {
 } from 'recharts';
 import { monthlyData } from '../data/monthlyData';
 import { Info } from "lucide-react";
-import Modal from '../components/ui/Modal';
+import Modal from '../components/ui/modal';
 import { monthlyProgressInfo, cumulativeValuesInfo, annualTargetProgressInfo } from '../data/infoContent';
 import { Button } from '../components/ui/button';
 import { Link } from 'react-router-dom';

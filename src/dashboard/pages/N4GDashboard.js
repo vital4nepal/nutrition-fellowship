@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -7,7 +7,7 @@ import { Download, ExternalLink, ChevronDown, ChevronUp, FileText, ArrowLeft, X 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import OutputChart from '../components/Dashboard/OutputChart';
+import OutputChart from '../components/charts/OutputChart';
 import { BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, ResponsiveContainer } from 'recharts';
 
 // Simple pie chart component

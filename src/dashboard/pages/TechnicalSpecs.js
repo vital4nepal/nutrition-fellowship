@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import {

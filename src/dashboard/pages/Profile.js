@@ -1,6 +1,6 @@
 import React, { useState, Suspense } from "react";
 import { lazy } from "react";
-import PageWrapper from "../components/Layout/PageWrapper";
+import PageWrapper from "../components/layout/PageWrapper";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Button } from "../components/ui/button";
 import { Mail, Download, TrendingUp } from "lucide-react";
@@ -8,14 +8,14 @@ import { Select, SelectTrigger, SelectContent, SelectItem } from "../components/
 import { Card } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
-import { generateReport } from "../utils/reportGenerator";
+import { generateReport } from "../lib/reportGenerator";
 import { regions } from '../data/regionsData';
 import { whaTargets } from '../data/whaTargets';
 import { historicalData } from '../data/historicalData';
-import MetricCard from "../components/Dashboard/MetricCard";
-import OutputChart from "../components/Dashboard/OutputChart";
-import MapLegend from "../assets/maps/MapLegend";
-import StaticMap from "../assets/maps/StaticMap";
+import MetricCard from "../components/charts/MetricCard";
+import OutputChart from "../components/charts/OutputChart";
+import MapLegend from "../components/maps/MapLegend";
+import StaticMap from "../components/maps/StaticMap";
 
 // Loading placeholder
 const MapLoadingPlaceholder = () => (

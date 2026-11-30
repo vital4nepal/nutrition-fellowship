@@ -1,4 +1,4 @@
-import csv from '../assets/sample_nutrition_data.csv?raw';
+import csv from './sample_nutrition_data.csv?raw';
 
 // Months appear in reporting order. A month with no row for an indicator is skipped, not zero-filled.
 const rows = csv

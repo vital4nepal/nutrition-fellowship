@@ -1,15 +1,15 @@
 import React from 'react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
-import IndicatorChart from '../components/Dashboard/IndicatorChart';
+import IndicatorChart from '../components/charts/IndicatorChart';
 import { getMonthlySeries } from '../data/monthlyIndicators';
-import MetricCard from '../components/Dashboard/MetricCard';
-import ProgressBar from '../components/Dashboard/ProgressBar';
+import MetricCard from '../components/charts/MetricCard';
+import ProgressBar from '../components/charts/ProgressBar';
 import { Download, Info, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { generateReport } from '../utils/reportGenerator';
+import { generateReport } from '../lib/reportGenerator';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import Modal from '../components/ui/Modal';
+import Modal from '../components/ui/modal';
 import { childNutritionInfo, maternalNutritionInfo } from '../data/infoData';
 import { useData } from '../context/DataContext';
 

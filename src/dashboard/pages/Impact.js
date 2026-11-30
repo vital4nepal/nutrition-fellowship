@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import {
@@ -20,11 +20,11 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { Download, Info } from 'lucide-react';
-import { generateReport } from '../utils/reportGenerator';
+import { generateReport } from '../lib/reportGenerator';
 import { Button } from '../components/ui/button';
 import { historicalData } from '../data/historicalData';
 import { whaTargets } from '../data/whaTargets';
-import Modal from '../components/ui/Modal';
+import Modal from '../components/ui/modal';
 import { whaTargetsInfo, indicatorDetailsInfo, remarksInfo } from '../data/infoContent';
 import { useIsMobile } from '../hooks/use-mobile';
 

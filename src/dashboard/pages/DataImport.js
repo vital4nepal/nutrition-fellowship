@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useToast } from '../hooks/use-toast';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Button, buttonVariants } from '../components/ui/button';
 import { cn } from '../lib/utils';
@@ -16,9 +16,9 @@ import {
 } from '../components/ui/table';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Check, X, AlertCircle, Download, Upload } from 'lucide-react';
-import { processExcelFile, generateTemplate } from '../utils/excelProcessor';
+import { processExcelFile, generateTemplate } from '../lib/excelProcessor';
 import { useData } from '../context/DataContext';
-import { downloadTestData } from '../utils/testDataGenerator';
+import { downloadTestData } from '../lib/testDataGenerator';
 
 const DataImport = () => {
   usePageTitle('Data Import');

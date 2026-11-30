@@ -1,6 +1,6 @@
 import React from 'react';
 import { Facebook, Globe, Instagram, Linkedin, Mail, Twitter } from 'lucide-react';
-import PageWrapper from '../components/Layout/PageWrapper';
+import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const EMAIL = 'nutfellowship@gmail.com';
