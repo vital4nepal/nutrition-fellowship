@@ -155,7 +155,7 @@ export function MessageForm({
                 <button
                     type="submit"
                     aria-disabled={status === 'sending'}
-                    className={`h-12 aria-disabled:opacity-60 ${primaryButton}`}
+                    className={`h-12 justify-center aria-disabled:opacity-60 ${primaryButton}`}
                 >
                     {submitLabel}
                 </button>
