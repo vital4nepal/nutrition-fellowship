@@ -23,6 +23,8 @@ import Slideshow from './components/Slideshow';
 import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
+import { JoinBand } from './components/Join';
+import JoinPage from './components/JoinPage';
 import Thoughts from './components/Thoughts';
 import SpeakersPage from './components/SpeakersPage';
 import ScrollToHash from './components/ScrollToHash';
@@ -1188,6 +1190,8 @@ function App() {
                                 </ul>
                             </Section>
 
+                            <JoinBand />
+
                             <Section name="resources" id="documents">
                                 <SectionTitle className="mb-8">
                                     Resources & Publications
@@ -1286,6 +1290,14 @@ function App() {
                     element={
                         <Page>
                             <ChapterPage />
+                        </Page>
+                    }
+                />
+                <Route
+                    path="/join"
+                    element={
+                        <Page>
+                            <JoinPage />
                         </Page>
                     }
                 />
