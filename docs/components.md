@@ -6,11 +6,11 @@ All components are in `src/components/`, except the parts that only the home pag
 
 | File | What it does |
 | --- | --- |
-| `App.js` | The routes, the maintenance banner (`Maintenance`), the sticky header and the footer with the social links |
+| `App.js` | The routes (every page except home loads with `React.lazy`), the maintenance banner (`Maintenance`), the sticky header and the footer with the social links |
 | `Navbar.js` | Desktop nav with the Country Chapters dropdown, and the mobile menu |
 | `ui.js` | Shared parts: `Section`, `SectionTitle`, `SubTitle`, `SiteLink`, `container`, link classes, `primaryButton` (the one green button fill), `SITE_TITLE`, `useDocumentTitle` (title, description and canonical link of a route) and `prefersReducedMotion` |
 | `ScrollToHash.js` | Lands hash links on their section and restores scroll on Back and Forward |
-| `Chatbot.js` | The floating chat button and chat panel on every page. It posts to `/api/chat`, shows six starter questions, shows the steps that the function reports while it works (`Steps`), types a new answer out and then shows its charts (`Answer`), turns source URLs into links and draws the charts that the function names (`ChatChart`) |
+| `Chatbot.js` | The floating chat button and chat panel on every page. It posts to `/api/chat`, shows six starter questions, shows the steps that the function reports while it works (`Steps`), types a new answer out and then shows its charts (`Answer`), turns source URLs into links and draws the charts that the function names (`ChatChart`). Under the last answer it shows the next questions the function sends (`Followups`): two on a phone, three from `sm` |
 | `data/ndhs.js` | The child growth numbers (stunting, wasting, underweight: NDHS 2022, Table 12 and Figure 6) the child anemia numbers (Table 14) and the women's anemia numbers (Table 15), as one `charts` object. The chat charts and the function prompt both read it. `chartFacts` names the highest and lowest row of each chart for the prompt, plus the gap, the ratio and the mean (or, for a trend, the change from first to last), worked out in code so the model does no arithmetic. Add a number only after you read it in the source |
 
 ## Home page sections
@@ -64,8 +64,9 @@ The code is plain JavaScript. Imports are relative, with no alias.
 ## Slideshow rules
 
 - Below lg the caption and the buttons sit in a bar under the photos. From lg they sit over the photo.
-- The first slide loads first. The other slides wait until it loads.
+- The first slide loads first. After it shows, only the slide on screen and the next one load.
 - Autoplay starts after every slide loads. It stops on hover, on Pause and on a Previous or Next click.
-- A collage tile stays hidden until its photo loads, then fades in.
+- In the collage the big tile loads first and shows at once. The small tiles load after it and fade in. The big photo, darkened, sits behind the tiles so the slide counts as full size for Largest Contentful Paint.
+- `vite.config.js` preloads the two Latin text fonts.
 - A clip slide is a muted video with a poster. It plays from the start each time its slide shows. A visitor who asks for reduced motion sees the poster until they press Play.
 - A visitor who asks for reduced motion starts with the slideshow stopped.

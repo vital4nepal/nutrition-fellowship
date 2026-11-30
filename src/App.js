@@ -24,9 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import { JoinBand } from './components/Join';
-import JoinPage from './components/JoinPage';
 import Thoughts from './components/Thoughts';
-import SpeakersPage from './components/SpeakersPage';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -39,14 +37,6 @@ import {
     textLink,
     underlineLink,
 } from './components/ui';
-import Chatbot from './components/Chatbot';
-import ComingSoon from './components/ComingSoon';
-import ContactPage from './components/ContactPage';
-import ChapterPage from './components/ChapterPage';
-import { InitiativePage } from './components/InitiativePage';
-import NotFound from './components/NotFound';
-import ResourcesPage from './components/ResourcesPage';
-import { EventPage, ResourcePage } from './components/ContentPage';
 import { initiatives } from './data/initiatives';
 import { countries, skills, themes } from './data/pulseSurvey';
 import { resources } from './data/resources';
@@ -55,12 +45,33 @@ import { d4n, email, emailHref, maintenance, socials } from './data/site';
 // Charts, spreadsheet and PDF code load only when a visitor opens /nutrition-dashboard.
 const Dashboard = lazy(() => import('./dashboard'));
 
+// The chat button loads after the page, so its code and chart data stay out of the main script.
+const Chatbot = lazy(() => import('./components/Chatbot'));
+
+// Every page except the home page loads on demand, so the home page ships less script.
+const ChapterPage = lazy(() => import('./components/ChapterPage'));
+const ComingSoon = lazy(() => import('./components/ComingSoon'));
+const ContactPage = lazy(() => import('./components/ContactPage'));
+const JoinPage = lazy(() => import('./components/JoinPage'));
+const NotFound = lazy(() => import('./components/NotFound'));
+const ResourcesPage = lazy(() => import('./components/ResourcesPage'));
+const SpeakersPage = lazy(() => import('./components/SpeakersPage'));
+const InitiativePage = lazy(() =>
+    import('./components/InitiativePage').then((m) => ({ default: m.InitiativePage })),
+);
+const EventPage = lazy(() =>
+    import('./components/ContentPage').then((m) => ({ default: m.EventPage })),
+);
+const ResourcePage = lazy(() =>
+    import('./components/ContentPage').then((m) => ({ default: m.ResourcePage })),
+);
+
 const innerPages = [
     { path: '/profile', title: 'Nutrition Profile' },
-    { path: '/policy2025', title: 'Policy 2025' },
+    { path: '/policy2025', title: 'Nutrition Policy 2025' },
     { path: '/aiinnutrition', title: 'Research on AI in nutrition' },
     { path: '/nfn2ndmeetblog', title: '2nd Nutrition Fellowship for Nepal Meet blog' },
-    { path: '/nrcinternblog', title: 'Nutrition Rehabilitation Center: Internship blog' },
+    { path: '/nrcinternblog', title: 'Internship at Nutrition Rehabilitation Center' },
 ];
 
 const upcomingEvents = [
@@ -104,7 +115,7 @@ const slides = [
     {
         name: 'vitamin-a',
         caption:
-            'National Vitamin A Supplementation- Monitoring by Students in Nepal, ' +
+            'National Vitamin A Supplementation: Monitoring by Students in Nepal, ' +
             'November 2026',
         collage: [
             { name: 'vita-2', focus: '55% 45%', area: 'col-span-2 row-span-3', sizes: BIG_TILE },
@@ -121,7 +132,7 @@ const slides = [
     },
     {
         name: 'computer-lab-session',
-        caption: 'Data Camp-Dietary Assessment-Sindh University, Pakistan',
+        caption: 'Data Camp: Dietary Assessment, Sindh University, Pakistan',
         focus: '50% 55%',
     },
     {
@@ -147,22 +158,36 @@ const slides = [
 // Staggers the four campaign photos as they load.
 function Collage({ tiles, wanted, onSettle }) {
     const [loaded, setLoaded] = useState(() => new Set());
+    // The slide counts as shown once every tile is in, so the next slide never races the tiles.
+    const complete = loaded.size === tiles.length;
+    useEffect(() => {
+        if (complete) {
+            onSettle();
+        }
+    }, [complete, onSettle]);
+
+    // The big photo, darkened to the slide colour, sits behind the tiles. It makes slide 0 full size,
+    // so Chrome does not count each later slide as a new, later Largest Contentful Paint.
+    const backdrop = wanted
+        ? `linear-gradient(rgb(29 36 32 / 0.97), rgb(29 36 32 / 0.97)), url(/hero/${tiles[0].name}.jpg)`
+        : undefined;
 
     return (
-        <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink">
+        <div
+            style={{ backgroundImage: backdrop }}
+            className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink bg-cover bg-center"
+        >
             {tiles.map(({ name, focus, area, sizes }, index) => {
-                const done = () => {
+                const done = () =>
                     setLoaded((set) => (set.has(index) ? set : new Set(set).add(index)));
-                    if (index === 0) {
-                        onSettle();
-                    }
-                };
+                // The small tiles wait for the big one, so it gets the whole connection first.
+                const load = wanted && (index === 0 || loaded.has(0));
                 return (
                     <img
                         key={name}
-                        src={wanted ? `/hero/${name}.jpg` : undefined}
+                        src={load ? `/hero/${name}.jpg` : undefined}
                         srcSet={
-                            wanted
+                            load
                                 ? `/hero/${name}-500.jpg 500w, /hero/${name}.jpg 1000w`
                                 : undefined
                         }
@@ -172,9 +197,10 @@ function Collage({ tiles, wanted, onSettle }) {
                         onLoad={done}
                         onError={done}
                         style={{ objectPosition: focus, animationDelay: `${index * 140}ms` }}
+                        // The big tile shows as soon as it paints, so it counts as the first photo.
                         className={
                             `h-full w-full object-cover ${area} ` +
-                            (loaded.has(index) ? 'animate-tile' : 'opacity-0')
+                            (index === 0 ? '' : loaded.has(index) ? 'animate-tile' : 'opacity-0')
                         }
                     />
                 );
@@ -446,6 +472,9 @@ const Page = ({ padding = 'lg:py-16', children }) => (
     </main>
 );
 
+// Shown while a page script loads. It is one screen tall, so the footer stays below the fold.
+const pageFallback = <main id="main" tabIndex={-1} className="min-h-[100svh] outline-none" />;
+
 // The whole site while `maintenance` in src/data/site.js is true. Text and the contact email only.
 // The server answers 200 here, so the noindex meta keeps a crawler from listing the placeholder.
 function Maintenance() {
@@ -555,6 +584,7 @@ function App() {
                 </div>
             </header>
 
+            <Suspense fallback={pageFallback}>
             <Routes>
                 <Route
                     path="/"
@@ -783,7 +813,7 @@ function App() {
                             {/* On a wide screen the Challenges card (longest lines) gets more width, so the four cards match in height. */}
                             <Section name="dashboard" id="dashboard">
                                 <SectionTitle>
-                                    South Asian Student’s Aspirations and Challenges
+                                    South Asian Students’ Aspirations and Challenges
                                 </SectionTitle>
                                 <p className="mt-3 max-w-[60ch] text-body">
                                     In the South Asia Pulse Survey, we asked nutrition students what
@@ -1165,7 +1195,7 @@ function App() {
 
                             <Section name="resources" id="documents">
                                 <SectionTitle className="mb-8">
-                                    Resources & Publications
+                                    Resources and Publications
                                 </SectionTitle>
                                 <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
                                     {documents.map(({ category, links }) => (
@@ -1347,8 +1377,11 @@ function App() {
                     }
                 />
             </Routes>
+            </Suspense>
             <RouteFocus />
-            <Chatbot />
+            <Suspense fallback={null}>
+                <Chatbot />
+            </Suspense>
 
             <footer
                 data-section="footer"

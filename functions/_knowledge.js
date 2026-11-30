@@ -73,6 +73,73 @@ const GROWTH_CHARTS = [
     [/underweight/i, /^underweight_/],
 ];
 
+// Next questions the chat offers after an answer. Each one is answerable from the facts above.
+const FOLLOWUPS = [
+    {
+        test: GROWTH_WORDS,
+        questions: [
+            'How has child stunting changed since 1996?',
+            'Where is child wasting highest?',
+            'How does stunting differ between urban and rural areas?',
+            'What is the government target for stunting?',
+        ],
+    },
+    {
+        test: (text) => ANEMIA.test(text) && !WOMEN.test(text),
+        questions: [
+            'What are the stages of child anemia in Nepal?',
+            'Which children have the most anemia?',
+            'How has child anemia changed since 2006?',
+        ],
+    },
+    {
+        test: (text) => ANEMIA.test(text) && WOMEN.test(text),
+        questions: [
+            'How common is anemia in women?',
+            'Are pregnant women more anemic?',
+            'How has anemia in women changed since 2006?',
+        ],
+    },
+    {
+        test: POLICY,
+        questions: [
+            'Which policies address child anemia?',
+            'What is the Multisectoral Nutrition Plan III?',
+            'How does Nepal give iron-folic acid to women?',
+        ],
+    },
+];
+
+const matches = (topic, text) =>
+    typeof topic.test === 'function' ? topic.test(text) : topic.test.test(text);
+
+// Up to three next questions: the same topic first, then the other topics, then policy. Asked ones are skipped.
+export const followupsFor = (question, asked) => {
+    const seen = new Set(asked.map((text) => text.trim().toLowerCase()));
+    // A policy question goes deeper on policy first.
+    const current = FOLLOWUPS.filter((topic) => matches(topic, question)).sort(
+        (a, b) => (b.test === POLICY) - (a.test === POLICY),
+    );
+    const rest = FOLLOWUPS.filter((topic) => !current.includes(topic) && topic.test !== POLICY);
+    const policy = FOLLOWUPS.filter((topic) => topic.test === POLICY && !current.includes(topic));
+    const picks = [];
+    const take = (topics, count) => {
+        for (const topic of topics) {
+            for (const q of topic.questions) {
+                if (count > 0 && !seen.has(q.toLowerCase()) && !picks.includes(q)) {
+                    picks.push(q);
+                    count -= 1;
+                }
+            }
+        }
+    };
+    take(current, 1);
+    take(rest, 1);
+    take(policy, 1);
+    take([...current, ...rest, ...policy], 3 - picks.length);
+    return picks.slice(0, 3);
+};
+
 // Returns `{ facts, ids }` for the topics `text` names. All facts are about 3,500 tokens
 // and the Groq key allows 8,000 per minute, so only the needed topics go out.
 export const knowledgeFor = (text) => {
