@@ -145,11 +145,18 @@ const slides = [
 // Staggers the four campaign photos as they load.
 function Collage({ tiles, wanted, onSettle }) {
     const [loaded, setLoaded] = useState(() => new Set());
+    // The slide counts as shown once every tile is in, so the next slide never races the tiles.
+    const complete = loaded.size === tiles.length;
+    useEffect(() => {
+        if (complete) {
+            onSettle();
+        }
+    }, [complete, onSettle]);
 
-    // The big photo, darkened, fills the gaps between tiles. It makes slide 0 full size,
+    // The big photo, darkened to the slide colour, sits behind the tiles. It makes slide 0 full size,
     // so Chrome does not count each later slide as a new, later Largest Contentful Paint.
     const backdrop = wanted
-        ? `linear-gradient(rgb(29 36 32 / 0.92), rgb(29 36 32 / 0.92)), url(/hero/${tiles[0].name}.jpg)`
+        ? `linear-gradient(rgb(29 36 32 / 0.97), rgb(29 36 32 / 0.97)), url(/hero/${tiles[0].name}.jpg)`
         : undefined;
 
     return (
@@ -158,12 +165,8 @@ function Collage({ tiles, wanted, onSettle }) {
             className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink bg-cover bg-center"
         >
             {tiles.map(({ name, focus, area, sizes }, index) => {
-                const done = () => {
+                const done = () =>
                     setLoaded((set) => (set.has(index) ? set : new Set(set).add(index)));
-                    if (index === 0) {
-                        onSettle();
-                    }
-                };
                 // The small tiles wait for the big one, so it gets the whole connection first.
                 const load = wanted && (index === 0 || loaded.has(0));
                 return (
