@@ -32,31 +32,18 @@ const ProgressBar = ({
         <ArrowIcon className={`h-5 w-5 ${arrowColor(behind)}`} aria-hidden="true" />
       </div>
 
-      {/* A green band under the track marks the goal side of the target. It stays visible when the bar covers it. */}
-      <div className="relative pb-2">
-        <div className="h-3 border border-line bg-paper">
-          <div
-            className={`h-full transition-all duration-500 ease-out ${barColor}`}
-            style={{ width: `${currentPercentage}%` }}
-          />
-        </div>
+      {/* A thin green mark inside the track shows the target. */}
+      <div className="relative h-3 border border-line bg-paper">
+        <div
+          className={`h-full transition-all duration-500 ease-out ${barColor}`}
+          style={{ width: `${currentPercentage}%` }}
+        />
         {showTargetIndicator && (
-          <>
-            <div
-              className="absolute bottom-0 h-1 bg-chart-pos"
-              style={
-                isReduction
-                  ? { left: 0, width: `${targetPercentage}%` }
-                  : { left: `${targetPercentage}%`, right: 0 }
-              }
-              aria-hidden="true"
-            />
-            <div
-              className="absolute inset-y-0 w-0.5 bg-green"
-              style={{ left: `${targetPercentage}%`, transform: 'translateX(-50%)' }}
-              aria-hidden="true"
-            />
-          </>
+          <div
+            className="absolute inset-y-0 w-0.5 bg-green"
+            style={{ left: `${targetPercentage}%`, transform: 'translateX(-50%)' }}
+            aria-hidden="true"
+          />
         )}
       </div>
 
