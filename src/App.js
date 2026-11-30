@@ -112,7 +112,7 @@ const SMALL_TILE = '(min-width: 1024px) 270px, calc((100vw - 2rem) / 3)';
 const slides = [
     {
         name: 'd4n-2026-colombo',
-        caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}. Join online.`,
+        caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}`,
         action: { label: 'Join now', href: d4n.joinHref },
         // Longer than the other slides, so there is time to press Join now.
         duration: 8000,
