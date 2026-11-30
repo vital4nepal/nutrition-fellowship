@@ -13,10 +13,7 @@ const desktopLink =
     'hover:underline aria-[current=location]:text-green aria-[current=location]:underline ' +
     'transition-colors';
 
-/**
- * One link inside a nav menu.
- * It opens a route without a reload and is current on its own page.
- */
+/** One link inside a nav menu. It is current on its own page. */
 function ChildLink({ child, className, onClick }) {
     const { pathname } = useLocation();
     return (
@@ -31,10 +28,7 @@ function ChildLink({ child, className, onClick }) {
     );
 }
 
-/**
- * A desktop nav item that opens a list of links.
- * Click, Enter or Space opens it; Escape and a click outside close it.
- */
+/** A desktop nav item that opens a list of links. Escape and a click outside close it. */
 function MenuItem({ link }) {
     const { pathname } = useLocation();
     const current = link.children.some((child) => child.href === pathname);

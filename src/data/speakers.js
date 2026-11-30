@@ -1,10 +1,5 @@
-// The people of D4N 2026 Learning Session 1C. The order of the speakers follows the session
-// graphic. `role` and `org` are the two short lines under the name. `bio` is a list of
-// paragraphs, shown in the window that "Read bio" opens (text of "Speakers Profile.docx").
-// `photo` is a file in public/speakers/. `focus` and `zoom` bring the face to the same size
-// in the round crop (optional: the defaults are the top of the photo, no zoom).
-// `team: true` marks a Nutrition Fellowship team member: the page lists the speakers
-// first, then the team.
+// D4N 2026 Learning Session 1C, in the order of the session graphic. `bio` text is from "Speakers Profile.docx".
+// `focus` and `zoom` (optional) size the face in the round crop. `team: true` lists a person after the speakers.
 export const speakers = [
     {
         name: 'Dr. Gyambo Sithey',

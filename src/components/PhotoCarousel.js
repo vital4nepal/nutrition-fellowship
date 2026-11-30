@@ -7,20 +7,11 @@ const control =
     'flex h-11 w-11 items-center justify-center border border-line text-ink ' +
     'transition-colors hover:bg-ink hover:text-paper';
 
-/**
- * One large photo, a row of buttons and a strip of small ones under it.
- * The photos change every 3 seconds until the visitor pauses them or picks a photo;
- * a visitor who asked for reduced motion starts paused.
- * Arrow keys, the buttons, the strip and a swipe change the photo.
- * Only the photo on show, its two neighbours and the one fading out are in the page.
- * A photo shows whole on a dark mat and no button sits on it,
- * so a collage or a flyer is never cropped or hidden.
- * A photo with a `caption` shows it under the large photo.
- * The caption line is kept when one photo has none, so the strip does not jump.
- */
+// Only the photo on show, its two neighbours and the one fading out are in the page.
+// Photos show whole, so a collage or flyer is never cropped. The caption line keeps its height.
 function PhotoCarousel({ label, photos }) {
     const [current, setCurrent] = useState(0);
-    // The photo that was on show before, kept whole under the new one until the fade covers it.
+    // Kept under the new photo until the fade covers it.
     const [previous, setPrevious] = useState(0);
     const [stopped, setStopped] = useState(prefersReducedMotion);
     const strip = useRef(null);
@@ -34,8 +25,7 @@ function PhotoCarousel({ label, photos }) {
         const next = (index + total) % total;
         setPrevious(current);
         setCurrent(next);
-        // Scroll the strip itself.
-        // scrollIntoView would also move the page when the strip is below the fold.
+        // Not scrollIntoView: it would also move the page when the strip is below the fold.
         const thumb = strip.current.children[next];
         strip.current.scrollTo({
             left: thumb.offsetLeft - (strip.current.clientWidth - thumb.clientWidth) / 2,
@@ -49,7 +39,7 @@ function PhotoCarousel({ label, photos }) {
         show(index);
     };
 
-    // One timer, set again only when the photo changes or the slideshow starts or stops.
+    // One timer, reset only when the photo changes or the slideshow starts or stops.
     useEffect(() => {
         if (stopped || total < 2) {
             return undefined;
@@ -62,8 +52,7 @@ function PhotoCarousel({ label, photos }) {
     const move = (direction) => go(current + direction);
     const swipe = useSwipe(move);
 
-    // The strip has one tab stop, the current thumbnail.
-    // Focus follows an arrow key, so the next press keeps working from the new thumbnail.
+    // The strip has one tab stop, the current thumbnail. Focus follows an arrow key.
     const onKeyDown = (event) => {
         const onStrip = strip.current.contains(event.target);
         arrowKeys((direction) => {
@@ -80,8 +69,7 @@ function PhotoCarousel({ label, photos }) {
     );
 
     return (
-        // The arrow keys work while focus is on a button or a thumbnail.
-        // The photo itself is not a tab stop.
+        // Arrow keys work while focus is on a button or a thumbnail.
         <div
             role="group"
             aria-roledescription="carousel"
@@ -104,15 +92,12 @@ function PhotoCarousel({ label, photos }) {
                             '(min-width: 1280px) 780px, (min-width: 1024px) 62vw, ' +
                             'calc(100vw - 32px)'
                         }
-                        // A photo with no `alt` is a plain event photo. The count below the photo
-                        // and the caption already tell the visitor where they are.
+                        // No `alt` means a plain event photo. The count and caption give context.
                         alt={index === current ? photos[index].alt ?? '' : ''}
-                        // The first photo is the largest paint of a folder page,
-                        // so it loads ahead of the strip.
+                        // The first photo is the largest paint of a folder page.
                         fetchpriority={index === 0 ? 'high' : undefined}
                         draggable={false}
-                        // The crossfade of the home page: the new photo fades in on top,
-                        // the old one hides once it is covered.
+                        // Same crossfade as the home page.
                         className={
                             'absolute inset-0 h-full w-full object-contain transition-opacity ' +
                             'will-change-[opacity] motion-reduce:transition-none ' +
@@ -160,10 +145,7 @@ function PhotoCarousel({ label, photos }) {
                                 <Pause size={18} aria-hidden="true" />
                             )}
                         </button>
-                        {/*
-                         * The count and the caption are announced only after the visitor
-                         * takes control, never on each autoplay turn.
-                         */}
+                        {/* Announced only after the visitor takes control, not on each autoplay turn. */}
                         <p
                             aria-live={stopped ? 'polite' : 'off'}
                             className="min-w-[4.5rem] text-center text-meta tabular-nums text-ink"
@@ -192,9 +174,7 @@ function PhotoCarousel({ label, photos }) {
                                 aria-current={index === current}
                                 tabIndex={index === current ? 0 : -1}
                                 onClick={() => go(index)}
-                                // A bar marks the current image.
-                                // The dimming sits on the img: opacity on the button
-                                // would fade its focus outline too.
+                                // Dimming sits on the img: opacity on the button would fade its focus outline.
                                 className={
                                     'group block border-b-4 bg-ink ' +
                                     (index === current ? 'border-green' : 'border-transparent')

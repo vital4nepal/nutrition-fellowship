@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SectionTitle, primaryButton, textLink, useDocumentTitle } from './ui';
 
-// The places most visitors look for.
 // Hash links use <a>, so ScrollToHash lands them on the section.
 const suggestions = [
     { href: '/#dashboard', label: 'Student Pulse Survey' },
@@ -11,7 +10,6 @@ const suggestions = [
     { href: '/contact', label: 'Contact us' },
 ];
 
-/** Any address the router does not know. */
 const NotFound = () => {
     useDocumentTitle('Page not found');
 

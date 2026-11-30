@@ -11,11 +11,7 @@ const DESCRIPTION = 'The guest speakers and the team of the D4N 2026 Learning La
 const guests = speakers.filter((s) => !s.team);
 const team = speakers.filter((s) => s.team);
 
-/**
- * A round photo with a thin ring. The photos have different framing, so `zoom` and `focus`
- * bring every face to a similar size inside the circle. The name is always in the text next
- * to the photo, so the photo itself has no alt text.
- */
+/** A round photo. `zoom` and `focus` even out the framing. The name sits beside it, so alt is empty. */
 function Photo({ person, className = '' }) {
     const { photo, focus = '50% 15%', zoom = 1 } = person;
     return (
@@ -135,11 +131,7 @@ function Group({ title, people, onOpen, first = false }) {
     );
 }
 
-/**
- * The window with the photo and the full bio. It uses the browser dialog, so the Escape key,
- * the focus trap and the return of focus to the card come from the browser.
- * A click on the dark area outside the window closes it too.
- */
+/** The bio window. The browser dialog gives Escape, the focus trap and focus return. */
 function BioDialog({ person, onClose }) {
     const ref = useRef(null);
 

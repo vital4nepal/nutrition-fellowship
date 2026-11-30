@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { prefersReducedMotion } from './ui';
 
-// Every slide shows for the same time, counted from the start of its fade in.
+// Slide time is counted from the start of its fade in.
 export const SLIDE_MS = 3000;
 const FADE_MS = 900;
 const SWIPE_PX = 50;
@@ -11,7 +11,6 @@ const control =
     'flex h-11 w-11 items-center justify-center border border-paper/40 text-paper ' +
     'transition-colors hover:bg-paper hover:text-ink';
 
-/** The handler of a carousel: an arrow key calls `step(-1)` or `step(1)`. */
 export const arrowKeys = (step) => (event) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     // Alt or Cmd plus an arrow is the browser's Back and Forward.
@@ -22,10 +21,7 @@ export const arrowKeys = (step) => (event) => {
     event.preventDefault();
 };
 
-/**
- * The pointer handlers of a carousel:
- * a touch or pen swipe calls `step(1)` or `step(-1)`. A mouse drag does not.
- */
+/** A touch or pen swipe calls `step(1)` or `step(-1)`. A mouse drag does not. */
 export function useSwipe(step) {
     const swipeStart = useRef(null);
     return {
@@ -50,35 +46,20 @@ export function useSwipe(step) {
     };
 }
 
-/**
- * The slideshow of the home page: one frame, a caption over a dark gradient at the bottom,
- * the count, Pause, Previous and Next.
- * Every slide shows for 3 seconds and crossfades into the next.
- * `renderSlide(slide, state)` draws one slide.
- * `state` has `layer`, the classes that place and fade it, `visible`,
- * `wanted` (false until the first slide is on screen, so the first one loads first),
- * `playable` (false for a visitor who asked for reduced motion and has not pressed Play)
- * and `settle`, to call once it loaded or failed.
- * Each slide needs a `caption`. `gestures` adds the arrow keys and a swipe.
- */
+// `state` has `layer` (fade classes), `visible`, `wanted` (false until slide 0 shows),
+// `playable` (false under reduced motion until Play) and `settle` (call once loaded or failed).
 function Slideshow({ label, slides, renderSlide, gestures = false }) {
     const [current, setCurrent] = useState(0);
     const lastAdvance = useRef(-Infinity);
-    // A visitor who asks for reduced motion starts with the slideshow stopped.
-    // Play still works for them.
+    // Reduced motion starts stopped. Play still works.
     const [calm] = useState(prefersReducedMotion);
     const [stopped, setStopped] = useState(calm);
-    // The slides that loaded or failed, by index:
-    // a browser fires `load` again when it swaps to a larger file.
-    // The later slides wait for the first one, so it loads first.
-    // They then load in the background while it shows.
+    // Indexes that loaded or failed. A Set because `load` fires again on a larger file.
     const [settled, setSettled] = useState(() => new Set());
-    // The clock starts once the first slide is on screen and then never waits
-    // on a load or a video event, so every slide gets the same time.
-    // A slide that is still loading shows its poster or the dark frame.
+    // The clock starts after slide 0 shows and never waits on later loads.
     const autoplaying = settled.has(0) && !stopped;
 
-    // One timer, set again only when the slide changes or the slideshow starts or stops.
+    // One timer, reset only when the slide changes or the slideshow starts or stops.
     useEffect(() => {
         if (!autoplaying) {
             return undefined;
@@ -90,8 +71,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
         return () => clearTimeout(timer);
     }, [autoplaying, current, slides.length]);
 
-    // A visitor's own step stops the slideshow.
-    // A step during a fade waits, so the fades never pile up.
+    // A visitor's step stops the slideshow. A step during a fade is ignored.
     const step = (offset) => {
         const now = performance.now();
         if (!calm && now - lastAdvance.current < FADE_MS) {
@@ -126,10 +106,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
             <div className="relative aspect-[4/3] sm:aspect-[16/9]">
                 {slides.map((slide, index) => {
                     const visible = index === current;
-                    // A crossfade: the incoming slide fades in on top
-                    // while the outgoing one stays whole underneath,
-                    // then the outgoing one hides once it is covered.
-                    // The frame never shows through halfway.
+                    // Crossfade: the new slide fades in over the old one, which hides once covered.
                     const transition = visible
                         ? 'z-10 opacity-100 duration-[900ms] ease-in-out'
                         : 'opacity-0 duration-0 delay-[900ms] motion-reduce:delay-0';
@@ -154,20 +131,14 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     }
                 />
             </div>
-            {/*
-             * Below lg the caption and the buttons sit in a bar under the photos,
-             * so they never cover a tile. From lg they sit over the photo.
-             */}
+            {/* Below lg the caption bar sits under the photos. From lg it sits over the photo. */}
             <figcaption
                 className={
                     'flex flex-col gap-2 p-4 sm:flex-row sm:items-end sm:justify-between ' +
                     'sm:gap-4 lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:p-6'
                 }
             >
-                {/*
-                 * The caption is announced only after the visitor takes control,
-                 * never on each autoplay turn.
-                 */}
+                {/* Announced only after the visitor takes control, not on each autoplay turn. */}
                 <p
                     aria-live={stopped ? 'polite' : 'off'}
                     className={
@@ -215,11 +186,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
     );
 }
 
-/**
- * Photos with captions in the home page slideshow.
- * A photo has `src` (1400px), `srcSet` (480px, 800px and 1400px), `caption`
- * and an optional `focus` that keeps the faces inside the crop.
- */
+/** A photo has `src` (1400px), `srcSet`, `caption` and an optional `focus` for the crop. */
 export function PhotoSlideshow({ label, photos }) {
     return (
         <Slideshow

@@ -2,10 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Stand-ins for the web fonts while they load. size-adjust scales a system font
- * to the width of the web font, so the lines break at the same words after the swap.
- */
+/* Font stand-ins: size-adjust matches the web font width, so lines break the same after the swap. */
 @font-face {
     font-family: 'Public Sans Fallback';
     src: local('Arial');
@@ -35,11 +32,7 @@
             --nf-header-h: 72px;
         }
     }
-    /*
-     * A phone lets the page bounce past its top and bottom edge and shows the page canvas there.
-     * The top half of the canvas is the header color, the bottom half is the footer color,
-     * so the bounce at the bottom shows green and not a light strip.
-     */
+    /* Overscroll bounce shows the canvas: header color on top, footer color at the bottom. */
     html {
         background: linear-gradient(theme('colors.paper') 50%, theme('colors.deep') 50%);
     }
@@ -53,10 +46,7 @@
         min-height: 100vh;
         min-height: 100dvh;
     }
-    /*
-     * In a flex column an auto margin shrinks a child to its content,
-     * so every page needs the full width.
-     */
+    /* In a flex column an auto margin shrinks a child, so every page needs the full width. */
     main {
         flex: 1 0 auto;
         width: 100%;
@@ -85,12 +75,7 @@
             scroll-behavior: smooth;
         }
     }
-    /*
-     * Sections below the hero fade in as they enter the screen.
-     * A browser without scroll timelines shows them as they are.
-     * The fade moves nothing, so a link to a section lands where the browser measured it.
-     * Print skips it.
-     */
+    /* Sections below the hero fade in. The fade moves nothing, so section links land correctly. */
     @supports (animation-timeline: view()) {
         @media screen and (prefers-reduced-motion: no-preference) {
             section[data-section]:not([data-section="hero"]) {
@@ -102,16 +87,10 @@
             }
         }
     }
-    /*
-     * Inside a section, the cards and rows of a `nf-stagger` list rise one after another
-     * as the list enters the screen.
-     */
+    /* The children of a `nf-stagger` list rise one after another. */
     @supports (animation-timeline: view()) {
         @media screen and (prefers-reduced-motion: no-preference) {
-            /*
-             * Longhands only: the minifier can move a shorthand after `animation-timeline`,
-             * which resets it to auto.
-             */
+            /* Longhands only: the minifier can move a shorthand after `animation-timeline`, resetting it. */
             .nf-stagger > * {
                 animation-name: nf-lift;
                 animation-timing-function: linear;

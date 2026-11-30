@@ -1,6 +1,4 @@
-// Cloudflare Pages Function: POST /api/chat. The browser never sees the API key.
-// Set the secret GROQ_API_KEY in the Pages project (Settings, Variables and Secrets).
-// Without the key this answers 503 and the chat shows its "not available" message.
+// Cloudflare Pages Function: POST /api/chat. Needs the secret GROQ_API_KEY, else it answers 503.
 
 import { NDHS_URL } from '../../src/data/ndhs';
 import { knowledgeFor } from '../_knowledge';
@@ -50,7 +48,7 @@ const valid = (messages) =>
             m.content.length <= MAX_CHARS,
     );
 
-/** One call to the model. Returns the answer text, or null when the call fails. */
+/** One call to the model. Returns null when the call fails. */
 async function askModel(env, system, messages) {
     const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -60,7 +58,7 @@ async function askModel(env, system, messages) {
         },
         body: JSON.stringify({
             model: MODEL,
-            // The model thinks first. The token limit covers the thinking and the answer.
+            // The token limit covers the thinking and the answer.
             reasoning_effort: 'low',
             max_completion_tokens: 1200,
             messages: [
@@ -76,7 +74,7 @@ async function askModel(env, system, messages) {
     return data.choices?.[0]?.message?.content ?? null;
 }
 
-/** Take the [chart:ID] lines out of an answer, keep only known ids (at most three), and tidy the text. */
+/** Pulls out the [chart:ID] lines (known ids, at most three) and tidies the text. */
 function clean(raw, ids) {
     const charts = [];
     const reply = raw
@@ -86,31 +84,31 @@ function clean(raw, ids) {
             }
             return '';
         })
-        // The model writes ranges and compounds with Unicode dashes. The site text has none.
+        // The site text has no Unicode dashes.
         .replace(/(\d)\s*[‐-―]\s*(\d)/g, '$1 to $2')
         .replace(/[‐-―]/g, '-')
-        // The panel shows plain text, so take out markdown bold and headings if the model adds them.
+        // The panel shows plain text, so strip markdown.
         .replace(/\*\*(.+?)\*\*/g, '$1')
         .replace(/^#{1,6}\s+/gm, '')
-        // A bullet gets one plain space, also when the model wrote a thin or no-break space.
+        // A bullet gets one plain space, also after a thin or no-break space.
         .replace(/^-[^\S\n]*(?=\S)/gm, '- ')
-        // Removing the chart lines leaves blank lines. Keep at most one.
+        // Removing the chart lines leaves blank lines. Keep one.
         .replace(/[ \t]+\n/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
     return { reply, charts };
 }
 
-/** The numbers in a text, written the same way: "2,344" becomes "2344". */
+/** The numbers in a text, without thousands commas: "2,344" becomes "2344". */
 const numbersIn = (text) => text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) ?? [];
 
-/** The numbers of a reply that do not appear in the text the model was given. */
+/** The numbers of a reply that are not in the allowed text. */
 function unverified(reply, allowedText) {
     const allowed = new Set(numbersIn(allowedText));
     return [...new Set(numbersIn(reply))].filter((n) => !allowed.has(n));
 }
 
-/** The reply without the lines that hold a number nobody verified. */
+/** The reply without the lines that hold an unverified number. */
 const dropLines = (reply, bad) =>
     reply
         .split('\n')
@@ -139,19 +137,17 @@ export async function onRequestPost({ request, env }) {
     }
     const { messages } = body;
 
-    // The answer is sent as lines of JSON. Each `step` line is a real stage of the work,
-    // and the last line holds the reply and the charts, or an error.
+    // The answer is lines of JSON: `step` lines, then one line with the reply and charts, or an error.
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
         async start(controller) {
             const send = (line) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
             try {
                 send({ step: 'Finding the facts for your question' });
-                // The topics come from the whole conversation, so "and by province?" keeps the topic.
+                // Topics come from the whole conversation, so "and by province?" keeps the topic.
                 const { facts, ids } = knowledgeFor(messages.map((m) => m.content).join('\n'));
                 const system = `${RULES}\n${facts}`;
-                // The model may use a number only if it is in the facts, in the visitor's words
-                // or in the rules.
+                // A number is allowed only if it is in the facts, the visitor's words or the rules.
                 const allowedText = `${system}\n${messages.map((m) => m.content).join('\n')}`;
 
                 send({ step: 'Writing the answer' });
@@ -177,7 +173,7 @@ export async function onRequestPost({ request, env }) {
                         bad = unverified(reply, allowedText);
                     }
                     if (bad.length) {
-                        // Still wrong: show only the lines that hold no unverified number.
+                        // Still wrong: keep only the lines with no unverified number.
                         reply = dropLines(reply, bad) || UNCHECKED;
                     }
                 }

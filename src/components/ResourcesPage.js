@@ -6,10 +6,6 @@ import { SectionTitle, groupTitleLink, textLink, useDocumentTitle } from './ui';
 const TITLE = 'Resources';
 const DESCRIPTION = 'Documents and photos from our meetings and programs.';
 
-/**
- * /resources. One card for each folder in data/resources.js.
- * A card opens the page of its folder.
- */
 function ResourcesPage() {
     useDocumentTitle(TITLE, DESCRIPTION);
 
