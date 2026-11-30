@@ -42,6 +42,9 @@ export const speakers = [
         role: 'Nutrition Fellow, Nutrition Fellowship',
         org: 'Aga Khan University, Pakistan',
         photo: '/speakers/sanam-soomro.jpg',
+        // A tall photo with the face high up. Center the circle on the face.
+        focus: '50% 30%',
+        zoom: 1,
         bio: [
             'Dr. Sanam Iram Soomro is a Senior Instructor in the Department of Community Health Sciences at the Aga Khan University in Karachi, Pakistan. She is a food and nutrition scientist whose work centers on food composition data. Her PhD at the University of Sindh developed a revised and new Food Composition Table for Pakistan using the FAO/INFOODS approach. She later completed a TÜBİTAK postdoctoral fellowship at Selçuk University in Türkiye, focusing on bioactive compounds and nanodelivery systems.',
             'At AKU, she has led dietary assessment and nutrient data work for large maternal, child and adolescent nutrition studies funded by the Gates Foundation and Wellcome Leap. She has also worked with FAO on Bangladesh\'s food composition table and on harmonizing dietary data for FAO/WHO GIFT. She represented Pakistan\'s nutrient dataset at the International Food Composition Data Conference (IFCD) 2025.',
@@ -84,6 +87,7 @@ export const speakers = [
         name: 'Dr. Renuka Jayatissa',
         role: 'Vice Chancellor and Head, Faculty of Food and Nutrition',
         org: 'International Institute of Health Sciences, Sri Lanka',
+        team: true,
         photo: '/speakers/renuka-jayatissa.jpg',
         bio: [
             'Dr. Renuka Jayatissa MBBS, M.Sc, MD, FPGIM, FCCP, has worked as a Specialist in Public Health and Nutrition for over 25 years. She obtained her nutrition training in the UK and worked as a Consultant Medical Nutritionist and Head of the Department of Nutrition, Medical Research Institute, in the Ministry of Health for 20 years, and as a Nutrition Specialist in UNICEF for 5 years. Currently she is the Vice Chancellor and Head of the Faculty of Food and Nutrition at the International Institute of Health Sciences, and the South Asia Regional Coordinator of the Iodine Global Network. She is the current President of the Association of SAARC Foods in Sri Lanka. She was President of the Sri Lanka Medical Nutrition Association for 8 years, and is a Past President of the Nutrition Society. She pioneered the MD in Clinical Nutrition degree in Sri Lanka.',
@@ -129,6 +133,7 @@ export const speakers = [
         name: 'Ms. Alifa Afroze',
         role: 'Founder',
         org: 'Nutra-Win Care, Bangladesh',
+        team: true,
         photo: '/speakers/alifa-afroze.jpg',
         focus: '40% 30%',
         zoom: 1.05,
