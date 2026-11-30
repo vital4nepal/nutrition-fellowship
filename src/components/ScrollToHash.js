@@ -1,18 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
-/**
- * A deep link such as /#documents lands on its section.
- * The browser jumps before React renders it, so it misses.
- * A link to another page opens that page at its top.
- * Back and Forward return to the position the page was left at,
- * because the browser restores it before the taller page has rendered.
- */
+/** Scrolls to a hash section, to the top on a new page, and restores the saved position on Back and Forward. */
 export default function ScrollToHash() {
     const { pathname, hash, key } = useLocation();
     const navigationType = useNavigationType();
-    // The router gives every entry it did not push the key "default",
-    // so a section anchor needs the hash in its slot.
+    // The router gives every entry it did not push the key "default", so the slot adds the hash.
     const slot = `${key}${hash}`;
     const positions = useRef(new Map());
     const current = useRef(slot);
@@ -22,15 +15,10 @@ export default function ScrollToHash() {
     }, [slot]);
 
     useEffect(() => {
-        // A page link is saved at the click, the last moment before the shorter page clamps
-        // the scroll. Back, Forward and a section anchor are saved at popstate,
-        // which still sees the old position.
-        // Every click on a section anchor reuses the slot "default#id".
-        // A click must land on the section, so it forgets the position saved there;
-        // Back and Forward still restore, because popstate saves it again on the way out.
+        // A page link saves its position at the click, before the shorter page clamps the scroll.
+        // A section anchor click forgets the slot "default#id" so it lands on the section.
         const onClick = (event) => {
-            // A modified click opens a new tab or window,
-            // so this page goes nowhere and keeps its saved positions.
+            // A modified click opens a new tab, so this page keeps its saved positions.
             if (
                 event.button !== 0 ||
                 event.metaKey ||

@@ -94,12 +94,8 @@ const usefulLinks = [
     { href: 'http://www.nnfsp.gov.np/', label: 'Nepal Nutrition and Food Security Portal' },
 ];
 
-// The newest event comes first. A photo has a 1600px file and an 800px file for phones.
-// A photo with a `width` has a large file of that width instead of 1600px.
-// A `clip` slide is a muted 5 second video (`.webm` and `.mp4`) with a poster of the same name.
-// A collage tile has a large file and a `-500` file, 1000px and 500px wide.
-// `focus` keeps the faces inside the crop.
-// Below 1024px the frame is the screen minus the 2rem page padding, split into thirds.
+// Newest first. A `clip` slide is a muted 5 second video (`.webm`, `.mp4`) with a same-name poster.
+// `focus` keeps the faces inside the crop. Tile sizes below 1024px are thirds of the screen less 2rem.
 const BIG_TILE = '(min-width: 1024px) 540px, calc((100vw - 2rem) * 2 / 3)';
 const SMALL_TILE = '(min-width: 1024px) 270px, calc((100vw - 2rem) / 3)';
 const slides = [
@@ -108,7 +104,6 @@ const slides = [
         caption:
             'National Vitamin A Supplementation- Monitoring by Students in Nepal, ' +
             'November 2026',
-        // One large tile on the left, three stacked on the right.
         collage: [
             { name: 'vita-2', focus: '55% 45%', area: 'col-span-2 row-span-3', sizes: BIG_TILE },
             { name: 'vita-1', focus: '50% 40%', area: '', sizes: SMALL_TILE },
@@ -147,7 +142,7 @@ const slides = [
     },
 ];
 
-// Stagger the four campaign photos when they first load. Keep them ready for later fades.
+// Staggers the four campaign photos as they load.
 function Collage({ tiles, wanted, onSettle }) {
     const [loaded, setLoaded] = useState(() => new Set());
 
@@ -187,12 +182,8 @@ function Collage({ tiles, wanted, onSettle }) {
 }
 
 /**
- * A muted clip that plays from the start each time its slide shows.
- * Until the clip loads, the poster shows.
- * `playable` is false for a visitor who asked for reduced motion and has not pressed Play:
- * they see the poster.
- * The last source reports an error when the browser plays neither format,
- * so the slideshow never waits for it.
+ * A muted clip that restarts each time its slide shows. `playable` is false under reduced motion.
+ * The last source reports an error when neither format plays, so the slideshow never waits.
  */
 function Clip({ name, visible, wanted, playable, onSettle, className }) {
     const video = useRef(null);
@@ -243,7 +234,7 @@ const cardLink =
 const TOP_ROWS = 4;
 const total = countries.reduce((sum, { respondents }) => sum + respondents, 0);
 
-// One icon for each skill that can make the top four, by its id in the data file.
+// One icon for each skill that can make the top four, by id.
 const skillIcons = {
     research: Search,
     'data-analysis': BarChart3,
@@ -251,7 +242,7 @@ const skillIcons = {
     leadership: Users,
 };
 
-/** The most frequent skills. Equal counts keep the order of the data file. */
+/** The most frequent skills. Equal counts keep the data file order. */
 const topSkills = skills
     .map((row) => {
         const count = row.counts.reduce((sum, value) => sum + value, 0);
@@ -267,25 +258,20 @@ const topSkills = skills
 
 const card = 'flex flex-col border border-t-2 border-line bg-surface p-5';
 
-// One hue for each card: greens for what students want and know, orange for what holds them back.
+// Greens for what students want and know, orange for what holds them back.
 const hues = {
     skills: { rule: 'border-t-green', text: 'text-green' },
     challenges: { rule: 'border-t-accent', text: 'text-accent' },
     policy: { rule: 'border-t-deep', text: 'text-deep', wedge: 'fill-deep' },
-    // `numbers`: the figures show as large type, not as pies.
+    // `numbers`: large type, not pies.
     career: { rule: 'border-t-accent', text: 'text-accent', numbers: true },
 };
 
-// The owner's figure for every student the platform has heard from,
-// the same "500+" as Our Reach on the About page.
-// The skill shares below come from the pulse survey alone, so they are shares of its respondents.
+// The owner's figure, the same "500+" as Our Reach on the About page.
+// The skill shares below are shares of the pulse survey respondents only.
 const VOICES = 500;
 
-/**
- * The students heard, then the four most wanted skills and their shares of the survey respondents.
- * Every figure counts up together the first time the card is on screen.
- * A screen reader reads the final figures only.
- */
+/** The students heard, then the top skills. Figures count up on first view; screen readers get the finals. */
 const SkillStats = ({ hue }) => {
     const [ref, progress] = useTicker();
     return (
@@ -334,16 +320,13 @@ const SkillStats = ({ hue }) => {
     );
 };
 
-// One icon for each challenge, in the order of `items` in the data file.
+// One icon for each challenge, in the order of `items` in the data.
 const challengeIcons = [GraduationCap, Clock, Microscope, Languages, Wallet];
 
 const PIE_SIZE = 80;
 const PIE_RADIUS = PIE_SIZE / 2 - 1;
 
-/**
- * A share as a slice of a pie, from 12 o'clock, clockwise.
- * `share` is `[filled, total]` and never reaches 1.
- */
+/** A pie slice from 12 o'clock, clockwise. `share` is `[filled, total]` and never reaches 1. */
 const Pie = ({ share, hue }) => {
     const centre = PIE_SIZE / 2;
     const fraction = share[0] / share[1];
@@ -387,7 +370,7 @@ const schedule = [
     { minutes: 5, title: 'South Asia Call to Action', fill: 'bg-accent' },
 ];
 
-// The organizers named on the flyer, in its order, with their logos as the flyer shows them.
+// The organizers named on the flyer, in its order.
 const partners = [
     { name: 'Ministry of Health and Food Safety, Nepal', src: '/partners/mohfs-nepal.png' },
     { name: 'Bhutan Health Trust Fund', src: '/partners/bhutan-health-trust-fund.png' },
@@ -500,9 +483,8 @@ function Maintenance() {
 }
 
 /**
- * After a page change, focus moves to main and a live region reads the new page title.
- * It renders after Routes, so its effect runs after the page has set document.title.
- * A link with a hash keeps its focus start: ScrollToHash scrolls to the section.
+ * After a page change, focus moves to main and a live region reads the title.
+ * It renders after Routes, so its effect runs after the page sets document.title.
  */
 function RouteFocus() {
     const { pathname, hash } = useLocation();
@@ -796,11 +778,7 @@ function App() {
                                 </div>
                             </section>
 
-                            {/*
-                             * On a wide screen the Challenges card, with the longest lines,
-                             * gets more width and the Financial card less, so the four cards
-                             * end up close in height and none has an empty bottom.
-                             */}
+                            {/* On a wide screen the Challenges card (longest lines) gets more width, so the four cards match in height. */}
                             <Section name="dashboard" id="dashboard">
                                 <SectionTitle>
                                     South Asian Student’s Aspirations and Challenges
@@ -880,9 +858,7 @@ function App() {
                                                     </>
                                                 )}
                                                 {kind === 'stats' && (
-                                                    // A card with `numbers` shows each figure in
-                                                    // large type with its sentence under it.
-                                                    // The other card draws a pie beside the text.
+                                                    // A card with `numbers` shows large figures; the other draws a pie.
                                                     <ul
                                                         className={
                                                             hue.numbers ? 'space-y-6' : 'space-y-5'
@@ -1051,10 +1027,7 @@ function App() {
                                         </ol>
 
                                         <SubTitle className="mt-12">Organized with</SubTitle>
-                                        {/*
-                                         * One height for every logo,
-                                         * a thin rule between them as on the flyer.
-                                         */}
+                                        {/* One height for every logo, a thin rule between them as on the flyer. */}
                                         {/* On a phone: three logos a row, two rows. */}
                                         <ul
                                             className={
@@ -1164,11 +1137,7 @@ function App() {
                                                         }
                                                     >
                                                         {words.join(' ')}{' '}
-                                                        {/*
-                                                         * The last word and the arrow share one
-                                                         * nowrap span, so the arrow never wraps
-                                                         * onto a line alone.
-                                                         */}
+                                                        {/* The last word and the arrow share one nowrap span, so the arrow never wraps alone. */}
                                                         <span className="whitespace-nowrap">
                                                             {last}
                                                             <ArrowRight
@@ -1201,11 +1170,7 @@ function App() {
                                         <div key={category} className="border-t border-ink pt-4">
                                             <SubTitle>{category}</SubTitle>
                                             <ul className="mt-2">
-                                                {/*
-                                                 * Every row ends in the same 44px slot.
-                                                 * A PDF row has two links (title opens its page,
-                                                 * icon downloads); a page row is one link.
-                                                 */}
+                                                {/* Every row ends in the same 44px slot. A PDF row has two links: title and download. */}
                                                 {links.map(({ title, path, pdfUrl }) =>
                                                     pdfUrl ? (
                                                         <li key={title} className={rowClass}>

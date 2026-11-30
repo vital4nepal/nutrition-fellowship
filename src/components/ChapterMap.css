@@ -1,25 +1,16 @@
-/*
- * Leaflet ships its own look. These rules bring it to the site tokens:
- * no radius, no shadow. Import after leaflet.css.
- */
+/* Brings Leaflet to the site tokens: no radius, no shadow. Import after leaflet.css. */
 .leaflet-container {
     background: theme('colors.paper');
     font-family: inherit;
 }
 
-/*
- * The street tiles are full color. Gray and half clear over the paper,
- * they sit behind the green borders.
- */
+/* Gray and half clear, so the tiles sit behind the green borders. */
 .leaflet-tile-pane {
     filter: grayscale(1) brightness(1.1);
     opacity: 0.55;
 }
 
-/*
- * At a half zoom step the browser leaves hairline gaps between tiles.
- * One pixel of overlap closes them.
- */
+/* One pixel of overlap closes the hairline gaps at a half zoom step. */
 .leaflet-container img.leaflet-tile {
     width: 257px !important;
     height: 257px !important;

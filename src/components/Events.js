@@ -10,10 +10,6 @@ const arrowButton =
     'aria-disabled:opacity-40 aria-disabled:hover:border-line-strong ' +
     'aria-disabled:hover:text-ink';
 
-/**
- * The row of event cards. It scrolls sideways and each card snaps to the left edge.
- * Every card is a link to its page.
- */
 function Events() {
     const track = useRef(null);
     const [edge, setEdge] = useState({ start: true, end: false });

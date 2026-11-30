@@ -22,7 +22,6 @@ const fields = [
     },
 ];
 
-/** The join form: its details go to the team by mail. */
 export function JoinForm({ className }) {
     return (
         <MessageForm
@@ -36,7 +35,6 @@ export function JoinForm({ className }) {
     );
 }
 
-/** A short "Join us" band with a link to /join. */
 export function JoinBand() {
     return (
         <Section name="join" id="join" className="flex flex-wrap items-center justify-between gap-6">
@@ -54,7 +52,6 @@ export function JoinBand() {
     );
 }
 
-/** The "Join us" section: a short form whose details go to the team by mail. */
 function Join() {
     return (
         <Section name="join" id="join" className="grid gap-8 lg:grid-cols-12">
