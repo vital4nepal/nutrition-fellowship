@@ -62,9 +62,10 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 
 ## Images
 
+- Site photos (`hero/`, `resources/`, `speakers/`, `Recentevents/thumbs/`, the D4N flyer) are WebP files, at quality 80. Logos, partner logos, initiative images and the `og-image.jpg` stay as PNG or JPG.
 - Hero photos have a 1600px file and an `-800` file. Collage tiles have a 1000px file and a `-500` file.
   `srcSet` and `sizes` pick the smaller file on phones.
-- A resource photo has a 1400px file, an `-800` file, and in `thumbs/` a 480px file and a `-192` strip file.
+- A resource photo has a 1400px file, an `-800` file, and in `thumbs/` a 480px file.
   An event card photo in `Recentevents/thumbs/` has a 960px file and a `-640` file. The Dr. RP Bichha
   highlight and the Technology in Nutrition initiative have a `-128` square crop.
 - A `sizes` value must match the real slot width. Measure the slot at 390, 768, 1024 and 1280px before you change it.
