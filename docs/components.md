@@ -6,7 +6,7 @@ All components are in `src/components/`, except the parts that only the home pag
 
 | File | What it does |
 | --- | --- |
-| `App.js` | The routes, the maintenance banner (`Maintenance`), the sticky header and the footer with the social links |
+| `App.js` | The routes (every page except home loads with `React.lazy`), the maintenance banner (`Maintenance`), the sticky header and the footer with the social links |
 | `Navbar.js` | Desktop nav with the Country Chapters dropdown, and the mobile menu |
 | `ui.js` | Shared parts: `Section`, `SectionTitle`, `SubTitle`, `SiteLink`, `container`, link classes, `primaryButton` (the one green button fill), `SITE_TITLE`, `useDocumentTitle` (title, description and canonical link of a route) and `prefersReducedMotion` |
 | `ScrollToHash.js` | Lands hash links on their section and restores scroll on Back and Forward |
