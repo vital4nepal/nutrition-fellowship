@@ -102,7 +102,7 @@ const slides = [
     {
         name: 'vitamin-a',
         caption:
-            'National Vitamin A Supplementation- Monitoring by Students in Nepal, ' +
+            'National Vitamin A Supplementation: Monitoring by Students in Nepal, ' +
             'November 2026',
         collage: [
             { name: 'vita-2', focus: '55% 45%', area: 'col-span-2 row-span-3', sizes: BIG_TILE },
@@ -119,7 +119,7 @@ const slides = [
     },
     {
         name: 'computer-lab-session',
-        caption: 'Data Camp-Dietary Assessment-Sindh University, Pakistan',
+        caption: 'Data Camp: Dietary Assessment, Sindh University, Pakistan',
         focus: '50% 55%',
     },
     {
