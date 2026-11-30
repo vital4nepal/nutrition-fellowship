@@ -107,7 +107,7 @@ export const speakers = [
         team: true,
         photo: '/speakers/mahsina-akter.jpg',
         focus: '49% 40%',
-        zoom: 1.5,
+        zoom: 1,
         bio: [
             'Mahsina Syeda Akter, MSc, MSc, PhD is a public health nutrition professional with an academic background in food and nutrition. Currently she is an Assistant Scientist with the Centre for Non-Communicable Diseases and Nutrition (CNCDN), the James P Grant School of Public Health, BRAC University, Bangladesh. She actively contributes to the SANFN Bangladesh country leadership team, supporting the network\'s activities in Bangladesh and beyond and promoting collaboration and capacity building among students and early-career nutrition professionals.',
             'At CNCDN, she is contributing to research and education through mentorship and training in research grant writing, research implementation, and scientific publishing. She actively builds international and global partnerships to advance collaborative research and education, and to connect students and early-career researchers with wider professional networks.',
@@ -120,7 +120,7 @@ export const speakers = [
         team: true,
         photo: '/speakers/sushila-shrestha.jpg',
         focus: '50% 35%',
-        zoom: 1.2,
+        zoom: 1,
         bio: [
             'Sushila Shrestha is an MPhil/PhD student at Tribhuvan University, with a background in Public Health and an advanced degree in Home Science (Food and Nutrition). She brings over eight years of experience in public health, nutrition, program management, and health systems strengthening, having worked with government agencies and organizations including Save the Children, UNAIDS, and Research Triangle Institute (RTI). Her areas of expertise include program planning and implementation, maternal and child nutrition, and community systems strengthening. She is currently serving as a Nutrition Fellow with Global Nutrition Fellowship where she coordinates the Vitality, Independence, Thriving and Active Living (VITAL) Healthy Ageing Project, which focuses on promoting nutrition, health, strength, mobility, and independence for healthier ageing.',
         ],
@@ -169,7 +169,7 @@ export const speakers = [
         team: true,
         photo: '/speakers/sadikur-rahman.jpg',
         focus: '50% 30%',
-        zoom: 1.5,
+        zoom: 1.1,
         bio: [
             'Sadikur Rahman is a Nutrition and Food Science student at National University, Bangladesh, and was the Best Campus Ambassador of Nutrition Summit Bangladesh. A member of Bangladesh Scouts, he is passionate about nutrition, public health, and food safety. At Delivering for Nutrition in South Asia 2026 (D4N2026), he represents Bangladesh through the Global Pulse Survey on nutrition students in Bangladesh.',
         ],
