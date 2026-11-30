@@ -24,7 +24,8 @@ const errorText = (
 
 /**
  * A form that posts to Web3Forms. `fields` has name, label, type (text, email, textarea or
- * select), and for a select its `options`. `idPrefix` keeps the field ids unique when two
+ * select), for a select its `options`, and for a textarea an optional `maxLength` that also
+ * shows a count under it. `idPrefix` keeps the field ids unique when two
  * forms share a page. `subject` is the title of the mail the team receives.
  */
 export function MessageForm({
@@ -36,6 +37,8 @@ export function MessageForm({
     className = '',
 }) {
     const [status, setStatus] = useState('idle');
+    // The typed length of each text area that has a `maxLength`.
+    const [counts, setCounts] = useState({});
     const messages = { sending: 'Sending your message...', sent: sentText, error: errorText };
 
     const onSubmit = async (event) => {
@@ -71,6 +74,7 @@ export function MessageForm({
             }
             setStatus('sent');
             form.reset();
+            setCounts({});
         } catch {
             setStatus('error');
         } finally {
@@ -84,7 +88,7 @@ export function MessageForm({
             onInput={() => status !== 'sending' && setStatus('idle')}
             className={`flex flex-col gap-5 ${className}`}
         >
-            {formFields.map(({ name, label, type, autoComplete, options }) => {
+            {formFields.map(({ name, label, type, autoComplete, options, maxLength, placeholder }) => {
                 const id = `${idPrefix}-${name}`;
                 return (
                     <div key={name}>
@@ -99,8 +103,22 @@ export function MessageForm({
                                 id={id}
                                 name={name}
                                 required
+                                maxLength={maxLength}
+                                placeholder={placeholder}
+                                aria-describedby={maxLength ? `${id}-count` : undefined}
+                                onInput={(event) =>
+                                    setCounts({ ...counts, [name]: event.target.value.length })
+                                }
                                 className={`${inputClass} min-h-[160px] resize-y py-3`}
                             />
+                        )}
+                        {type === 'textarea' && maxLength && (
+                            <p
+                                id={`${id}-count`}
+                                className="mt-1 text-right text-meta tabular-nums text-muted"
+                            >
+                                {counts[name] ?? 0} / {maxLength}
+                            </p>
                         )}
                         {type === 'select' && (
                             <select
