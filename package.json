@@ -13,7 +13,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/gen-redirects.mjs",
     "preview": "vite preview"
   },
   "browserslist": {

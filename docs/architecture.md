@@ -41,6 +41,7 @@ Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a 
 - `useDocumentTitle(page, description)` in `src/components/ui.js` sets the tab title, the description
   and the canonical link of a route. The cleanup puts the home values back.
 - The 404 page passes no description, so it keeps the home description and canonical link.
+- `npm run build` runs `scripts/gen-redirects.mjs` after Vite. It copies `index.html` to `build/404.html` and adds one `<route> / 200` line (plus the trailing-slash form) to `build/_redirects` for each route in `src/App.js`. Pages then answers 404 for an unknown address. A new route in `App.js` needs no other change. An unknown id under a known route, such as `/resources/xyz`, still answers 200.
 - A crawler that does not run JavaScript sees the home head on every route.
 - `public/sitemap.xml` is a list kept by hand. Add a line when a page for an event, a resource, an
   initiative or a chapter is new. `public/robots.txt` links to it.
