@@ -39,7 +39,7 @@ export const resources = [
                 description: 'The goals, the schedule and the facilitators of the evening.',
                 file: '/resources/jan17/docs/jan-17-agenda.pdf',
                 kind: 'PDF',
-                size: '4.0 MB',
+                size: '0.2 MB',
             },
             {
                 title: 'Nutrition Fellowship brief',
@@ -67,7 +67,7 @@ export const resources = [
                 description: 'The team and the guidance group of the Fellowship.',
                 file: '/resources/jan17/docs/jan-17-team-and-guidance-group.pdf',
                 kind: 'PDF',
-                size: '3.7 MB',
+                size: '0.4 MB',
             },
         ],
         photos: [
