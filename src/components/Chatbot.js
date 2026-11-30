@@ -6,7 +6,7 @@ import { prefersReducedMotion, textLink } from './ui';
 
 const STARTERS = [
     'What are the stages of child anemia in Nepal?',
-    'Which children have the most anemia?',
+    'What is the Multisectoral Nutrition Plan III?',
     'Which policies address child anemia?',
     'How has child stunting changed since 1996?',
     'Where is child wasting highest?',
@@ -138,6 +138,31 @@ function Steps({ steps }) {
     );
 }
 
+// Next questions under the last answer: two on a phone, three from sm up.
+function Followups({ questions, onAsk }) {
+    if (questions.length === 0) {
+        return null;
+    }
+    return (
+        <ul
+            aria-label="Ask next"
+            className="flex animate-pop flex-col gap-2 self-stretch sm:items-start [&>li:nth-child(3)]:hidden sm:[&>li:nth-child(3)]:block"
+        >
+            {questions.map((question) => (
+                <li key={question}>
+                    <button
+                        type="button"
+                        onClick={() => onAsk(question)}
+                        className="min-h-11 w-full border border-green px-3 py-2 text-left text-ui font-semibold text-green transition-colors hover:bg-green hover:text-paper sm:w-auto"
+                    >
+                        {question}
+                    </button>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 const failure = (
     <>
         The chat is not available now. Please use the{' '}
@@ -263,6 +288,7 @@ function Chatbot() {
                     role: 'assistant',
                     content: result.reply,
                     charts: result.charts ?? [],
+                    followups: result.followups ?? [],
                     fresh: true,
                 },
             ]);
@@ -370,6 +396,12 @@ function Chatbot() {
                                 </p>
                             );
                         })}
+                        {!sending && !failed && (
+                            <Followups
+                                questions={messages[messages.length - 1]?.followups ?? []}
+                                onAsk={ask}
+                            />
+                        )}
                         {sending && <Steps steps={steps.length ? steps : ['Thinking']} />}
                         {failed && (
                             <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
