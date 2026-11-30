@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import {
     ArrowDown,
@@ -24,9 +24,7 @@ import { tickTo, useTicker } from './components/Ticker';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import { JoinBand } from './components/Join';
-import JoinPage from './components/JoinPage';
 import Thoughts from './components/Thoughts';
-import SpeakersPage from './components/SpeakersPage';
 import ScrollToHash from './components/ScrollToHash';
 import {
     Section,
@@ -39,19 +37,32 @@ import {
     textLink,
     underlineLink,
 } from './components/ui';
-import Chatbot from './components/Chatbot';
-import ComingSoon from './components/ComingSoon';
-import ContactPage from './components/ContactPage';
-import ChapterPage from './components/ChapterPage';
-import { InitiativePage } from './components/InitiativePage';
-import NotFound from './components/NotFound';
-import ResourcesPage from './components/ResourcesPage';
-import { EventPage, ResourcePage } from './components/ContentPage';
 import ExternalRedirect from './components/ExternalRedirect';
 import { initiatives } from './data/initiatives';
 import { countries, skills, themes } from './data/pulseSurvey';
 import { dashboard, resources } from './data/resources';
 import { d4n, email, emailHref, maintenance, socials } from './data/site';
+
+// The chat button loads after the page, so its code and chart data stay out of the main script.
+const Chatbot = lazy(() => import('./components/Chatbot'));
+
+// Every page except the home page loads on demand, so the home page ships less script.
+const ChapterPage = lazy(() => import('./components/ChapterPage'));
+const ComingSoon = lazy(() => import('./components/ComingSoon'));
+const ContactPage = lazy(() => import('./components/ContactPage'));
+const JoinPage = lazy(() => import('./components/JoinPage'));
+const NotFound = lazy(() => import('./components/NotFound'));
+const ResourcesPage = lazy(() => import('./components/ResourcesPage'));
+const SpeakersPage = lazy(() => import('./components/SpeakersPage'));
+const InitiativePage = lazy(() =>
+    import('./components/InitiativePage').then((m) => ({ default: m.InitiativePage })),
+);
+const EventPage = lazy(() =>
+    import('./components/ContentPage').then((m) => ({ default: m.EventPage })),
+);
+const ResourcePage = lazy(() =>
+    import('./components/ContentPage').then((m) => ({ default: m.ResourcePage })),
+);
 
 const innerPages = [
     { path: '/profile', title: 'Nutrition Profile' },
@@ -444,6 +455,9 @@ const Page = ({ padding = 'lg:py-16', children }) => (
     </main>
 );
 
+// Shown while a page script loads. It is one screen tall, so the footer stays below the fold.
+const pageFallback = <main id="main" tabIndex={-1} className="min-h-[100svh] outline-none" />;
+
 // The whole site while `maintenance` in src/data/site.js is true. Text and the contact email only.
 // The server answers 200 here, so the noindex meta keeps a crawler from listing the placeholder.
 function Maintenance() {
@@ -553,6 +567,7 @@ function App() {
                 </div>
             </header>
 
+            <Suspense fallback={pageFallback}>
             <Routes>
                 <Route
                     path="/"
@@ -1334,8 +1349,11 @@ function App() {
                     }
                 />
             </Routes>
+            </Suspense>
             <RouteFocus />
-            <Chatbot />
+            <Suspense fallback={null}>
+                <Chatbot />
+            </Suspense>
 
             <footer
                 data-section="footer"

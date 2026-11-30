@@ -28,6 +28,10 @@ Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
 
 Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a route works.
 
+`App.js` loads every page except the home page with `React.lazy`. Each page is its own script file, and its data file loads with it when no other page uses that file.
+A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one screen tall, so the footer does not jump.
+`Chatbot` also loads with `React.lazy`, after the page, so its code and the chart data stay out of the main script.
+
 ## Scroll and navigation
 
 - `ScrollToHash` lands a hash link such as `/#d4n` on its section after render. It saves the scroll position
