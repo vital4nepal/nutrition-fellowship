@@ -32,6 +32,8 @@ import {
     SubTitle,
     container,
     groupTitleLink,
+    outlineButton,
+    primaryButton,
     textLink,
     underlineLink,
 } from './components/ui';
@@ -105,6 +107,8 @@ const usefulLinks = [
     { href: 'http://www.nnfsp.gov.np/', label: 'Nepal Nutrition and Food Security Portal' },
 ];
 
+const D4N_HIGHLIGHTS = '/events/d4n-2026-learning-lab';
+
 // Newest first. A `clip` slide is a muted 5 second video (`.webm`, `.mp4`) with a same-name poster.
 // `focus` keeps the faces inside the crop. Tile sizes below 1024px are thirds of the screen less 2rem.
 const BIG_TILE = '(min-width: 1024px) 540px, calc((100vw - 2rem) * 2 / 3)';
@@ -113,7 +117,7 @@ const slides = [
     {
         name: 'd4n-2026-session',
         caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}`,
-        action: { label: 'Event details', href: '/#d4n' },
+        action: { label: 'See highlights', href: D4N_HIGHLIGHTS },
         duration: 8000,
     },
     {
@@ -249,8 +253,6 @@ function Clip({ name, visible, wanted, playable, onSettle, className }) {
         </video>
     );
 }
-
-const D4N_HIGHLIGHTS = '/events/d4n-2026-learning-lab';
 
 const highlights = [
     {
@@ -994,18 +996,12 @@ function App() {
                                             ))}
                                         </ul>
 
-                                        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-                                            <Link
-                                                to={D4N_HIGHLIGHTS}
-                                                className={`font-semibold text-green ${cardLink}`}
-                                            >
+                                        <div className="mt-6 flex flex-wrap items-center gap-3">
+                                            <Link to={D4N_HIGHLIGHTS} className={primaryButton}>
                                                 See highlights
                                                 <ArrowRight size={18} aria-hidden="true" />
                                             </Link>
-                                            <Link
-                                                to="/d4n-speakers"
-                                                className={`font-semibold text-green ${cardLink}`}
-                                            >
+                                            <Link to="/d4n-speakers" className={outlineButton}>
                                                 Our speakers
                                                 <ArrowRight size={18} aria-hidden="true" />
                                             </Link>
