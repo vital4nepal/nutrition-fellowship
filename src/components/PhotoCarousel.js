@@ -16,6 +16,8 @@ function PhotoCarousel({ label, photos }) {
     const [stopped, setStopped] = useState(prefersReducedMotion);
     const total = photos.length;
     const hasCaptions = photos.some((photo) => photo.caption);
+    // `detail` is a longer text under the caption.
+    const hasDetails = photos.some((photo) => photo.detail);
 
     const show = (index) => {
         if (total < 2) {
@@ -30,7 +32,7 @@ function PhotoCarousel({ label, photos }) {
         if (stopped || total < 2) {
             return undefined;
         }
-        const timer = setTimeout(() => show(current + 1), SLIDE_MS);
+        const timer = setTimeout(() => show(current + 1), photos[current].duration ?? SLIDE_MS);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [current, stopped, total]);
@@ -89,16 +91,21 @@ function PhotoCarousel({ label, photos }) {
             </div>
 
             {hasCaptions && (
-                <p
+                <div
                     key={current}
                     aria-live={stopped ? 'polite' : 'off'}
                     className={
-                        'mt-2 min-h-[2.8125rem] animate-[nf-rise_900ms_ease-in-out_both] ' +
-                        'text-meta text-muted sm:min-h-[1.40625rem]'
+                        'animate-[nf-rise_900ms_ease-in-out_both] text-meta text-muted ' +
+                        (hasDetails
+                            ? 'mt-3 min-h-[8rem] sm:min-h-[4.75rem]'
+                            : 'mt-2 min-h-[2.8125rem] sm:min-h-[1.40625rem]')
                     }
                 >
-                    {photos[current].caption}
-                </p>
+                    <p className={hasDetails ? 'text-body font-semibold text-ink' : undefined}>
+                        {photos[current].caption}
+                    </p>
+                    {hasDetails && <p className="mt-1 max-w-[80ch]">{photos[current].detail}</p>}
+                </div>
             )}
 
             {total > 1 && (

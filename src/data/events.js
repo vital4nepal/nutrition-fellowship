@@ -12,21 +12,78 @@ const campLinks = [
 
 // The widths are those of the `-800` copy and of the full file. The lab comes first, then the conference.
 const d4nPhotos = [
-    ['group', 800, 1368, 'The participants of the Learning Lab in Colombo', true],
-    ['student-talk', 800, 1400, 'A speaker presents the findings of the Student Pulse Survey', true],
-    ['participant', 800, 1368, 'A participant speaks in the open discussion', true],
-    ['team', 800, 1400, 'Speakers and team members after the Learning Lab'],
-    ['conference-stage', 800, 1400, 'At the Delivering for Nutrition Conference 2026'],
-    ['conference-session', 800, 1400, 'A session on policy, governance and financing at the conference'],
-    ['conference-talk', 483, 846, 'On the main stage of the conference'],
-    ['conference-panel', 539, 943, 'A talk on nutrition across the life course at the conference'],
-].map(([name, small, large, caption, fill]) => ({
+    {
+        name: 'group',
+        widths: [800, 1368],
+        fill: true,
+        caption: 'Everyone in one room',
+        detail:
+            'Students, teachers, government staff and partners at the Learning Lab in Colombo. ' +
+            'More people joined online.',
+    },
+    {
+        name: 'student-talk',
+        widths: [800, 1400],
+        fill: true,
+        caption: 'Student answers on the big screen',
+        detail:
+            'A speaker presents the Student Pulse Survey. This slide is about the gaps that ' +
+            'students see at their own colleges and universities.',
+    },
+    {
+        name: 'participant',
+        widths: [800, 1368],
+        fill: true,
+        caption: 'The audience had a say too',
+        detail:
+            'A participant takes the microphone. The lab was a discussion, not only a set of talks.',
+    },
+    {
+        name: 'team',
+        widths: [800, 1400],
+        caption: 'The people behind the lab',
+        detail:
+            'Speakers and team members in the session room. The Nutrition Fellowship works with ' +
+            'students and experts from across South Asia.',
+    },
+    {
+        name: 'conference-stage',
+        widths: [800, 1400],
+        caption: 'Nepal at the conference',
+        detail:
+            'Participants with the flag of Nepal, in front of the main stage. The theme of the ' +
+            'conference was “Navigating Systems in Transition”.',
+    },
+    {
+        name: 'conference-session',
+        widths: [800, 1400],
+        caption: 'Who pays for better nutrition?',
+        detail:
+            'The group of Session 3B, “Funding the Future: Policy, Governance & Financing”, ' +
+            'one of the other sessions of the conference.',
+    },
+    {
+        name: 'conference-talk',
+        widths: [483, 846],
+        caption: 'On the main stage',
+        detail: 'A speaker at the podium, with the partners of the conference on the screen.',
+    },
+    {
+        name: 'conference-panel',
+        widths: [539, 943],
+        caption: 'Good nutrition at every age',
+        detail:
+            'Two speakers discuss how to improve nutrition across the whole life, from early ' +
+            'childhood to old age.',
+    },
+].map(({ name, widths: [small, large], ...photo }) => ({
+    ...photo,
     src: `/Recentevents/d4n-2026/${name}.webp`,
     srcSet:
         `/Recentevents/d4n-2026/${name}-800.webp ${small}w, ` +
         `/Recentevents/d4n-2026/${name}.webp ${large}w`,
-    caption,
-    fill,
+    // Time to read the text.
+    duration: 7000,
 }));
 
 // `date` is month/day/year, newest last. `img` is a 960px copy in thumbs/ with a `-640` copy beside it.
