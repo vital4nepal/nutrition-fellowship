@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChartColumn, Globe, HeartHandshake, Route } from 'lucide-react';
+import { ArrowRight, ChartColumn, Globe, GraduationCap, HeartHandshake, Route } from 'lucide-react';
 import { goals, steps } from '../data/d4n';
 import { speakers } from '../data/speakers';
 import { Flyer, LabFacts, PartnerLogos } from './D4nParts';
@@ -25,6 +25,9 @@ export function D4nAside({ summary }) {
                 <LabFacts size="text-ui" />
             </section>
             <section className="bg-deep p-6 text-paper">
+                <span className="mb-4 grid h-12 w-12 place-items-center bg-paper text-deep">
+                    <GraduationCap size={26} strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <SubTitle as="h2" tone="text-paper">
                     Better nutrition needs trained people
                 </SubTitle>
@@ -56,7 +59,11 @@ export default function D4nDetails() {
 
             <div className={`${block} grid gap-10 lg:grid-cols-12 lg:gap-12`}>
                 <section className="lg:col-span-7">
-                    <SectionTitle>What we did at the lab</SectionTitle>
+                    <SectionTitle>From student needs to shared solutions</SectionTitle>
+                    <p className="mt-4 max-w-[56ch] text-body">
+                        The lab started with what students said, then looked at the skills the work
+                        needs and at what partners can do together.
+                    </p>
                     <ol className="mt-6">
                         {steps.map(({ title, text }, index) => (
                             <li key={title} className="flex gap-5 border-t border-line py-6">
