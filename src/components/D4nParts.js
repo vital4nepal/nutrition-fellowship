@@ -11,9 +11,9 @@ const facts = [
 ];
 
 /** The date, the time and the place. */
-export function LabFacts() {
+export function LabFacts({ size = 'text-body' }) {
     return (
-        <ul className="mt-6 space-y-2 text-body">
+        <ul className={`mt-6 space-y-2 ${size}`}>
             {facts.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-3">
                     <Icon size={20} aria-hidden="true" className="shrink-0 text-green" />

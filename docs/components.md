@@ -15,7 +15,7 @@ All components are in `src/components/`, except the parts that only the home pag
 
 ## Home page sections
 
-`src/App.js` holds the hero slideshow (with `Collage` and `Clip`), the survey cards (with `SkillStats` and `Pie`), the D4N 2026 Learning Lab, the initiatives, the document list and the updates block. The sections with their own state have their own file.
+`src/App.js` holds the hero slideshow (with `Collage` and `Clip`), the D4N 2026 Learning Lab, the initiatives, the document list and the updates block. The sections with their own state have their own file.
 
 | File | Section |
 | --- | --- |
@@ -24,6 +24,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `EntryList.js` | The upcoming events and announcements lists |
 | `Thoughts.js` | Contact form, sent to Web3Forms. Exports `MessageForm`, the form that `Join.js` also uses (fields, id prefix and mail subject are props; a textarea field can have `maxLength` and `placeholder`) |
 | `Join.js` | `JoinBand`, the "Join Us" band on the home page between Projects and Resources, with a button to `/join`. `JoinForm` is the form: name, email, country, "I am a" and a reason of up to 500 characters with a count, sent to Web3Forms with its own mail subject |
+| `SurveyCards.js` | The four cards of the Student Pulse Survey. The D4N event page shows them too |
 | `Ticker.js` | `useTicker`: the count-up of the figures |
 
 ## Pages
@@ -38,7 +39,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `JoinPage.js` | `/join`: the join form on its own page. The nav has a "Join Us" link to it |
 | `ResourcesPage.js` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.js` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
-| `D4nDetails.js` | The lower part of `/events/d4n-2026-learning-lab`: the problem, four survey findings, what we did, the goals, the speakers and the partners |
+| `D4nDetails.js` | The parts of `/events/d4n-2026-learning-lab`: two cards beside the photos, the survey cards, what we did, the goals, the speakers and the partners |
 | `D4nParts.js` | The blocks of the D4N section on the home page. The event page shows some of them too. The text is in `data/d4n.js` |
 | `Slideshow.js` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
 | `PhotoCarousel.js` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |

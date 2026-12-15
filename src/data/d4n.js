@@ -1,5 +1,3 @@
-import { countries, skills, themes } from './pulseSurvey';
-
 // The session plan from the D4N concept note.
 // `minutes` drives the width of each block on the timeline.
 export const schedule = [
@@ -19,34 +17,7 @@ export const partners = [
     { name: 'Nutrition Fellowship', src: '/partners/nutrition-fellowship.png' },
 ];
 
-// The event page. The figures are those of the survey cards on the home page.
-const policy = themes.find(({ id }) => id === 'policy').stats;
-const career = themes.find(({ id }) => id === 'career').stats;
-const figure = (stats, id) => stats.find((stat) => stat.id === id).value.replace('Only ', '');
-const sum = (counts) => counts.reduce((total, count) => total + count, 0);
-const researchShare =
-    sum(skills.find(({ id }) => id === 'research').counts) /
-    sum(countries.map(({ respondents }) => respondents));
-
-export const findings = [
-    {
-        value: figure(policy, 'programme'),
-        text: 'have had contact with a government nutrition program',
-    },
-    {
-        value: figure(policy, 'who-targets'),
-        text: 'know the nutrition targets that the world’s governments agreed on',
-    },
-    {
-        value: figure(career, 'job-confidence'),
-        text: 'feel confident that they will get a nutrition job',
-    },
-    {
-        value: `${Math.round(researchShare * 100)}%`,
-        text: 'want to learn how to do research',
-    },
-];
-
+// What we did, on the event page.
 export const steps = [
     {
         title: 'We put student voices first',

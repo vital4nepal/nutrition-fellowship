@@ -2,8 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Download } from 'lucide-react';
 import { events, longDate } from '../data/events';
 import { resources } from '../data/resources';
-import D4nDetails from './D4nDetails';
-import { LabFacts } from './D4nParts';
+import D4nDetails, { D4nAside } from './D4nDetails';
 import NotFound from './NotFound';
 import PhotoCarousel from './PhotoCarousel';
 import { PhotoSlideshow } from './Slideshow';
@@ -75,7 +74,10 @@ export function DocumentList({ documents, beside = false }) {
     );
 }
 
-/** The page of one resource or event. With `slideshow`, every image needs a caption. */
+/**
+ * The page of one resource or event. With `slideshow`, every image needs a caption. `aside` takes the place of the
+ * summary beside the photos, and `children` go under them.
+ */
 function ContentPage({
     section,
     backTo,
@@ -125,10 +127,11 @@ function ContentPage({
                     )}
                 </div>
                 <div className="min-w-0 animate-rise [animation-delay:200ms] lg:col-span-4">
-                    <p className="text-body text-ink">
-                        {summary ?? 'More photos and documents are coming soon.'}
-                    </p>
-                    {aside}
+                    {aside || (
+                        <p className="text-body text-ink">
+                            {summary ?? 'More photos and documents are coming soon.'}
+                        </p>
+                    )}
                     {points.length > 0 && (
                         <>
                             <SubTitle as="h2" className="mt-8">
@@ -242,7 +245,7 @@ export function EventPage() {
             images={photos ?? [{ src: img }]}
             documents={documents}
             links={links}
-            aside={isD4n && <LabFacts />}
+            aside={isD4n && <D4nAside summary={summary} />}
         >
             {isD4n && <D4nDetails />}
         </ContentPage>
