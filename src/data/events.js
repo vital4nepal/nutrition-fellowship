@@ -16,65 +16,68 @@ const d4nPhotos = [
         name: 'group',
         widths: [800, 1368],
         fill: true,
-        caption: 'Everyone in one room',
+        caption: 'Learning Lab on the future nutrition workforce of South Asia',
         detail:
-            'Students, teachers, government staff and partners at the Learning Lab in Colombo. ' +
-            'More people joined online.',
+            'Students, governments, universities and partners discussed what the next nutrition ' +
+            'workers need. The lab was in Colombo and online.',
     },
     {
         name: 'student-talk',
         widths: [800, 1400],
         fill: true,
-        caption: 'Student answers on the big screen',
+        caption: 'Student Pulse Survey: gaps in nutrition education',
         detail:
-            'A speaker presents the Student Pulse Survey. This slide is about the gaps that ' +
-            'students see at their own colleges and universities.',
+            'Students named gaps at their own colleges and universities as a main challenge. The ' +
+            'survey put their needs at the start of the discussion.',
     },
     {
         name: 'participant',
         widths: [800, 1368],
         fill: true,
-        caption: 'The audience had a say too',
+        caption: 'Open discussion on skills and training for students',
         detail:
-            'A participant takes the microphone. The lab was a discussion, not only a set of talks.',
+            'Participants shared their questions and ideas on how to prepare students for work in ' +
+            'nutrition.',
     },
     {
         name: 'team',
         widths: [800, 1400],
-        caption: 'The people behind the lab',
+        caption: 'Learning Lab speakers and Nutrition Fellowship team',
         detail:
-            'Speakers and team members in the session room. The Nutrition Fellowship works with ' +
-            'students and experts from across South Asia.',
+            'The fellowship links nutrition students and experts across South Asia. It has ' +
+            'chapters in Nepal, Bangladesh, Sri Lanka and Pakistan.',
     },
     {
         name: 'conference-stage',
         widths: [800, 1400],
-        caption: 'Nepal at the conference',
+        caption: 'Nepal at the Delivering for Nutrition Conference 2026',
         detail:
-            'Participants with the flag of Nepal, in front of the main stage. The theme of the ' +
-            'conference was “Navigating Systems in Transition”.',
+            'The lab was one session of this South Asian conference. The theme was “Navigating ' +
+            'Systems in Transition”.',
     },
     {
         name: 'conference-session',
         widths: [800, 1400],
-        caption: 'Who pays for better nutrition?',
+        caption: 'Session 3B: policy, governance and financing for nutrition',
         detail:
-            'The group of Session 3B, “Funding the Future: Policy, Governance & Financing”, ' +
-            'one of the other sessions of the conference.',
+            '“Funding the Future” was another session of the conference. Its subject was the ' +
+            'policy and the money behind nutrition programs.',
     },
     {
         name: 'conference-talk',
         widths: [483, 846],
-        caption: 'On the main stage',
-        detail: 'A speaker at the podium, with the partners of the conference on the screen.',
+        caption: 'Conference partners in nutrition, health and food policy',
+        detail:
+            'The conference had partners from research, United Nations agencies and nutrition ' +
+            'organizations. They include the World Food Programme and UNICEF.',
     },
     {
         name: 'conference-panel',
         widths: [539, 943],
-        caption: 'Good nutrition at every age',
+        caption: 'Nepal’s approach to better nutrition at every stage of life',
         detail:
-            'Two speakers discuss how to improve nutrition across the whole life, from early ' +
-            'childhood to old age.',
+            'This conference session was about a framework that works on the causes of poor ' +
+            'nutrition, from childhood to old age, across a whole country.',
     },
 ].map(({ name, widths: [small, large], ...photo }) => ({
     ...photo,
