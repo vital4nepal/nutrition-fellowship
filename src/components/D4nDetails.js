@@ -46,7 +46,7 @@ export default function D4nDetails() {
     return (
         <>
             <section className={block}>
-                <SectionTitle>What students told us</SectionTitle>
+                <SectionTitle>What nutrition students need</SectionTitle>
                 <p className="mt-4 max-w-[64ch] text-body">
                     Before the lab, we asked nutrition students in South Asia what they want to
                     learn, what holds them back and how they see their future.
@@ -56,7 +56,7 @@ export default function D4nDetails() {
 
             <div className={`${block} grid gap-10 lg:grid-cols-12 lg:gap-12`}>
                 <section className="lg:col-span-7">
-                    <SectionTitle>What we did</SectionTitle>
+                    <SectionTitle>What we did at the lab</SectionTitle>
                     <ol className="mt-6">
                         {steps.map(({ title, text }, index) => (
                             <li key={title} className="flex gap-5 border-t border-line py-6">
@@ -81,7 +81,7 @@ export default function D4nDetails() {
             </div>
 
             <section className={block}>
-                <SectionTitle>What we want to change</SectionTitle>
+                <SectionTitle>Our goals for the nutrition workforce</SectionTitle>
                 <p className="mt-4 max-w-[64ch] text-body">
                     One lab does not finish the job. These are the goals we work toward with our
                     partners, up to 2030 and after.

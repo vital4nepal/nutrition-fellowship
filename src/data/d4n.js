@@ -20,19 +20,19 @@ export const partners = [
 // What we did, on the event page.
 export const steps = [
     {
-        title: 'We put student voices first',
+        title: 'Presented the findings of the student survey',
         text:
-            'The survey findings went on the screen, in front of people from governments, ' +
-            'universities and nutrition organizations.',
+            'People from governments, universities and nutrition organizations heard what ' +
+            'students need, in the words of students.',
     },
     {
-        title: 'We asked what the job needs',
+        title: 'Discussed the skills that nutrition workers need',
         text:
-            'Governments, partners, teachers and students discussed which skills the next ' +
-            'nutrition workers need, and what is missing today.',
+            'Governments, partners, teachers and students talked about what is missing today, ' +
+            'and how to make the nutrition workforce stronger.',
     },
     {
-        title: 'We looked for what we can do together',
+        title: 'Explored technology and field experience for students',
         text:
             'Partners discussed two ways to help students learn: better use of technology, ' +
             'and time inside real nutrition programs.',
