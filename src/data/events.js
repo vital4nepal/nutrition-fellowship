@@ -11,6 +11,25 @@ const campLinks = [
     { href: '/resources/data-camp', label: 'Data Camp agenda, slides and photos' },
 ];
 
+// The widths are those of the `-800` copy and of the full file. The lab comes first, then the conference.
+const d4nPhotos = [
+    ['group', 800, 1368, 'The participants of the Learning Lab in Colombo', true],
+    ['student-talk', 800, 1400, 'A speaker presents the findings of the Student Pulse Survey', true],
+    ['participant', 800, 1368, 'A participant speaks in the open discussion', true],
+    ['team', 800, 1400, 'Speakers and team members after the Learning Lab'],
+    ['conference-stage', 800, 1400, 'At the Delivering for Nutrition Conference 2026'],
+    ['conference-session', 800, 1400, 'A session on policy, governance and financing at the conference'],
+    ['conference-talk', 483, 846, 'On the main stage of the conference'],
+    ['conference-panel', 539, 943, 'A talk on nutrition across the life course at the conference'],
+].map(([name, small, large, caption, fill]) => ({
+    src: `/Recentevents/d4n-2026/${name}.webp`,
+    srcSet:
+        `/Recentevents/d4n-2026/${name}-800.webp ${small}w, ` +
+        `/Recentevents/d4n-2026/${name}.webp ${large}w`,
+    caption,
+    fill,
+}));
+
 // `date` is month/day/year, newest last. `img` is a 960px copy in thumbs/ with a `-640` copy beside it.
 // An event page at /events/<id> shows `photos`, `documents` or `summary`, else the card photo.
 export const events = [
@@ -82,22 +101,11 @@ export const events = [
         img: '/Recentevents/thumbs/d4n 2026 learning lab.webp',
         title: 'D4N 2026 Learning Lab',
         summary:
-            `${d4n.theme}. Governments, partners, faculty and students met at the ` +
-            `${d4n.venue}, and online. They discussed how to strengthen the nutrition workforce.`,
-        pointsTitle: 'On the agenda',
-        points: [
-            'South Asian student voice',
-            'From learning to doing',
-            'Regional plenary',
-            'South Asia Call to Action',
-        ],
-        photos: [
-            {
-                src: '/hero/d4n-2026-session.webp',
-                alt: 'A speaker at the D4N 2026 Learning Lab in Colombo, with the audience in front.',
-            },
-        ],
-        links: [{ href: '/d4n-speakers', label: 'Our speakers' }],
+            'Students, governments, universities and partners met in Colombo and online with one ' +
+            'question: what do the next nutrition workers of South Asia need to do the job well? ' +
+            'The lab was part of the Delivering for Nutrition Conference 2026 ' +
+            `(${d4n.conferenceDates}).`,
+        photos: d4nPhotos,
     },
 ];
 

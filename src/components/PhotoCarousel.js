@@ -8,7 +8,7 @@ const control =
     'transition-colors hover:bg-ink hover:text-paper';
 
 // Only the photo on show, its two neighbours and the one fading out are in the page.
-// Photos show whole, so a collage or flyer is never cropped. The caption line keeps its height.
+// Photos show whole, so a collage or flyer is never cropped. A photo with `fill` covers the frame. The caption line keeps its height.
 function PhotoCarousel({ label, photos }) {
     const [current, setCurrent] = useState(0);
     // Kept under the new photo until the fade covers it.
@@ -77,7 +77,8 @@ function PhotoCarousel({ label, photos }) {
                         draggable={false}
                         // Same crossfade as the home page.
                         className={
-                            'absolute inset-0 h-full w-full object-contain transition-opacity ' +
+                            'absolute inset-0 h-full w-full transition-opacity ' +
+                            (photos[index].fill ? 'object-cover ' : 'object-contain ') +
                             'will-change-[opacity] motion-reduce:transition-none ' +
                             (index === current
                                 ? 'z-10 opacity-100 duration-[900ms] ease-in-out'

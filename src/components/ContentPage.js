@@ -2,6 +2,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Download } from 'lucide-react';
 import { events, longDate } from '../data/events';
 import { resources } from '../data/resources';
+import D4nDetails from './D4nDetails';
+import { LabFacts } from './D4nParts';
 import NotFound from './NotFound';
 import PhotoCarousel from './PhotoCarousel';
 import { PhotoSlideshow } from './Slideshow';
@@ -88,6 +90,8 @@ function ContentPage({
     slideshow = false,
     documents = [],
     links = [],
+    aside,
+    children,
 }) {
     useDocumentTitle(`${title} | ${section}`, description);
 
@@ -124,6 +128,7 @@ function ContentPage({
                     <p className="text-body text-ink">
                         {summary ?? 'More photos and documents are coming soon.'}
                     </p>
+                    {aside}
                     {points.length > 0 && (
                         <>
                             <SubTitle as="h2" className="mt-8">
@@ -144,6 +149,8 @@ function ContentPage({
                     )}
                 </div>
             </div>
+
+            {children}
 
             {documents.length > 0 && <DocumentList documents={documents} />}
 
@@ -219,6 +226,7 @@ export function EventPage() {
     }
 
     const { title, date, summary, pointsTitle, points, img, photos, documents, links } = event;
+    const isD4n = id === 'd4n-2026-learning-lab';
     return (
         <ContentPage
             key={id}
@@ -234,6 +242,9 @@ export function EventPage() {
             images={photos ?? [{ src: img }]}
             documents={documents}
             links={links}
-        />
+            aside={isD4n && <LabFacts />}
+        >
+            {isD4n && <D4nDetails />}
+        </ContentPage>
     );
 }

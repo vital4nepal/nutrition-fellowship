@@ -4,12 +4,10 @@ import {
     ArrowDown,
     ArrowRight,
     BarChart3,
-    CalendarDays,
     Clock,
     Download,
     GraduationCap,
     Languages,
-    MapPin,
     Microscope,
     Presentation,
     Search,
@@ -17,6 +15,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import About from './components/About';
+import { Flyer, LabFacts, LabParts, PartnerLogos, SessionPlan } from './components/D4nParts';
 import Navbar from './components/Navbar';
 import Slideshow from './components/Slideshow';
 import { tickTo, useTicker } from './components/Ticker';
@@ -402,49 +401,6 @@ const Pie = ({ share, hue }) => {
         </svg>
     );
 };
-
-// The session plan from the D4N concept note.
-// `minutes` drives the width of each block on the timeline.
-const schedule = [
-    { minutes: 15, title: 'South Asian student voice', fill: 'bg-green' },
-    { minutes: 25, title: 'From learning to doing', fill: 'bg-meadow' },
-    { minutes: 45, title: 'Regional plenary', fill: 'bg-deep' },
-    { minutes: 5, title: 'South Asia Call to Action', fill: 'bg-accent' },
-];
-
-// The organizers named on the flyer, in its order.
-const partners = [
-    { name: 'Ministry of Health and Food Safety, Nepal', src: '/partners/mohfs-nepal.png' },
-    { name: 'Bhutan Health Trust Fund', src: '/partners/bhutan-health-trust-fund.png' },
-    { name: 'International Food Policy Research Institute (IFPRI)', src: '/partners/ifpri.png' },
-    { name: 'IIHS Multiversity', src: '/partners/iihs.png' },
-    { name: 'BRAC James P Grant School of Public Health', src: '/partners/brac-jpgsph.png' },
-    { name: 'Nutrition Fellowship', src: '/partners/nutrition-fellowship.png' },
-];
-
-// The two parts of the Learning Lab, in the owner's words.
-const parts = [
-    {
-        lead: 'Part 1 | What does the nutrition workforce need?',
-        text:
-            'Governments, partners, faculty and students discussed ' +
-            'how to strengthen the nutrition workforce.',
-    },
-    {
-        lead: 'Part 2 | What can partners do together?',
-        text:
-            'Partners discussed how to strengthen learning including use of technology ' +
-            'and through program exposure. The event aimed to build commitment and roadmap ' +
-            'to enhance capacity of students to address nutrition policy crisis ' +
-            'that region now faces now and beyond 2030.',
-    },
-];
-
-const facts = [
-    { icon: CalendarDays, text: d4n.labDate },
-    { icon: Clock, text: d4n.labTime },
-    { icon: MapPin, text: `Hybrid, ${d4n.venue}` },
-];
 
 const documents = [
     {
@@ -972,29 +928,8 @@ function App() {
                                             {d4n.conferenceDates}).
                                         </p>
 
-                                        <div className="mt-4 max-w-[60ch] space-y-4 text-body">
-                                            {parts.map(({ lead, text }) => (
-                                                <p key={lead}>
-                                                    <span className="font-semibold text-ink">
-                                                        {lead}
-                                                    </span>{' '}
-                                                    {text}
-                                                </p>
-                                            ))}
-                                        </div>
-
-                                        <ul className="mt-6 space-y-2 text-body">
-                                            {facts.map(({ icon: Icon, text }) => (
-                                                <li key={text} className="flex items-center gap-3">
-                                                    <Icon
-                                                        size={20}
-                                                        aria-hidden="true"
-                                                        className="shrink-0 text-green"
-                                                    />
-                                                    {text}
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        <LabParts />
+                                        <LabFacts />
 
                                         <div className="mt-6 flex flex-wrap items-center gap-3">
                                             <Link to={D4N_HIGHLIGHTS} className={primaryButton}>
@@ -1017,105 +952,13 @@ function App() {
                                         </p>
 
                                         <SubTitle className="mt-12">Session plan</SubTitle>
-                                        <div aria-hidden="true" className="mt-4 flex h-2 gap-0.5">
-                                            {schedule.map(({ title, minutes, fill }) => (
-                                                <div
-                                                    key={title}
-                                                    className={fill}
-                                                    style={{ flexGrow: minutes, flexBasis: 0 }}
-                                                />
-                                            ))}
-                                        </div>
-                                        <ol className="nf-stagger mt-1">
-                                            {schedule.map(({ title, minutes, fill }) => (
-                                                <li
-                                                    key={title}
-                                                    className={
-                                                        'flex items-center gap-3 border-b ' +
-                                                        'border-line py-3 text-body'
-                                                    }
-                                                >
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className={`h-2.5 w-2.5 shrink-0 ${fill}`}
-                                                    />
-                                                    <span className="font-semibold text-ink">
-                                                        {title}
-                                                    </span>
-                                                    <span
-                                                        className={
-                                                            'ml-auto whitespace-nowrap text-meta ' +
-                                                            'tabular-nums text-muted'
-                                                        }
-                                                    >
-                                                        {minutes} min
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ol>
+                                        <SessionPlan />
 
                                         <SubTitle className="mt-12">Organized with</SubTitle>
-                                        {/* One height for every logo, a thin rule between them as on the flyer. */}
-                                        {/* On a phone: three logos a row, two rows. */}
-                                        <ul
-                                            className={
-                                                'mt-4 grid grid-cols-3 items-center gap-y-5 ' +
-                                                'sm:flex sm:flex-wrap'
-                                            }
-                                        >
-                                            {partners.map(({ name, src }) => (
-                                                <li
-                                                    key={name}
-                                                    className={
-                                                        'flex justify-center border-r border-line px-2 ' +
-                                                        '[&:nth-child(3n)]:border-r-0 ' +
-                                                        'sm:justify-start sm:px-3.5 sm:first:pl-0 ' +
-                                                        'sm:[&:nth-child(3n)]:border-r ' +
-                                                        'sm:last:border-r-0 sm:last:pr-0'
-                                                    }
-                                                >
-                                                    <img
-                                                        src={src}
-                                                        alt={name}
-                                                        loading="lazy"
-                                                        className={
-                                                            'h-11 w-auto max-w-full object-contain ' +
-                                                            'sm:h-14'
-                                                        }
-                                                    />
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        <PartnerLogos />
                                     </div>
 
-                                    <figure
-                                        className={
-                                            'mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none'
-                                        }
-                                    >
-                                        <a
-                                            href="/d4n-2026-learning-lab.webp"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="group block"
-                                        >
-                                            <img
-                                                src="/d4n-2026-learning-lab.webp"
-                                                alt={
-                                                    'D4N 2026 Learning Lab flyer: ' +
-                                                    `${d4n.labDate}, ${d4n.labTime}, ${d4n.venue}.`
-                                                }
-                                                width={800}
-                                                height={1000}
-                                                loading="lazy"
-                                                className={
-                                                    'w-full border border-line ' +
-                                                    'transition-transform duration-500 ' +
-                                                    'group-hover:scale-[1.01]'
-                                                }
-                                            />
-                                        </a>
-                                    </figure>
+                                    <Flyer className="lg:col-span-5" />
                                 </div>
                             </Section>
 
