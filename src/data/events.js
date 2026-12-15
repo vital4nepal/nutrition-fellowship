@@ -1,5 +1,4 @@
 import { resources } from './resources';
-import { d4n } from './site';
 
 const folder = (id) => resources.find((resource) => resource.id === id);
 const campPhotos = (name) =>
@@ -103,8 +102,7 @@ export const events = [
         summary:
             'Students, governments, universities and partners met in Colombo and online with one ' +
             'question: what do the next nutrition workers of South Asia need to do the job well? ' +
-            'The lab was part of the Delivering for Nutrition Conference 2026 ' +
-            `(${d4n.conferenceDates}).`,
+            'The lab was part of the Delivering for Nutrition Conference 2026.',
         photos: d4nPhotos,
     },
 ];

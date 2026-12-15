@@ -1,58 +1,57 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { findings, goals, steps } from '../data/d4n';
+import { ArrowRight, ChartColumn, Globe, HeartHandshake, Route } from 'lucide-react';
+import { goals, steps } from '../data/d4n';
 import { speakers } from '../data/speakers';
-import { Flyer, PartnerLogos } from './D4nParts';
+import { Flyer, LabFacts, PartnerLogos } from './D4nParts';
 import { Photo } from './SpeakersPage';
+import SurveyCards from './SurveyCards';
 import { SectionTitle, SubTitle, outlineButton } from './ui';
 
 const block = 'mt-16 border-t border-line pt-12';
 const guests = speakers.filter(({ team }) => !team);
 
-/** The lower part of the D4N 2026 event page, in plain words: why, the findings, what we did, the goals, the people. */
+// In the order of `goals`.
+const goalIcons = [HeartHandshake, ChartColumn, Globe, Route];
+
+/** The two cards beside the photos: the event, then why it matters. */
+export function D4nAside({ summary }) {
+    return (
+        <div className="grid gap-4">
+            <section className="border border-line bg-surface p-6">
+                <SubTitle as="h2" tone="text-green">
+                    About the event
+                </SubTitle>
+                <p className="mt-3 text-ui text-ink">{summary}</p>
+                <LabFacts size="text-ui" />
+            </section>
+            <section className="bg-deep p-6 text-paper">
+                <SubTitle as="h2" tone="text-paper">
+                    Better nutrition needs trained people
+                </SubTitle>
+                <p className="mt-3 text-ui text-paper/90">
+                    Undernutrition is still a problem in South Asia. Somebody has to run the
+                    programs, read the data and push for better policy.
+                </p>
+                <p className="mt-3 text-ui text-paper/90">
+                    Today’s nutrition students will do that work. So we asked them what they need,
+                    and took their answers to the people who can change things.
+                </p>
+            </section>
+        </div>
+    );
+}
+
+/** The lower part of the D4N 2026 event page, in plain words: the survey, what we did, the goals, the people. */
 export default function D4nDetails() {
     return (
         <>
             <section className={block}>
-                <SectionTitle>Better nutrition needs trained people</SectionTitle>
-                <div className="mt-6 max-w-[64ch] space-y-4 text-body">
-                    <p>
-                        Undernutrition is still a problem in South Asia, and diets and the climate
-                        are changing too. Food alone does not fix this. Somebody has to run the
-                        programs, read the data and push for better policy.
-                    </p>
-                    <p>
-                        Today’s nutrition students will do that work. So we asked them if they feel
-                        ready, and took their answers to the people who can change things.
-                    </p>
-                </div>
-            </section>
-
-            <section className={block}>
                 <SectionTitle>What students told us</SectionTitle>
-                <p className="mt-6 max-w-[64ch] text-body">
-                    The South Asia Pulse Survey collected more than 500 student voices. Four answers
-                    stood out.
+                <p className="mt-4 max-w-[64ch] text-body">
+                    Before the lab, we asked nutrition students in South Asia what they want to
+                    learn, what holds them back and how they see their future.
                 </p>
-                <ul className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-                    {findings.map(({ value, text }) => (
-                        <li key={text} className="border-t-2 border-green pt-4">
-                            <p
-                                className={
-                                    'font-serif text-display font-semibold leading-none ' +
-                                    'tabular-nums text-green'
-                                }
-                            >
-                                {value}
-                            </p>
-                            <p className="mt-3 max-w-[28ch] text-body text-ink">{text}</p>
-                        </li>
-                    ))}
-                </ul>
-                <Link to="/#dashboard" className={`mt-8 ${outlineButton}`}>
-                    See the survey results
-                    <ArrowRight size={18} aria-hidden="true" />
-                </Link>
+                <SurveyCards />
             </section>
 
             <div className={`${block} grid gap-10 lg:grid-cols-12 lg:gap-12`}>
@@ -83,17 +82,33 @@ export default function D4nDetails() {
 
             <section className={block}>
                 <SectionTitle>What we want to change</SectionTitle>
-                <p className="mt-6 max-w-[64ch] text-body">
+                <p className="mt-4 max-w-[64ch] text-body">
                     One lab does not finish the job. These are the goals we work toward with our
                     partners, up to 2030 and after.
                 </p>
                 <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-                    {goals.map(({ title, text }) => (
-                        <li key={title} className="border border-line bg-surface p-6">
-                            <SubTitle tone="text-green">{title}</SubTitle>
-                            <p className="mt-2 text-body">{text}</p>
-                        </li>
-                    ))}
+                    {goals.map(({ title, text }, index) => {
+                        const Icon = goalIcons[index];
+                        return (
+                            <li
+                                key={title}
+                                className="flex items-start gap-5 border border-line bg-surface p-6"
+                            >
+                                <span
+                                    className={
+                                        'grid h-12 w-12 shrink-0 place-items-center bg-green ' +
+                                        'text-paper'
+                                    }
+                                >
+                                    <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <SubTitle tone="text-green">{title}</SubTitle>
+                                    <p className="mt-2 text-body">{text}</p>
+                                </div>
+                            </li>
+                        );
+                    })}
                 </ul>
             </section>
 
