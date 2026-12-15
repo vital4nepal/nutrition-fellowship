@@ -1,4 +1,5 @@
 import { resources } from './resources';
+import { d4n } from './site';
 
 const folder = (id) => resources.find((resource) => resource.id === id);
 const campPhotos = (name) =>
@@ -74,6 +75,29 @@ export const events = [
         date: '02/19/2025',
         img: '/Recentevents/thumbs/canvabatch1.webp',
         title: 'Canva workshop among different colleges: Batch 1',
+    },
+    {
+        id: 'd4n-2026-learning-lab',
+        date: '11/30/2026',
+        img: '/Recentevents/thumbs/d4n 2026 learning lab.webp',
+        title: 'D4N 2026 Learning Lab',
+        summary:
+            `${d4n.theme}. Governments, partners, faculty and students met at the ` +
+            `${d4n.venue}, and online. They discussed how to strengthen the nutrition workforce.`,
+        pointsTitle: 'On the agenda',
+        points: [
+            'South Asian student voice',
+            'From learning to doing',
+            'Regional plenary',
+            'South Asia Call to Action',
+        ],
+        photos: [
+            {
+                src: '/hero/d4n-2026-session.webp',
+                alt: 'A speaker at the D4N 2026 Learning Lab in Colombo, with the audience in front.',
+            },
+        ],
+        links: [{ href: '/d4n-speakers', label: 'Our speakers' }],
     },
 ];
 

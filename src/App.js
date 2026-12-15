@@ -250,7 +250,15 @@ function Clip({ name, visible, wanted, playable, onSettle, className }) {
     );
 }
 
+const D4N_HIGHLIGHTS = '/events/d4n-2026-learning-lab';
+
 const highlights = [
+    {
+        image: '/KeyHighlights/thumbs/D4N 2026 Learning Lab-128.webp',
+        topic: 'D4N 2026 Learning Lab',
+        description: 'Highlights from the session in Colombo, Sri Lanka',
+        link: D4N_HIGHLIGHTS,
+    },
     {
         image: '/KeyHighlights/thumbs/Dr. RP Bichha-128.webp',
         topic: 'Dr. RP Bichha Speech',
@@ -987,6 +995,13 @@ function App() {
                                         </ul>
 
                                         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                                            <Link
+                                                to={D4N_HIGHLIGHTS}
+                                                className={`font-semibold text-green ${cardLink}`}
+                                            >
+                                                See highlights
+                                                <ArrowRight size={18} aria-hidden="true" />
+                                            </Link>
                                             <Link
                                                 to="/d4n-speakers"
                                                 className={`font-semibold text-green ${cardLink}`}
