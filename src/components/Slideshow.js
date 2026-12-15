@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import EndedButton from './EndedButton';
+import { ArrowDown, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { prefersReducedMotion } from './ui';
 
 // Slide time is counted from the start of its fade in.
@@ -165,27 +164,18 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     >
                         {slides[current].caption}
                     </p>
-                    {/* A slide with an `action` shows its link, for example "Join now". */}
-                    {slides[current].action?.ended && (
-                        <EndedButton
-                            key={current}
-                            label={slides[current].action.label}
-                            className="inline-flex min-h-11 items-center bg-paper px-5 font-semibold text-ink"
-                        />
-                    )}
-                    {slides[current].action && !slides[current].action.ended && (
+                    {/* A slide with an `action` shows a link to a section of this page, for example "Event details". */}
+                    {slides[current].action && (
                         <a
                             key={current}
                             href={slides[current].action.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className={
                                 'inline-flex min-h-11 animate-pop items-center gap-2 bg-paper px-5 ' +
                                 'font-semibold text-ink transition-colors hover:bg-meadow'
                             }
                         >
                             {slides[current].action.label}
-                            <ArrowUpRight size={18} aria-hidden="true" />
+                            <ArrowDown size={18} aria-hidden="true" />
                         </a>
                     )}
                 </div>
