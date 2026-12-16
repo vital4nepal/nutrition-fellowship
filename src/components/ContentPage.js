@@ -234,7 +234,7 @@ export function EventPage() {
         <ContentPage
             key={id}
             section="Events"
-            backTo={{ to: '/#events', label: 'Events and Updates' }}
+            backTo={{ to: '/#events', label: 'Back' }}
             title={title}
             description={summary ?? `${title}, ${longDate(date)}.`}
             date={longDate(date)}
