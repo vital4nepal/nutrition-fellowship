@@ -12,7 +12,7 @@ const guests = speakers.filter((s) => !s.team);
 const team = speakers.filter((s) => s.team);
 
 /** A round photo. `zoom` and `focus` even out the framing. The name sits beside it, so alt is empty. */
-export function Photo({ person, className = '' }) {
+function Photo({ person, className = '' }) {
     const { photo, focus = '50% 15%', zoom = 1 } = person;
     return (
         <span

@@ -8,7 +8,7 @@ const control =
     'transition-colors hover:bg-ink hover:text-paper';
 
 // Only the photo on show, its two neighbours and the one fading out are in the page.
-// Photos show whole, so a collage or flyer is never cropped. A photo with `fill` covers the frame. The caption line keeps its height.
+// Photos show whole, so a collage or flyer is never cropped. The caption line keeps its height.
 function PhotoCarousel({ label, photos }) {
     const [current, setCurrent] = useState(0);
     // Kept under the new photo until the fade covers it.
@@ -16,8 +16,6 @@ function PhotoCarousel({ label, photos }) {
     const [stopped, setStopped] = useState(prefersReducedMotion);
     const total = photos.length;
     const hasCaptions = photos.some((photo) => photo.caption);
-    // `detail` is a longer text under the caption.
-    const hasDetails = photos.some((photo) => photo.detail);
 
     const show = (index) => {
         if (total < 2) {
@@ -32,7 +30,7 @@ function PhotoCarousel({ label, photos }) {
         if (stopped || total < 2) {
             return undefined;
         }
-        const timer = setTimeout(() => show(current + 1), photos[current].duration ?? SLIDE_MS);
+        const timer = setTimeout(() => show(current + 1), SLIDE_MS);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [current, stopped, total]);
@@ -79,8 +77,7 @@ function PhotoCarousel({ label, photos }) {
                         draggable={false}
                         // Same crossfade as the home page.
                         className={
-                            'absolute inset-0 h-full w-full transition-opacity ' +
-                            (photos[index].fill ? 'object-cover ' : 'object-contain ') +
+                            'absolute inset-0 h-full w-full object-contain transition-opacity ' +
                             'will-change-[opacity] motion-reduce:transition-none ' +
                             (index === current
                                 ? 'z-10 opacity-100 duration-[900ms] ease-in-out'
@@ -91,21 +88,16 @@ function PhotoCarousel({ label, photos }) {
             </div>
 
             {hasCaptions && (
-                <div
+                <p
                     key={current}
                     aria-live={stopped ? 'polite' : 'off'}
                     className={
-                        'animate-[nf-rise_900ms_ease-in-out_both] text-meta text-muted ' +
-                        (hasDetails
-                            ? 'mt-3 min-h-[8rem] sm:min-h-[4.75rem]'
-                            : 'mt-2 min-h-[2.8125rem] sm:min-h-[1.40625rem]')
+                        'mt-2 min-h-[2.8125rem] animate-[nf-rise_900ms_ease-in-out_both] ' +
+                        'text-meta text-muted sm:min-h-[1.40625rem]'
                     }
                 >
-                    <p className={hasDetails ? 'text-body font-semibold text-ink' : undefined}>
-                        {photos[current].caption}
-                    </p>
-                    {hasDetails && <p className="mt-1 max-w-[80ch]">{photos[current].detail}</p>}
-                </div>
+                    {photos[current].caption}
+                </p>
             )}
 
             {total > 1 && (
