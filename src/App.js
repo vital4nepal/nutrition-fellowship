@@ -246,12 +246,6 @@ const highlights = [
         description: 'Highlights from the session in Colombo, Sri Lanka',
         link: D4N_HIGHLIGHTS,
     },
-    {
-        image: '/KeyHighlights/thumbs/Dr. RP Bichha-128.webp',
-        topic: 'Dr. RP Bichha Speech',
-        description: 'Honorable Member of the National Planning Commission',
-        link: 'https://youtu.be/YxI-8DVWIQQ?si=tb7y2lsEyLm8_31v',
-    },
 ];
 
 const cardLink =
