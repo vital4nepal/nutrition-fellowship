@@ -42,6 +42,9 @@ export const textLink = `${underlineLink} hover:text-green`;
 export const primaryButton =
     'inline-flex min-h-11 items-center gap-2 bg-green px-6 font-semibold text-paper ' +
     'transition-colors hover:bg-deep';
+export const outlineButton =
+    'inline-flex min-h-11 items-center gap-2 border border-green px-6 font-semibold text-green ' +
+    'transition-colors hover:bg-green hover:text-paper';
 // For a title in a link row. The row carries `group`, so the whole row is the hover target.
 export const groupTitleLink =
     'underline-offset-4 transition-colors group-hover:text-green group-hover:underline';

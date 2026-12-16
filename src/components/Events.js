@@ -70,7 +70,8 @@ function Events() {
                     '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
                 }
             >
-                {events.map(({ id, date, img, title }) => (
+                {/* The data is oldest first, so the carousel opens on the newest event. */}
+                {[...events].reverse().map(({ id, date, img, title }) => (
                     <li
                         key={id}
                         className="w-full shrink-0 snap-start px-3 sm:w-1/2 md:w-1/3 lg:w-1/4"
