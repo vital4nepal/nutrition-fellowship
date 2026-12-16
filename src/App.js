@@ -1,26 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import {
-    ArrowDown,
-    ArrowRight,
-    BarChart3,
-    CalendarDays,
-    Clock,
-    Download,
-    GraduationCap,
-    Languages,
-    MapPin,
-    Microscope,
-    Presentation,
-    Search,
-    Users,
-    Wallet,
-} from 'lucide-react';
+import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import About from './components/About';
+import { Flyer, LabFacts, LabParts, PartnerLogos, SessionPlan } from './components/D4nParts';
 import Navbar from './components/Navbar';
-import EndedButton from './components/EndedButton';
 import Slideshow from './components/Slideshow';
-import { tickTo, useTicker } from './components/Ticker';
+import SurveyCards from './components/SurveyCards';
 import Events from './components/Events';
 import EntryList from './components/EntryList';
 import { JoinBand } from './components/Join';
@@ -33,11 +18,12 @@ import {
     SubTitle,
     container,
     groupTitleLink,
+    outlineButton,
+    primaryButton,
     textLink,
     underlineLink,
 } from './components/ui';
 import { initiatives } from './data/initiatives';
-import { countries, skills, themes } from './data/pulseSurvey';
 import { resources } from './data/resources';
 import { d4n, email, emailHref, maintenance, socials } from './data/site';
 
@@ -106,6 +92,8 @@ const usefulLinks = [
     { href: 'http://www.nnfsp.gov.np/', label: 'Nepal Nutrition and Food Security Portal' },
 ];
 
+const D4N_HIGHLIGHTS = '/events/d4n-2026-learning-lab';
+
 // Newest first. A `clip` slide is a muted 5 second video (`.webm`, `.mp4`) with a same-name poster.
 // `focus` keeps the faces inside the crop. Tile sizes below 1024px are thirds of the screen less 2rem.
 const BIG_TILE = '(min-width: 1024px) 540px, calc((100vw - 2rem) * 2 / 3)';
@@ -114,8 +102,7 @@ const slides = [
     {
         name: 'd4n-2026-session',
         caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}`,
-        // The Learning Lab is over, so the button is disabled.
-        action: { label: 'Join now', href: d4n.joinHref, ended: true },
+        action: { label: 'See highlights', href: D4N_HIGHLIGHTS },
         duration: 8000,
     },
     {
@@ -254,6 +241,12 @@ function Clip({ name, visible, wanted, playable, onSettle, className }) {
 
 const highlights = [
     {
+        image: '/KeyHighlights/thumbs/D4N 2026 Learning Lab-128.webp',
+        topic: 'D4N 2026 Learning Lab',
+        description: 'Highlights from the session in Colombo, Sri Lanka',
+        link: D4N_HIGHLIGHTS,
+    },
+    {
         image: '/KeyHighlights/thumbs/Dr. RP Bichha-128.webp',
         topic: 'Dr. RP Bichha Speech',
         description: 'Honorable Member of the National Planning Commission',
@@ -264,179 +257,6 @@ const highlights = [
 const cardLink =
     'inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 ' +
     'transition-colors hover:underline';
-
-const TOP_ROWS = 4;
-const total = countries.reduce((sum, { respondents }) => sum + respondents, 0);
-
-// One icon for each skill that can make the top four, by id.
-const skillIcons = {
-    research: Search,
-    'data-analysis': BarChart3,
-    'public-speaking': Presentation,
-    leadership: Users,
-};
-
-/** The most frequent skills. Equal counts keep the data file order. */
-const topSkills = skills
-    .map((row) => {
-        const count = row.counts.reduce((sum, value) => sum + value, 0);
-        return {
-            ...row,
-            count,
-            share: Math.round((count / total) * 100),
-            icon: skillIcons[row.id],
-        };
-    })
-    .sort((a, b) => b.count - a.count)
-    .slice(0, TOP_ROWS);
-
-const card = 'flex flex-col border border-t-2 border-line bg-surface p-5';
-
-// Greens for what students want and know, orange for what holds them back.
-const hues = {
-    skills: { rule: 'border-t-green', text: 'text-green' },
-    challenges: { rule: 'border-t-accent', text: 'text-accent' },
-    policy: { rule: 'border-t-deep', text: 'text-deep', wedge: 'fill-deep' },
-    // `numbers`: large type, not pies.
-    career: { rule: 'border-t-accent', text: 'text-accent', numbers: true },
-};
-
-// The owner's figure, the same "500+" as Our Reach on the About page.
-// The skill shares below are shares of the pulse survey respondents only.
-const VOICES = 500;
-
-/** The students heard, then the top skills. Figures count up on first view; screen readers get the finals. */
-const SkillStats = ({ hue }) => {
-    const [ref, progress] = useTicker();
-    return (
-        <div ref={ref}>
-            <p className="flex items-center gap-3 border-b border-line pb-4">
-                <span
-                    className={
-                        'shrink-0 font-serif text-display font-semibold leading-none ' +
-                        `tabular-nums ${hue.text}`
-                    }
-                    aria-hidden="true"
-                >
-                    {tickTo(VOICES, progress)}+
-                </span>
-                <span className="sr-only">{VOICES}+</span>
-                <span className="text-meta text-ink">
-                    students have shared their aspirations, challenges and needs
-                </span>
-            </p>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
-                {topSkills.map(({ id, label, share, icon: Icon }) => (
-                    <li key={id} className="flex flex-col">
-                        <span className="flex items-center gap-2.5" aria-hidden="true">
-                            <span className={`shrink-0 ${hue.text}`}>
-                                <Icon size={24} strokeWidth={1.75} />
-                            </span>
-                            <span
-                                className={
-                                    'font-serif text-title-sm font-semibold leading-none ' +
-                                    `tabular-nums ${hue.text}`
-                                }
-                            >
-                                {tickTo(share, progress)}%
-                            </span>
-                        </span>
-                        <span className="sr-only">
-                            {share}% want {label}
-                        </span>
-                        <span className="mt-1 text-ui font-semibold text-ink" aria-hidden="true">
-                            {label}
-                        </span>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
-};
-
-// One icon for each challenge, in the order of `items` in the data.
-const challengeIcons = [GraduationCap, Clock, Microscope, Languages, Wallet];
-
-const PIE_SIZE = 80;
-const PIE_RADIUS = PIE_SIZE / 2 - 1;
-
-/** A pie slice from 12 o'clock, clockwise. `share` is `[filled, total]` and never reaches 1. */
-const Pie = ({ share, hue }) => {
-    const centre = PIE_SIZE / 2;
-    const fraction = share[0] / share[1];
-    const angle = fraction * 2 * Math.PI;
-    const x = centre + PIE_RADIUS * Math.sin(angle);
-    const y = centre - PIE_RADIUS * Math.cos(angle);
-    return (
-        <svg
-            width={PIE_SIZE}
-            height={PIE_SIZE}
-            viewBox={`0 0 ${PIE_SIZE} ${PIE_SIZE}`}
-            aria-hidden="true"
-            className="shrink-0"
-        >
-            <circle cx={centre} cy={centre} r={PIE_RADIUS} fill="#FFFFFF" />
-            <path
-                d={
-                    `M ${centre} ${centre} L ${centre} ${centre - PIE_RADIUS} ` +
-                    `A ${PIE_RADIUS} ${PIE_RADIUS} 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y} Z`
-                }
-                className={hue.wedge}
-            />
-            <circle
-                cx={centre}
-                cy={centre}
-                r={PIE_RADIUS}
-                fill="none"
-                stroke="#8A877E"
-                strokeWidth="1.5"
-            />
-        </svg>
-    );
-};
-
-// The session plan from the D4N concept note.
-// `minutes` drives the width of each block on the timeline.
-const schedule = [
-    { minutes: 15, title: 'South Asian student voice', fill: 'bg-green' },
-    { minutes: 25, title: 'From learning to doing', fill: 'bg-meadow' },
-    { minutes: 45, title: 'Regional plenary', fill: 'bg-deep' },
-    { minutes: 5, title: 'South Asia Call to Action', fill: 'bg-accent' },
-];
-
-// The organizers named on the flyer, in its order.
-const partners = [
-    { name: 'Ministry of Health and Food Safety, Nepal', src: '/partners/mohfs-nepal.png' },
-    { name: 'Bhutan Health Trust Fund', src: '/partners/bhutan-health-trust-fund.png' },
-    { name: 'International Food Policy Research Institute (IFPRI)', src: '/partners/ifpri.png' },
-    { name: 'IIHS Multiversity', src: '/partners/iihs.png' },
-    { name: 'BRAC James P Grant School of Public Health', src: '/partners/brac-jpgsph.png' },
-    { name: 'Nutrition Fellowship', src: '/partners/nutrition-fellowship.png' },
-];
-
-// The two parts of the Learning Lab, in the owner's words.
-const parts = [
-    {
-        lead: 'Part 1 | What does the nutrition workforce need?',
-        text:
-            'Governments, partners, faculty and students will discuss ' +
-            'how to strengthen the nutrition workforce.',
-    },
-    {
-        lead: 'Part 2 | What can partners do together?',
-        text:
-            'Partners will discuss how to strengthen learning including use of technology ' +
-            'and through program exposure. The event will build commitment and roadmap ' +
-            'to enhance capacity of students to address nutrition policy crisis ' +
-            'that region now faces now and beyond 2030.',
-    },
-];
-
-const facts = [
-    { icon: CalendarDays, text: d4n.labDate },
-    { icon: Clock, text: d4n.labTime },
-    { icon: MapPin, text: `Hybrid, ${d4n.venue}` },
-];
 
 const documents = [
     {
@@ -743,14 +563,6 @@ function App() {
                                                     'gap-y-2 pt-4'
                                                 }
                                             >
-                                                <EndedButton
-                                                    label="Join now"
-                                                    // The green fill would match this dark card.
-                                                    className={
-                                                        'inline-flex min-h-11 items-center ' +
-                                                        'bg-paper px-6 font-semibold text-deep'
-                                                    }
-                                                />
                                                 <a href="/#d4n" className={cardLink}>
                                                     Details
                                                     <ArrowDown size={18} aria-hidden="true" />
@@ -814,7 +626,6 @@ function App() {
                                 </div>
                             </section>
 
-                            {/* On a wide screen the Challenges card (longest lines) gets more width, so the four cards match in height. */}
                             <Section name="dashboard" id="dashboard">
                                 <SectionTitle>
                                     South Asian Students’ Aspirations and Challenges
@@ -824,135 +635,7 @@ function App() {
                                     they want to learn, what skills they want to build, what holds
                                     them back and how they see their future.
                                 </p>
-                                <div
-                                    className={
-                                        'nf-stagger mt-6 grid gap-4 sm:grid-cols-2 ' +
-                                        'xl:grid-cols-[1.05fr_1.2fr_1fr_0.9fr]'
-                                    }
-                                >
-                                    {themes.map(({ id, title, kind, items, note, stats }) => {
-                                        const hue = hues[id];
-                                        return (
-                                            <article key={id} className={`${card} ${hue.rule}`}>
-                                                <SubTitle
-                                                    as="h3"
-                                                    tone={hue.text}
-                                                    className="mb-5 xl:min-h-[3.6rem]"
-                                                >
-                                                    {title}
-                                                </SubTitle>
-                                                {kind === 'bars' && <SkillStats hue={hue} />}
-                                                {kind === 'list' && (
-                                                    <>
-                                                        <ul className="space-y-3">
-                                                            {items.map((item, index) => {
-                                                                const Icon = challengeIcons[index];
-                                                                return (
-                                                                    <li
-                                                                        key={item}
-                                                                        className={
-                                                                            'flex items-start ' +
-                                                                            'gap-3 text-ui text-ink'
-                                                                        }
-                                                                    >
-                                                                        <span
-                                                                            className={
-                                                                                'shrink-0 ' +
-                                                                                hue.text
-                                                                            }
-                                                                        >
-                                                                            <Icon
-                                                                                size={22}
-                                                                                strokeWidth={1.75}
-                                                                                aria-hidden="true"
-                                                                            />
-                                                                        </span>
-                                                                        {/* Odd parts are bold. */}
-                                                                        <span>
-                                                                            {item
-                                                                                .split('**')
-                                                                                .map((part, at) =>
-                                                                                    at % 2 ? (
-                                                                                        <strong
-                                                                                            key={part}
-                                                                                            className="font-semibold"
-                                                                                        >
-                                                                                            {part}
-                                                                                        </strong>
-                                                                                    ) : (
-                                                                                        part
-                                                                                    )
-                                                                                )}
-                                                                        </span>
-                                                                    </li>
-                                                                );
-                                                            })}
-                                                        </ul>
-                                                        <p className="mt-4 text-ui text-ink">
-                                                            {note}
-                                                        </p>
-                                                    </>
-                                                )}
-                                                {kind === 'stats' && (
-                                                    // A card with `numbers` shows large figures; the other draws a pie.
-                                                    <ul
-                                                        className={
-                                                            hue.numbers ? 'space-y-6' : 'space-y-5'
-                                                        }
-                                                    >
-                                                        {stats.map(
-                                                            ({
-                                                                id: statId,
-                                                                value,
-                                                                share,
-                                                                text,
-                                                            }) =>
-                                                                hue.numbers ? (
-                                                                    <li key={statId}>
-                                                                        <p
-                                                                            className={
-                                                                                'font-serif text-title ' +
-                                                                                'font-semibold leading-tight ' +
-                                                                                `tabular-nums ${hue.text}`
-                                                                            }
-                                                                        >
-                                                                            {value}
-                                                                        </p>
-                                                                        <p className="mt-1 text-ui text-ink">
-                                                                            {text}
-                                                                        </p>
-                                                                    </li>
-                                                                ) : (
-                                                                    <li
-                                                                        key={statId}
-                                                                        className="flex items-center gap-4"
-                                                                    >
-                                                                        {Array.isArray(share) && (
-                                                                            <Pie
-                                                                                share={share}
-                                                                                hue={hue}
-                                                                            />
-                                                                        )}
-                                                                        <p className="text-ui text-ink">
-                                                                            <strong
-                                                                                className={
-                                                                                    'font-semibold ' +
-                                                                                    hue.text
-                                                                                }
-                                                                            >
-                                                                                {value}
-                                                                            </strong>{' '}
-                                                                            {text}
-                                                                        </p>
-                                                                    </li>
-                                                                )
-                                                        )}
-                                                    </ul>
-                                                )}
-                                            </article>
-                                        );
-                                    })}
-                                </div>
+                                <SurveyCards />
                             </Section>
 
                             <Section name="d4n" id="d4n">
@@ -972,42 +655,15 @@ function App() {
                                             {d4n.conferenceDates}).
                                         </p>
 
-                                        <div className="mt-4 max-w-[60ch] space-y-4 text-body">
-                                            {parts.map(({ lead, text }) => (
-                                                <p key={lead}>
-                                                    <span className="font-semibold text-ink">
-                                                        {lead}
-                                                    </span>{' '}
-                                                    {text}
-                                                </p>
-                                            ))}
-                                        </div>
+                                        <LabParts />
+                                        <LabFacts />
 
-                                        <ul className="mt-6 space-y-2 text-body">
-                                            {facts.map(({ icon: Icon, text }) => (
-                                                <li key={text} className="flex items-center gap-3">
-                                                    <Icon
-                                                        size={20}
-                                                        aria-hidden="true"
-                                                        className="shrink-0 text-green"
-                                                    />
-                                                    {text}
-                                                </li>
-                                            ))}
-                                        </ul>
-
-                                        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-                                            <EndedButton
-                                                label="Join now"
-                                                className={
-                                                    'inline-flex min-h-11 items-center bg-green px-6 ' +
-                                                    'font-semibold text-paper'
-                                                }
-                                            />
-                                            <Link
-                                                to="/d4n-speakers"
-                                                className={`font-semibold text-green ${cardLink}`}
-                                            >
+                                        <div className="mt-6 flex flex-wrap items-center gap-3">
+                                            <Link to={D4N_HIGHLIGHTS} className={primaryButton}>
+                                                See highlights
+                                                <ArrowRight size={18} aria-hidden="true" />
+                                            </Link>
+                                            <Link to="/d4n-speakers" className={outlineButton}>
                                                 Our speakers
                                                 <ArrowRight size={18} aria-hidden="true" />
                                             </Link>
@@ -1023,105 +679,13 @@ function App() {
                                         </p>
 
                                         <SubTitle className="mt-12">Session plan</SubTitle>
-                                        <div aria-hidden="true" className="mt-4 flex h-2 gap-0.5">
-                                            {schedule.map(({ title, minutes, fill }) => (
-                                                <div
-                                                    key={title}
-                                                    className={fill}
-                                                    style={{ flexGrow: minutes, flexBasis: 0 }}
-                                                />
-                                            ))}
-                                        </div>
-                                        <ol className="nf-stagger mt-1">
-                                            {schedule.map(({ title, minutes, fill }) => (
-                                                <li
-                                                    key={title}
-                                                    className={
-                                                        'flex items-center gap-3 border-b ' +
-                                                        'border-line py-3 text-body'
-                                                    }
-                                                >
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className={`h-2.5 w-2.5 shrink-0 ${fill}`}
-                                                    />
-                                                    <span className="font-semibold text-ink">
-                                                        {title}
-                                                    </span>
-                                                    <span
-                                                        className={
-                                                            'ml-auto whitespace-nowrap text-meta ' +
-                                                            'tabular-nums text-muted'
-                                                        }
-                                                    >
-                                                        {minutes} min
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ol>
+                                        <SessionPlan />
 
                                         <SubTitle className="mt-12">Organized with</SubTitle>
-                                        {/* One height for every logo, a thin rule between them as on the flyer. */}
-                                        {/* On a phone: three logos a row, two rows. */}
-                                        <ul
-                                            className={
-                                                'mt-4 grid grid-cols-3 items-center gap-y-5 ' +
-                                                'sm:flex sm:flex-wrap'
-                                            }
-                                        >
-                                            {partners.map(({ name, src }) => (
-                                                <li
-                                                    key={name}
-                                                    className={
-                                                        'flex justify-center border-r border-line px-2 ' +
-                                                        '[&:nth-child(3n)]:border-r-0 ' +
-                                                        'sm:justify-start sm:px-3.5 sm:first:pl-0 ' +
-                                                        'sm:[&:nth-child(3n)]:border-r ' +
-                                                        'sm:last:border-r-0 sm:last:pr-0'
-                                                    }
-                                                >
-                                                    <img
-                                                        src={src}
-                                                        alt={name}
-                                                        loading="lazy"
-                                                        className={
-                                                            'h-11 w-auto max-w-full object-contain ' +
-                                                            'sm:h-14'
-                                                        }
-                                                    />
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        <PartnerLogos />
                                     </div>
 
-                                    <figure
-                                        className={
-                                            'mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none'
-                                        }
-                                    >
-                                        <a
-                                            href="/d4n-2026-learning-lab.webp"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="group block"
-                                        >
-                                            <img
-                                                src="/d4n-2026-learning-lab.webp"
-                                                alt={
-                                                    'D4N 2026 Learning Lab flyer: ' +
-                                                    `${d4n.labDate}, ${d4n.labTime}, ${d4n.venue}.`
-                                                }
-                                                width={800}
-                                                height={1000}
-                                                loading="lazy"
-                                                className={
-                                                    'w-full border border-line ' +
-                                                    'transition-transform duration-500 ' +
-                                                    'group-hover:scale-[1.01]'
-                                                }
-                                            />
-                                        </a>
-                                    </figure>
+                                    <Flyer className="lg:col-span-5" />
                                 </div>
                             </Section>
 

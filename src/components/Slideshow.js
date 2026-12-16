@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import EndedButton from './EndedButton';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { prefersReducedMotion } from './ui';
 
 // Slide time is counted from the start of its fade in.
@@ -165,28 +165,19 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     >
                         {slides[current].caption}
                     </p>
-                    {/* A slide with an `action` shows its link, for example "Join now". */}
-                    {slides[current].action?.ended && (
-                        <EndedButton
+                    {/* A slide with an `action` shows a link to another page, for example "See highlights". */}
+                    {slides[current].action && (
+                        <Link
                             key={current}
-                            label={slides[current].action.label}
-                            className="inline-flex min-h-11 items-center bg-paper px-5 font-semibold text-ink"
-                        />
-                    )}
-                    {slides[current].action && !slides[current].action.ended && (
-                        <a
-                            key={current}
-                            href={slides[current].action.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            to={slides[current].action.href}
                             className={
                                 'inline-flex min-h-11 animate-pop items-center gap-2 bg-paper px-5 ' +
                                 'font-semibold text-ink transition-colors hover:bg-meadow'
                             }
                         >
                             {slides[current].action.label}
-                            <ArrowUpRight size={18} aria-hidden="true" />
-                        </a>
+                            <ArrowRight size={18} aria-hidden="true" />
+                        </Link>
                     )}
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5 self-end">
