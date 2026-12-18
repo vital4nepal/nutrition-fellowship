@@ -457,11 +457,7 @@ export default function Calendar() {
                                             }
                                             className={
                                                 'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 lg:min-h-32 hover:bg-paper ' +
-                                                (day === iso
-                                                    ? 'bg-meadow'
-                                                    : holiday
-                                                      ? 'bg-[#FBECEA]'
-                                                      : 'bg-surface') +
+                                                (holiday ? 'bg-[#FBECEA]' : 'bg-surface') +
                                                 (now === iso ? ' ring-[3px] ring-inset ring-green' : '')
                                             }
                                         >
