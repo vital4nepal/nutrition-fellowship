@@ -481,13 +481,13 @@ export default function Calendar() {
                                     </p>
                                     {e.description && <p className="text-meta mt-3">{e.description}</p>}
                                     {e.links?.length > 0 && (
-                                        <p className="flex flex-wrap gap-x-6 gap-y-2 mt-auto pt-4">
-                                            {e.links.map((l) =>
+                                        <p className="flex flex-wrap gap-3 mt-auto pt-5">
+                                            {e.links.map((l, i) =>
                                                 l.href.startsWith('/') ? (
                                                     <Link
                                                         key={l.href}
                                                         to={l.href}
-                                                        className="text-meta font-semibold text-green underline underline-offset-4"
+                                                        className={(i ? secondaryButton : button) + ' text-meta'}
                                                     >
                                                         {l.label} →
                                                     </Link>
@@ -497,10 +497,10 @@ export default function Calendar() {
                                                         href={l.href}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="inline-flex items-center gap-1 text-meta font-semibold text-green underline underline-offset-4"
+                                                        className={(i ? secondaryButton : button) + ' gap-2 text-meta'}
                                                     >
                                                         {l.label}
-                                                        <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
+                                                        <ExternalLink aria-hidden="true" className="w-4 h-4" />
                                                     </a>
                                                 ),
                                             )}
