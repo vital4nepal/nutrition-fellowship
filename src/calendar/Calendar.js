@@ -118,51 +118,6 @@ export function Upcoming() {
         </div>
     );
 }
-function Subscribe() {
-    const [copied, setCopied] = useState('');
-    return (
-        <details className="mt-8 border-y border-line py-4">
-            <summary className="cursor-pointer font-semibold text-green">
-                Subscribe in Google Calendar
-            </summary>
-            <p className="my-3">
-                On desktop, open Google Calendar, select + next to Other calendars, then From URL. Paste
-                one address below. Google refreshes subscriptions periodically.
-            </p>
-            {['events', 'all'].map((type) => (
-                <label key={type} className="block mt-3">
-                    {type === 'all' ? 'Programs and major Nepali holidays' : 'Programs only'}
-                    <input
-                        className={input}
-                        readOnly
-                        onFocus={(e) => e.target.select()}
-                        value={window.location.origin + '/api/calendar?feed=' + type}
-                    />
-                    <button
-                        type="button"
-                        className={secondaryButton + ' mt-2'}
-                        onClick={async () => {
-                            try {
-                                await navigator.clipboard.writeText(
-                                    window.location.origin + '/api/calendar?feed=' + type,
-                                );
-                                setCopied(type);
-                            } catch {
-                                setCopied('manual');
-                            }
-                        }}
-                    >
-                        {copied === type
-                            ? 'Copied'
-                            : copied === 'manual'
-                              ? 'Select and copy the address above'
-                              : 'Copy calendar address'}
-                    </button>
-                </label>
-            ))}
-        </details>
-    );
-}
 export default function Calendar() {
     useDocumentTitle('Nepali calendar', 'Upcoming programs and major holidays in Nepal.');
     const items = usePrograms();
@@ -398,7 +353,6 @@ export default function Calendar() {
                     </div>
                 )}
             </div>
-            <Subscribe />
         </>
     );
 }
