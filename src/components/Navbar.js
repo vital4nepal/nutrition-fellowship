@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
@@ -201,7 +202,7 @@ const Navbar = () => {
     return (
         <nav
             data-section="nav"
-            aria-label="Main"
+            aria-label={t('main')}
             onBlur={closeWhenFocusLeaves}
             className="ml-auto flex items-center lg:flex-1 lg:justify-end"
         >
@@ -242,7 +243,7 @@ const Navbar = () => {
                 onClick={() => setIsOpen(!isOpen)}
                 aria-expanded={isOpen}
                 aria-controls="main-menu"
-                aria-label="Menu"
+                aria-label={t('menu')}
                 className="lg:hidden flex h-11 w-11 items-center justify-center text-ink"
             >
                 {isOpen ? <X size={24} /> : <Menu size={24} />}

@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -56,7 +57,7 @@ const titleSizes = {
 };
 
 /** The first line of an inner page. It sits at the top left, above the page title. */
-export function BackLink({ to = '/', children = 'Back to home' }) {
+export function BackLink({ to = '/', children = t('backToHome') }) {
     return (
         <Link
             to={to}

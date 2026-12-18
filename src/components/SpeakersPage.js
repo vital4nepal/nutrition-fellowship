@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
@@ -5,8 +6,6 @@ import { speakers } from '../data/speakers';
 import { d4n } from '../data/site';
 import { SectionTitle, SubTitle, textLink, useDocumentTitle } from './ui';
 
-const TITLE = 'Learning Lab Guest Speakers and Teams';
-const DESCRIPTION = 'The guest speakers and the team of the D4N 2026 Learning Lab.';
 
 const guests = speakers.filter((s) => !s.team);
 const team = speakers.filter((s) => s.team);
@@ -34,7 +33,7 @@ export function Photo({ person, className = '' }) {
 
 /** /d4n-speakers. The speakers of Learning Session 1C, then the team. */
 export default function SpeakersPage() {
-    useDocumentTitle(TITLE, DESCRIPTION);
+    useDocumentTitle(t('learningLabGuestSpeakersAndTeams'), t('theGuestSpeakersAndTheTeamOf'));
     const [open, setOpen] = useState(null);
 
     return (
@@ -46,18 +45,18 @@ export default function SpeakersPage() {
                 }
             >
                 <ArrowLeft size={18} aria-hidden="true" />
-                Back to the D4N 2026 Learning Lab
+                {t('backToTheD4N2026LearningLab')}
             </Link>
             <SectionTitle as="h1" className="mt-4 animate-rise">
-                {TITLE}
+                {t('learningLabGuestSpeakersAndTeams')}
             </SectionTitle>
             <p className="mt-4 max-w-[60ch] animate-rise text-sub text-ink [animation-delay:100ms]">
-                Learning Session 1C: {d4n.theme}
+                {t('learningSession1C')} {d4n.theme}
             </p>
 
             {/* Four cards on a row. A short last row is centered. */}
-            <Group title="Speakers" people={guests} onOpen={setOpen} first />
-            <Group title="Team" people={team} onOpen={setOpen} />
+            <Group title={t('speakers')} people={guests} onOpen={setOpen} first />
+            <Group title={t('team')} people={team} onOpen={setOpen} />
             <BioDialog person={open} onClose={() => setOpen(null)} />
         </>
     );
@@ -120,7 +119,7 @@ function Group({ title, people, onOpen, first = false }) {
                                     'underline-offset-4 group-hover:underline md:mt-auto md:pt-4'
                                 }
                             >
-                                Read bio
+                                {t('readBio')}
                                 <ArrowRight size={16} />
                             </span>
                         </div>
@@ -166,7 +165,7 @@ function BioDialog({ person, onClose }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close"
+                        aria-label={t('close')}
                         className={
                             'absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center ' +
                             'justify-center bg-surface text-ink transition-colors hover:text-green'

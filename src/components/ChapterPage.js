@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { Suspense, lazy } from 'react';
 import { useParams } from 'react-router-dom';
 import { chapterPages } from '../data/chapterPages';
@@ -8,16 +9,14 @@ import { BackLink, SectionTitle, useDocumentTitle } from './ui';
 // Lazy, so the home page does not load Leaflet and the border data.
 const ChapterMap = lazy(() => import('./ChapterMap'));
 
-const names = Object.fromEntries(chapters.map(({ id, label }) => [id, label]));
-
 /** /chapters/:id. An unknown id shows the 404 page. */
 export default function ChapterPage() {
     const { id } = useParams();
     const known = id in chapterPages;
-    const label = names[id];
+    const label = chapters.find((chapter) => chapter.id === id)?.label;
     useDocumentTitle(
-        known && `${label} Chapter`,
-        `The ${label} Chapter of the Nutrition Fellowship: coming soon.`
+        known && `${label} ${t('chapter')}`,
+        t('chapterDescription').replace('{country}', label)
     );
 
     if (!known) {
@@ -27,9 +26,9 @@ export default function ChapterPage() {
         <article>
             <BackLink />
             <SectionTitle as="h1" className="mt-4">
-                {label} Chapter
+                {label} {t('chapter')}
             </SectionTitle>
-            <p className="mt-4 text-sub text-ink">Coming soon.</p>
+            <p className="mt-4 text-sub text-ink">{t('comingSoon')}</p>
             {/* The frame holds the map height before it loads, so nothing below moves. */}
             <div className="mt-8 h-[60svh] min-h-[22rem] border border-line bg-paper lg:h-[70vh]">
                 <Suspense fallback={null}>

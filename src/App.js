@@ -1,3 +1,4 @@
+import { t, useLanguage } from './i18n/index.js';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, Download } from 'lucide-react';
@@ -57,27 +58,25 @@ const ResourcePage = lazy(() =>
 );
 
 const innerPages = [
-    { path: '/profile', title: 'Nutrition Profile' },
-    { path: '/policy2025', title: 'Nutrition Policy 2025' },
-    { path: '/aiinnutrition', title: 'Research on AI in nutrition' },
-    { path: '/nfn2ndmeetblog', title: '2nd Nutrition Fellowship for Nepal Meet blog' },
-    { path: '/nrcinternblog', title: 'Internship at Nutrition Rehabilitation Center' },
+    { path: '/profile', get title() { return t('nutritionProfile'); } },
+    { path: '/policy2025', get title() { return t('nutritionPolicy2025'); } },
+    { path: '/aiinnutrition', get title() { return t('researchOnAIInNutrition'); } },
+    { path: '/nfn2ndmeetblog', get title() { return t('number2ndNutritionFellowshipForNepalMeetBlog'); } },
+    { path: '/nrcinternblog', get title() { return t('internshipAtNutritionRehabilitationCenter'); } },
 ];
 
 const announcements = [
     {
-        title: '2nd Nutrition Fellowship for Nepal Meet',
+        get title() { return t('number2ndNutritionFellowshipForNepalMeet'); },
         date: '01/17/2025',
-        description:
-            'We are excited for the gathering of hearts and minds ' +
-            'dedicated to transforming nutrition in Nepal!',
+        get description() { return t('weAreExcitedForTheGatheringOf'); },
     },
 ];
 
 const usefulLinks = [
-    { href: '/nutrition-dashboard', label: 'Nutrition Dashboard' },
-    { href: '/resources', label: 'Resources' },
-    { href: 'http://www.nnfsp.gov.np/', label: 'Nepal Nutrition and Food Security Portal' },
+    { href: '/nutrition-dashboard', get label() { return t('nutritionDashboard'); } },
+    { href: '/resources', get label() { return t('resources'); } },
+    { href: 'http://www.nnfsp.gov.np/', get label() { return t('nepalNutritionAndFoodSecurityPortal'); } },
 ];
 
 const D4N_HIGHLIGHTS = '/events/d4n-2026-learning-lab';
@@ -89,15 +88,13 @@ const SMALL_TILE = '(min-width: 1024px) 270px, calc((100vw - 2rem) / 3)';
 const slides = [
     {
         name: 'd4n-2026-session',
-        caption: `D4N 2026 Learning Lab in Colombo, ${d4n.labDate}, ${d4n.labTime}`,
-        action: { label: 'See highlights', href: D4N_HIGHLIGHTS },
+        get caption() { return `${t('colomboLab')}, ${d4n.labDate}, ${d4n.labTime}`; },
+        action: { get label() { return t('seeHighlights'); }, href: D4N_HIGHLIGHTS },
         duration: 8000,
     },
     {
         name: 'vitamin-a',
-        caption:
-            'National Vitamin A Supplementation: Monitoring by Students in Nepal, ' +
-            'November 2026',
+        get caption() { return t('nationalVitaminASupplementationMonitoringByStudents'); },
         collage: [
             { name: 'vita-2', focus: '55% 45%', area: 'col-span-2 row-span-3', sizes: BIG_TILE },
             { name: 'vita-1', focus: '50% 40%', area: '', sizes: SMALL_TILE },
@@ -107,31 +104,29 @@ const slides = [
     },
     {
         name: 'strategy-meeting',
-        caption: 'Strategy meeting with JPG-SPH, BRAC University',
+        get caption() { return t('strategyMeetingWithJPGSPHBRACUniversity'); },
         focus: '50% 25%',
         width: 1280,
     },
     {
         name: 'computer-lab-session',
-        caption: 'Data Camp: Dietary Assessment, Sindh University, Pakistan',
+        get caption() { return t('dataCampDietaryAssessmentSindhUniversityPakistan'); },
         focus: '50% 55%',
     },
     {
         name: 'brac-bangladesh-camp',
-        caption: 'WHA assessment camp in Bangladesh University of Health Sciences',
+        get caption() { return t('whaAssessmentCampInBangladeshUniversityOf'); },
         clip: true,
     },
     {
         name: 'second-meet',
-        caption: '2nd Nutrition Fellowship for Nepal Meet, January 2025',
+        get caption() { return t('number2ndNutritionFellowshipForNepalMeetJanuary'); },
         focus: '50% 40%',
     },
-    { name: 'canva-workshop', caption: 'Canva workshop, February 2025', focus: '50% 50%' },
+    { name: 'canva-workshop', get caption() { return t('canvaWorkshopFebruary2025'); }, focus: '50% 50%' },
     {
         name: 'primeasia-bia-training',
-        caption:
-            'Students were trained on Bioelectrical Impedance Analysis (BIA) device ' +
-            'to assess overall body composition in Primeasia University',
+        get caption() { return t('studentsWereTrainedOnBioelectricalImpedanceAnalysis'); },
         portrait: true,
     },
 ];
@@ -230,8 +225,8 @@ function Clip({ name, visible, wanted, playable, onSettle, className }) {
 const highlights = [
     {
         image: '/KeyHighlights/thumbs/D4N 2026 Learning Lab-128.webp',
-        topic: 'D4N 2026 Learning Lab',
-        description: 'Highlights from the session in Colombo, Sri Lanka',
+        get topic() { return t('d4n2026LearningLab'); },
+        get description() { return t('highlightsFromTheSessionInColomboSri'); },
         link: D4N_HIGHLIGHTS,
     },
 ];
@@ -240,9 +235,9 @@ const cardLink =
     'inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 ' +
     'transition-colors hover:underline';
 
-const documents = [
+const getDocuments = () => [
     {
-        category: 'Reports',
+        get category() { return t('reports'); },
         links: resources
             .find(({ id }) => id === 'reports')
             .documents.map(({ title, file }) => ({
@@ -252,19 +247,19 @@ const documents = [
             })),
     },
     {
-        category: 'Policies and Plans',
-        links: [{ title: 'Nutrition Policy 2025', path: '/policy2025' }],
+        get category() { return t('policiesAndPlans'); },
+        links: [{ get title() { return t('nutritionPolicy2025'); }, path: '/policy2025' }],
     },
     {
-        category: 'Blogs',
+        get category() { return t('blogs'); },
         links: [
-            { title: '2nd Nutrition Fellowship for Nepal Meet', path: '/nfn2ndmeetblog' },
-            { title: 'Internship at Nutrition Rehabilitation Center', path: '/nrcinternblog' },
+            { get title() { return t('number2ndNutritionFellowshipForNepalMeet'); }, path: '/nfn2ndmeetblog' },
+            { get title() { return t('internshipAtNutritionRehabilitationCenter'); }, path: '/nrcinternblog' },
         ],
     },
     {
-        category: 'Research',
-        links: [{ title: 'AI in Nutrition', path: '/aiinnutrition' }],
+        get category() { return t('research'); },
+        links: [{ get title() { return t('aiInNutrition'); }, path: '/aiinnutrition' }],
     },
 ];
 
@@ -298,13 +293,13 @@ function Maintenance() {
         <main id="main" className="grid min-h-screen place-items-center bg-paper px-4 text-center">
             <div>
                 <h1 className="font-serif text-display font-semibold text-green">
-                    Under maintenance
+                    {t('underMaintenance')}
                 </h1>
                 <p className="mt-4 text-body text-muted">
-                    We are updating the site. Please check back soon.
+                    {t('weAreUpdatingTheSitePleaseCheck')}
                 </p>
                 <p className="mt-2 text-body text-muted">
-                    If you have any queries, please contact us at{' '}
+                    {t('ifYouHaveAnyQueriesPleaseContact')}{' '}
                     <a
                         href={emailHref}
                         className={
@@ -345,6 +340,8 @@ function RouteFocus() {
 }
 
 function App() {
+    // Re-render the route tree in place, preserving forms and navigation state.
+    useLanguage();
     if (maintenance) {
         return <Maintenance />;
     }
@@ -359,7 +356,7 @@ function App() {
                     'focus:bg-green focus:px-4 focus:py-3 focus:font-semibold focus:text-paper'
                 }
             >
-                Skip to content
+                {t('skipToContent')}
             </a>
             <header
                 data-section="topbar"
@@ -412,7 +409,7 @@ function App() {
                                         </SectionTitle>
                                         <div className="animate-rise [animation-delay:120ms]">
                                             <Slideshow
-                                                label="Fellowship highlights"
+                                                label={t('fellowshipHighlights')}
                                                 slides={slides}
                                                 // One hero slide: a collage, a clip or a photo.
                                                 renderSlide={(
@@ -507,22 +504,20 @@ function App() {
                                             }
                                         >
                                             <h2 className="text-sub text-green">
-                                                Student Pulse Survey
+                                                {t('studentPulseSurvey')}
                                             </h2>
                                             <p className="mt-3 text-body">
-                                                Voice and Appeals of nutrition students in South
-                                                Asia
+                                                {t('voiceAndAppealsOfNutritionStudentsIn')}
                                             </p>
                                             <a
                                                 href="/#dashboard"
                                                 className={`${cardLink} pt-2 text-green`}
                                             >
-                                                See the results
+                                                {t('seeTheResults')}
                                                 <ArrowDown size={18} aria-hidden="true" />
                                             </a>
                                             <p className="mt-auto pt-2 text-body">
-                                                Pulse survey to understand aspirations, challenges
-                                                and needs.
+                                                {t('pulseSurveyToUnderstandAspirationsChallengesAnd')}
                                             </p>
                                         </article>
                                         <article
@@ -531,13 +526,12 @@ function App() {
                                                 '[&_:focus-visible]:outline-paper'
                                             }
                                         >
-                                            <h2 className="text-sub">D4N 2026 Learning Lab</h2>
+                                            <h2 className="text-sub">{t('d4n2026LearningLab')}</h2>
                                             <p className="mt-3 text-body text-paper/90">
                                                 {d4n.theme}
                                             </p>
                                             <p className="mt-2 text-body text-paper/90">
-                                                {d4n.labDate}, {d4n.labTime}.
-                                                Hybrid, at the {d4n.venue}.
+                                                {d4n.labDate}, {d4n.labTime}{t('hybridAtThe')} {d4n.venue}.
                                             </p>
                                             <div
                                                 className={
@@ -546,7 +540,7 @@ function App() {
                                                 }
                                             >
                                                 <a href="/#d4n" className={cardLink}>
-                                                    Details
+                                                    {t('details')}
                                                     <ArrowDown size={18} aria-hidden="true" />
                                                 </a>
                                             </div>
@@ -556,7 +550,7 @@ function App() {
                                             className="mt-4 sm:col-span-2 lg:col-span-1"
                                         >
                                             <SectionTitle size="sidebar">
-                                                Key Highlights/Alerts
+                                                {t('keyHighlightsAlerts')}
                                             </SectionTitle>
                                             <ul className="mt-4 border-t border-line">
                                                 {highlights.map((highlight) => (
@@ -610,12 +604,10 @@ function App() {
 
                             <Section name="dashboard" id="dashboard">
                                 <SectionTitle>
-                                    South Asian Students’ Aspirations and Challenges
+                                    {t('southAsianStudentsAspirationsAndChallenges')}
                                 </SectionTitle>
                                 <p className="mt-3 max-w-[60ch] text-body">
-                                    In the South Asia Pulse Survey, we asked nutrition students what
-                                    they want to learn, what skills they want to build, what holds
-                                    them back and how they see their future.
+                                    {t('inTheSouthAsiaPulseSurveyWe')}
                                 </p>
                                 <SurveyCards />
                             </Section>
@@ -623,7 +615,7 @@ function App() {
                             <Section name="d4n" id="d4n">
                                 <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
                                     <div className="lg:col-span-7">
-                                        <SectionTitle>D4N 2026 Learning Lab</SectionTitle>
+                                        <SectionTitle>{t('d4n2026LearningLab')}</SectionTitle>
                                         <p
                                             className={
                                                 'mt-4 max-w-[48ch] font-serif text-sub ' +
@@ -633,7 +625,7 @@ function App() {
                                             {d4n.theme}
                                         </p>
                                         <p className="mt-3 max-w-[60ch] text-body">
-                                            Delivering for Nutrition Conference 2026 (
+                                            {t('deliveringForNutritionConference2026')}
                                             {d4n.conferenceDates}).
                                         </p>
 
@@ -642,16 +634,16 @@ function App() {
 
                                         <div className="mt-6 flex flex-wrap items-center gap-3">
                                             <Link to={D4N_HIGHLIGHTS} className={primaryButton}>
-                                                See highlights
+                                                {t('seeHighlights')}
                                                 <ArrowRight size={18} aria-hidden="true" />
                                             </Link>
                                             <Link to="/d4n-speakers" className={outlineButton}>
-                                                Our speakers
+                                                {t('ourSpeakers')}
                                                 <ArrowRight size={18} aria-hidden="true" />
                                             </Link>
                                         </div>
                                         <p className="mt-4 text-meta text-muted">
-                                            For more information, contact us at:{' '}
+                                            {t('forMoreInformationContactUsAt')}{' '}
                                             <a
                                                 href={emailHref}
                                                 className={`font-semibold text-green ${textLink}`}
@@ -660,10 +652,10 @@ function App() {
                                             </a>
                                         </p>
 
-                                        <SubTitle className="mt-12">Session plan</SubTitle>
+                                        <SubTitle className="mt-12">{t('sessionPlan')}</SubTitle>
                                         <SessionPlan />
 
-                                        <SubTitle className="mt-12">Organized with</SubTitle>
+                                        <SubTitle className="mt-12">{t('organizedWith')}</SubTitle>
                                         <PartnerLogos />
                                     </div>
 
@@ -672,10 +664,9 @@ function App() {
                             </Section>
 
                             <Section name="initiatives" id="initiatives">
-                                <SectionTitle>Projects and Initiatives</SectionTitle>
+                                <SectionTitle>{t('projectsAndInitiatives')}</SectionTitle>
                                 <p className="mb-8 mt-3 max-w-[60ch] text-body">
-                                    Students, researchers and policy leaders work together in three
-                                    workstreams to improve nutrition in Nepal.
+                                    {t('studentsResearchersAndPolicyLeadersWorkTogether')}
                                 </p>
                                 <ul
                                     className={
@@ -743,10 +734,10 @@ function App() {
 
                             <Section name="resources" id="documents">
                                 <SectionTitle className="mb-8">
-                                    Resources and Publications
+                                    {t('resourcesAndPublications')}
                                 </SectionTitle>
                                 <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
-                                    {documents.map(({ category, links }) => (
+                                    {getDocuments().map(({ category, links }) => (
                                         <div key={category} className="border-t border-ink pt-4">
                                             <SubTitle>{category}</SubTitle>
                                             <ul className="mt-2">
@@ -765,7 +756,7 @@ function App() {
                                                             <a
                                                                 href={pdfUrl}
                                                                 download
-                                                                aria-label={`Download ${title}`}
+                                                                aria-label={`${t('download')} ${title}`}
                                                                 className={downloadSlot}
                                                             >
                                                                 <Download
@@ -816,7 +807,7 @@ function App() {
                                 className="grid gap-10 md:grid-cols-2 md:gap-8"
                             >
                                 <Suspense fallback={null}><Upcoming /></Suspense>
-                                <EntryList heading="Announcements" entries={announcements} />
+                                <EntryList heading={t('announcements')} entries={announcements} />
                             </Section>
                             <Thoughts />
                         </main>
@@ -899,7 +890,7 @@ function App() {
                                         role="status"
                                         className={`${container} py-12 text-body text-muted`}
                                     >
-                                        Loading the dashboard.
+                                        {t('loadingTheDashboard')}
                                     </p>
                                 }
                             >
@@ -949,14 +940,14 @@ function App() {
                                 className="h-16 w-auto"
                             />
                             <p className="mt-4 max-w-[60ch] text-ui">
-                                Bound by Purpose, United for Nutrition:
-                                <br />A Fellowship to Nourish Generations
+                                {t('boundByPurposeUnitedForNutrition')}
+                                <br />{t('aFellowshipToNourishGenerations')}
                             </p>
                         </div>
 
                         <div className="lg:col-span-3 lg:col-start-7">
                             <SubTitle as="h2" tone="text-inherit">
-                                Useful Links
+                                {t('usefulLinks')}
                             </SubTitle>
                             <ul className="mt-2">
                                 {usefulLinks.map((link) => (
@@ -977,7 +968,7 @@ function App() {
 
                         <div className="lg:col-span-3">
                             <SubTitle as="h2" tone="text-inherit">
-                                Get in Touch
+                                {t('getInTouch')}
                             </SubTitle>
                             <div className="flex items-center mt-2 gap-3">
                                 {socials.map((social) => (
@@ -1014,7 +1005,7 @@ function App() {
                         }
                     >
                         <p className="flex flex-wrap items-center gap-x-1">
-                            Questions? Email us at
+                            {t('questionsEmailUsAt')}
                             <a
                                 href={emailHref}
                                 className={`flex min-h-11 items-center ${underlineLink}`}
@@ -1023,9 +1014,9 @@ function App() {
                             </a>
                         </p>
                         <p>
-                            Copyright © {new Date().getFullYear()} SidArt Foundation.
+                            {t('copyright')} {new Date().getFullYear()} SidArt Foundation.
                             <br />
-                            All Rights Reserved
+                            {t('allRightsReserved')}
                         </p>
                     </div>
                 </div>

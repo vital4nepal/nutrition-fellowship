@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -38,13 +39,13 @@ function Events() {
         <Section name="events" id="events" padding="pb-10 pt-12 lg:pb-12 lg:pt-16">
             <div className="flex items-end justify-between gap-4">
                 <div>
-                    <SectionTitle>Events and Updates</SectionTitle>
-                    <SubTitle className="mt-2">Recent Events</SubTitle>
+                    <SectionTitle>{t('eventsAndUpdates')}</SectionTitle>
+                    <SubTitle className="mt-2">{t('recentEvents')}</SubTitle>
                 </div>
                 <div className="flex gap-2">
                     <button
                         type="button"
-                        aria-label="Previous events"
+                        aria-label={t('previousEvents')}
                         aria-disabled={edge.start}
                         onClick={() => step(-1)}
                         className={arrowButton}
@@ -53,7 +54,7 @@ function Events() {
                     </button>
                     <button
                         type="button"
-                        aria-label="Next events"
+                        aria-label={t('nextEvents')}
                         aria-disabled={edge.end}
                         onClick={() => step(1)}
                         className={arrowButton}

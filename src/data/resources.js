@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 // One card on /resources and one page at /resources/<id> per entry. Files are in public/resources/<folder>/.
 // Spreadsheets with names, videos and large decks stay in Drive. Photo sizes: 1400px, `-800` and thumbs/ 480px.
 const photo = (dir, name, alt) => {
@@ -14,57 +15,51 @@ const photo = (dir, name, alt) => {
 export const resources = [
     {
         id: 'second-meet',
-        title: '2nd Nutrition Fellowship for Nepal Meet',
+        get title() { return t('number2ndNutritionFellowshipForNepalMeet'); },
         date: '17 January 2025',
-        description:
-            'The 2nd Nutrition Fellowship for Nepal Meet: the agenda, the profiles and the photos.',
-        summary:
-            'The 2nd Nutrition Fellowship for Nepal Meet brought three generations of ' +
-            'nutrition champions together: trailblazers, current leaders and aspiring ' +
-            'professionals. The evening held a Spotlight Series on five nutrition champions, ' +
-            'a dialogue across generations, and a campaign road map for 30 years of Vitamin A ' +
-            'in Nepal and the work of the FCHVs.',
-        pointsTitle: 'Goals of the meet',
-        points: [
-            'Find areas to work on together.',
-            'Share the experiences of nutrition leaders.',
-            'Understand and support the goals of upcoming professionals.',
-        ],
+        get description() { return t('meetDescription'); },
+        get summary() { return t('meetSummary'); },
+        get pointsTitle() { return t('goalsOfTheMeet'); },
+        get points() { return [
+            t('findAreasToWorkOnTogether'),
+            t('shareTheExperiencesOfNutritionLeaders'),
+            t('understandAndSupportTheGoalsOfUpcoming'),
+        ]; },
         cover: photo('jan17', 'meet-and-greet-18'),
         driveHref:
             'https://drive.google.com/drive/folders/11yDaiLP9wzxMpP1vY4zqsY3uewHR__oO?usp=drive_link',
         documents: [
             {
-                title: 'Meeting agenda',
-                description: 'The goals, the schedule and the facilitators of the evening.',
+                get title() { return t('meetingAgenda'); },
+                get description() { return t('theGoalsTheScheduleAndTheFacilitators'); },
                 file: '/resources/jan17/docs/jan-17-agenda.pdf',
                 kind: 'PDF',
                 size: '0.2 MB',
             },
             {
-                title: 'Nutrition Fellowship brief',
-                description: 'The vision, the five pillars and how to join.',
+                get title() { return t('nutritionFellowshipBrief'); },
+                get description() { return t('theVisionTheFivePillarsAndHow'); },
                 file: '/resources/jan17/docs/jan-17-brief.pdf',
                 kind: 'PDF',
                 size: '0.1 MB',
             },
             {
                 title: 'Spotlight Series',
-                description: 'Profiles of the nutrition champions from the Spotlight Series.',
+                get description() { return t('spotlightProfiles'); },
                 file: '/resources/jan17/docs/jan-17-spotlight-series.pdf',
                 kind: 'PDF',
                 size: '0.4 MB',
             },
             {
                 title: 'Meet and Greet',
-                description: 'Profiles of the professionals at the Meet and Greet.',
+                get description() { return t('meetProfiles'); },
                 file: '/resources/jan17/docs/jan-17-meet-and-greet.pdf',
                 kind: 'PDF',
                 size: '0.5 MB',
             },
             {
-                title: 'Team and Guidance Group',
-                description: 'The team and the guidance group of the Fellowship.',
+                get title() { return t('teamAndGuidanceGroup'); },
+                get description() { return t('theTeamAndTheGuidanceGroupOf'); },
                 file: '/resources/jan17/docs/jan-17-team-and-guidance-group.pdf',
                 kind: 'PDF',
                 size: '0.4 MB',
@@ -95,41 +90,36 @@ export const resources = [
     },
     {
         id: 'data-camp',
-        title: 'Data Camps',
-        description:
-            'One-day sessions where students work on real national nutrition data: ' +
-            'the agenda, the slides and the photos.',
-        summary:
-            'A Data Camp is a one-day session where nutrition students work on real national ' +
-            'data. They find the sources, read the indicators, check how far Nepal is from ' +
-            'its nutrition targets and write recommendations.',
-        pointsTitle: 'Goals of the camp',
-        points: [
-            'Find the sources of nutrition data in Nepal, and open them.',
-            'Understand the national and international nutrition commitments.',
-            'Learn how to analyse a target and come up with recommendations.',
-        ],
+        get title() { return t('dataCamps'); },
+        get description() { return t('campDescription'); },
+        get summary() { return t('campSummary'); },
+        get pointsTitle() { return t('goalsOfTheCamp'); },
+        get points() { return [
+            t('findTheSourcesOfNutritionDataIn'),
+            t('understandTheNationalAndInternationalNutritionCommitments'),
+            t('learnHowToAnalyseATargetAnd'),
+        ]; },
         cover: photo('data-camp', 'cafodat1'),
         // Every photo has a caption, so the page uses the slideshow.
         slideshow: true,
         documents: [
             {
-                title: 'Data Camp agenda',
-                description: 'The sessions of the day, who leads each one and the materials.',
+                get title() { return t('dataCampAgenda'); },
+                get description() { return t('theSessionsOfTheDayWhoLeads'); },
                 file: '/resources/data-camp/docs/data-camp-agenda.pdf',
                 kind: 'PDF',
                 size: '0.1 MB',
             },
             {
-                title: 'Data Camp presentation',
-                description: 'The slides of the Data Camp.',
+                get title() { return t('dataCampPresentation'); },
+                get description() { return t('theSlidesOfTheDataCamp'); },
                 file: '/resources/data-camp/docs/data-camp-presentation.pptx',
                 kind: 'PPTX',
                 size: '5.9 MB',
             },
             {
-                title: 'Goal and objectives',
-                description: 'The goal and the objectives of the Data Camp.',
+                get title() { return t('goalAndObjectives'); },
+                get description() { return t('theGoalAndTheObjectivesOfThe'); },
                 file: '/resources/data-camp/docs/data-camp-goal-and-objectives.pptx',
                 kind: 'PPTX',
                 size: '0.1 MB',
@@ -149,31 +139,28 @@ export const resources = [
     },
     {
         id: 'reports',
-        title: 'Reports',
-        description: 'The Fellowship brief and the stunting profile of Nepal.',
-        summary:
-            'Short reports from the Fellowship. The Fellowship brief gives the vision ' +
-            'and the five pillars. The nutrition profile shows where Nepal stands ' +
-            'on stunting against its World Health Assembly target.',
-        pointsTitle: 'In the nutrition profile',
-        points: [
-            'Nepal committed to cut stunting by 40% by 2025, from 47% to 24%.',
-            'In the latest figures, 25% of children are still stunted.',
-        ],
+        get title() { return t('reports'); },
+        get description() { return t('theFellowshipBriefAndTheStuntingProfile'); },
+        get summary() { return t('reportSummary'); },
+        get pointsTitle() { return t('inTheNutritionProfile'); },
+        get points() { return [
+            t('nepalCommittedToCutStuntingBy40'),
+            t('inTheLatestFigures25OfChildren'),
+        ]; },
         cover: photo('reports', 'nutrition-profiles'),
         coverFocus: '50% 0%',
         imageKind: 'preview',
         documents: [
             {
-                title: 'Nutrition Fellowship brief',
-                description: 'The Fellowship brief: the vision and the five pillars.',
+                get title() { return t('nutritionFellowshipBrief'); },
+                get description() { return t('theFellowshipBriefTheVisionAndThe'); },
                 file: '/document_pdfs/Nutrition Fellowship Brief.pdf',
                 kind: 'PDF',
                 size: '0.1 MB',
             },
             {
-                title: 'Nutrition Profiles',
-                description: 'World Health Assembly target profile: stunting in Nepal.',
+                get title() { return t('nutritionProfiles'); },
+                get description() { return t('worldHealthAssemblyTargetProfileStuntingIn'); },
                 file: '/document_pdfs/Stunting profile.pdf',
                 kind: 'PDF',
                 size: '0.4 MB',
