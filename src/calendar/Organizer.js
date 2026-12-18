@@ -432,7 +432,7 @@ export default function Organizer({ admin = false }) {
     return (
         <>
             <Link className={link} to="/calendar">
-                ← Nutrition Fellowship Calendar
+                ← Nutrition Calendar
             </Link>
             <SectionTitle as="h1" className="my-6">
                 {title}
