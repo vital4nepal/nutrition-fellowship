@@ -363,16 +363,29 @@ export default function Organizer({ admin = false }) {
                         </h2>
                         {!items.length && <p>No submissions yet.</p>}
                         {items.map((item) => (
-                            <section key={item.id + item.revision} className="mb-8 break-words">
+                            <section key={item.id + item.revision} className="mb-4 break-words">
                                 <Program event={item.event} />
-                                <p className="mb-3 font-semibold">
-                                    Status: {statusText[item.status]}
-                                    {item.live && ['pending', 'rejected'].includes(item.status)
-                                        ? '. The previous version stays public.'
-                                        : '.'}
-                                </p>
+                                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                    <p className="text-meta text-muted">
+                                        Status: {statusText[item.status]}
+                                        {item.live && ['pending', 'rejected'].includes(item.status)
+                                            ? '. The previous version stays public.'
+                                            : '.'}
+                                    </p>
+                                    {!admin && item.status !== 'cancelled' && (
+                                        <button
+                                            className="inline-flex items-center min-h-11 px-3 border border-line text-meta font-semibold text-green hover:border-green"
+                                            onClick={() => {
+                                                edit(item);
+                                                window.scrollTo(0, 0);
+                                            }}
+                                        >
+                                            Edit
+                                        </button>
+                                    )}
+                                </div>
                                 {item.note && <p className="mb-3">Reviewer feedback: {item.note}</p>}
-                                {admin ? (
+                                {admin && (
                                     <form
                                         onSubmit={(e) => {
                                             e.preventDefault();
@@ -438,18 +451,6 @@ export default function Organizer({ admin = false }) {
                                             )}
                                         </div>
                                     </form>
-                                ) : (
-                                    item.status !== 'cancelled' && (
-                                        <button
-                                            className={secondaryButton}
-                                            onClick={() => {
-                                                edit(item);
-                                                window.scrollTo(0, 0);
-                                            }}
-                                        >
-                                            Edit and resubmit
-                                        </button>
-                                    )
                                 )}
                             </section>
                         ))}
