@@ -88,7 +88,7 @@ export const chapters = [
 export const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/#aboutus', label: 'About Us' },
-    { href: '/#initiatives', label: 'Initiatives' },
+    { href: '/calendar', label: 'Calendar' },
     { href: '/#events', label: 'Events' },
     { href: '/#country-chapter', label: 'Country Chapters', children: chapters },
     { href: '/join', label: 'Join Us' },

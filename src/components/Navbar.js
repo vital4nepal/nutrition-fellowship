@@ -11,6 +11,7 @@ const navIdOf = (element) => (element.dataset.section === 'updates' ? 'events' :
 const desktopLink =
     'whitespace-nowrap text-ui font-medium text-ink underline-offset-[6px] hover:text-green ' +
     'hover:underline aria-[current=location]:text-green aria-[current=location]:underline ' +
+    'aria-[current=page]:text-green aria-[current=page]:underline ' +
     'transition-colors';
 
 /** One link inside a nav menu. It is current on its own page. */
@@ -212,7 +213,14 @@ const Navbar = () => {
                             <a
                                 href={link.href}
                                 aria-current={
-                                    sectionOf(link.href) === active ? 'location' : undefined
+                                    link.href !== '/' &&
+                                    !sectionOf(link.href) &&
+                                    (pathname === link.href ||
+                                        pathname.startsWith(`${link.href}/`))
+                                        ? 'page'
+                                        : sectionOf(link.href) === active
+                                          ? 'location'
+                                          : undefined
                                 }
                                 className={
                                     `flex h-11 min-w-11 items-center justify-center ${desktopLink}`
@@ -274,12 +282,21 @@ const Navbar = () => {
                                 href={link.href}
                                 onClick={() => setIsOpen(false)}
                                 aria-current={
-                                    sectionOf(link.href) === active ? 'location' : undefined
+                                    link.href !== '/' &&
+                                    !sectionOf(link.href) &&
+                                    (pathname === link.href ||
+                                        pathname.startsWith(`${link.href}/`))
+                                        ? 'page'
+                                        : sectionOf(link.href) === active
+                                          ? 'location'
+                                          : undefined
                                 }
                                 className={
                                     'flex h-12 items-center text-body text-ink hover:text-green ' +
                                     'aria-[current=location]:font-semibold ' +
-                                    'aria-[current=location]:text-green transition-colors'
+                                    'aria-[current=location]:text-green ' +
+                                    'aria-[current=page]:font-semibold ' +
+                                    'aria-[current=page]:text-green transition-colors'
                                 }
                             >
                                 {link.label}
