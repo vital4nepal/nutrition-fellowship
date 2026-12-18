@@ -2,6 +2,7 @@
 // Tentative events give `start`/`end` as the likely window; the grid marks them "TBC" and the
 // .ics feeds leave them out. `logos` are files in public/partners; `links` open in a new tab
 // unless they start with '/'. `short` is the optional label for the narrow grid bars.
+// `url` is the official page that the year summary card opens.
 export const scheduledPrograms = [
     {
         id: 'growth-2027',
@@ -11,6 +12,7 @@ export const scheduledPrograms = [
         title: 'International Conference on Nutrition & Growth',
         short: 'Nutrition & Growth',
         location: 'Vienna, Austria',
+        url: 'https://nutrition-growth.kenes.com/',
     },
     {
         id: 'health-2027',
@@ -20,6 +22,7 @@ export const scheduledPrograms = [
         title: 'World Health Day',
         short: 'Health Day',
         location: '',
+        url: 'https://www.who.int/campaigns/world-health-day',
     },
     {
         id: 'wha-2027',
@@ -29,6 +32,7 @@ export const scheduledPrograms = [
         title: '80th World Health Assembly',
         short: 'World Health Assembly',
         location: 'Geneva, Switzerland',
+        url: 'https://www.who.int/about/governance/world-health-assembly',
     },
     {
         id: 'hunger-2027',
@@ -38,6 +42,7 @@ export const scheduledPrograms = [
         title: 'World Hunger Day',
         short: 'Hunger Day',
         location: '',
+        url: 'https://www.worldhungerday.org/',
     },
     {
         id: 'rome-nutrition-week-2027',
@@ -68,6 +73,7 @@ export const scheduledPrograms = [
         title: 'World Breastfeeding Week',
         short: 'Breastfeeding Week',
         location: '',
+        url: 'https://worldbreastfeedingweek.org/',
     },
     {
         id: 'acn-2027',
@@ -77,6 +83,7 @@ export const scheduledPrograms = [
         title: '15th Asian Congress of Nutrition',
         short: 'Asian Congress',
         location: 'Kuala Lumpur, Malaysia',
+        url: 'https://nutriweb.org.my/cms/conferences-seminars.html',
     },
     {
         id: 'food-2027',
@@ -86,6 +93,7 @@ export const scheduledPrograms = [
         title: 'World Food Day',
         short: 'Food Day',
         location: '',
+        url: 'https://www.fao.org/world-food-day/en',
     },
 ];
 
@@ -98,6 +106,7 @@ export const tentativePrograms = [
         title: 'UN General Assembly',
         short: 'UNGA',
         location: 'New York, USA',
+        url: 'https://www.un.org/en/ga/',
         tentative: true,
         timeframe: 'September 2027',
     },
@@ -109,6 +118,7 @@ export const tentativePrograms = [
         title: 'World Food Forum',
         short: 'Food Forum',
         location: 'Rome, Italy',
+        url: 'https://www.world-food-forum.org/',
         tentative: true,
         timeframe: 'October 2027',
     },

@@ -50,7 +50,8 @@
 .year-map ul li {
     padding: 0 3px;
 }
-.year-map ul li button {
+.year-map .card {
+    display: block;
     width: 100%;
     text-align: left;
     padding: 9px;
@@ -87,7 +88,7 @@
     left: var(--dot);
     width: calc(var(--to) - var(--dot));
 }
-.year-map ul li button.pending span::after {
+.year-map .card.pending span::after {
     opacity: 0.35;
 }
 .year-map strong, .year-map small {
@@ -105,10 +106,10 @@
     padding: 2px 4px;
     font-size: 11px;
 }
-.year-map button.pending {
+.year-map .card.pending {
     border: 1px dashed;
 }
-.year-map button[data-next], .year-map ul li button:hover, .year-map ul li button:focus-visible {
+.year-map .card[data-next], .year-map .card:hover, .year-map .card:focus-visible {
     background: #FCFBF8;
     border-color: currentColor;
     box-shadow: 0 3px var(--lane);
@@ -121,26 +122,25 @@
 .year-map.look-c ul {
     background: none;
 }
-.year-map.look-c ul li button,
-.year-map.look-c button.pending {
+.year-map.look-c .card {
     border: 0;
     background: #FCFBF8;
     box-shadow: 0 1px 2px #183A1B1F, 0 4px 14px #183A1B12;
 }
-.year-map.look-c button.pending {
+.year-map.look-c .card.pending {
     background: #FCFBF8B3;
 }
-.year-map.look-c button[data-next] {
+.year-map.look-c .card[data-next] {
     border: 0;
     background: var(--lane);
     color: #FCFBF8;
     box-shadow: 0 6px 18px #183A1B33;
 }
-.year-map.look-c button[data-next] strong,
-.year-map.look-c button[data-next] small {
+.year-map.look-c .card[data-next] strong,
+.year-map.look-c .card[data-next] small {
     color: #FCFBF8;
 }
-.year-map.look-c button[data-next] b {
+.year-map.look-c .card[data-next] b {
     background: #FCFBF8;
     color: var(--lane);
 }
@@ -176,7 +176,7 @@
     .year-map ul li span::after {
         display: none;
     }
-    .year-map ul li button {
+    .year-map .card {
         font-size: 16px;
     }
 }

@@ -10,7 +10,6 @@ const lanes = [
 
 export default function YearSummary({ events, names, nepali, first, jump, filter }) {
     const now = today();
-    const holidays = events.filter((e) => e.holiday);
     const next = events.find((e) => !e.holiday && e.start >= now);
     const monthStart = (i) => nepali
         ? ad(bs(first).year, i)
@@ -63,16 +62,22 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                                     const x = month(iso) - (column - 1) + (date - 1) / 31;
                                     return Math.min(Math.max(x, 0), 2) * 50 + '%';
                                 };
+                                // A card opens the event's official page; without one it opens the month.
+                                const href = e.url || e.links?.find((l) => !l.href.startsWith('/'))?.href;
+                                const Card = href ? 'a' : 'button';
+                                const action = href
+                                    ? { href, target: '_blank', rel: 'noopener noreferrer' }
+                                    : { type: 'button', onClick: () => jump(start) };
                                 return (
                                     <li key={e.id} style={{ gridColumn: column + ' / span 2' }}>
-                                        <button onClick={() => jump(start)} className={e.tentative ? 'pending' : ''}
+                                        <Card {...action} className={'card' + (e.tentative ? ' pending' : '')}
                                             data-next={e === next || undefined}>
                                             <span style={{ '--dot': at(start), '--to': at(e.end) }}>
                                                 {dates(e)} {e.tentative && <b>TBC</b>} {e === next && <b>Next</b>}
                                             </span>
                                             <strong>{e.title}</strong>
                                             {e.location && <small>{e.location}</small>}
-                                        </button>
+                                        </Card>
                                     </li>
                                 );
                             })}
@@ -80,25 +85,10 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                     </section>
                 );
             })}
-            {!!holidays.length && (
-                <details key={filter} open={filter === 'Holidays'} className="border-y border-line mt-3 py-3">
-                    <summary className="cursor-pointer font-semibold text-danger">
-                        Nepal holidays ({nepali ? digits(holidays.length) : holidays.length})
-                    </summary>
-                    <ol className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
-                        {holidays.map((e) => (
-                            <li key={e.id}>
-                                <button className="hover:underline" onClick={() => jump(e.start)}>
-                                    <strong>{dates(e)}</strong> {e.title}
-                                </button>
-                            </li>
-                        ))}
-                    </ol>
-                </details>
-            )}
-            {!events.length && <p className="p-5">No {filter === 'All' ? 'events' : filter.toLowerCase()} listed for this year.</p>}
-            {events.some((e) => e.tentative) && (
-                <p className="text-meta text-muted py-3">TBC means dates are still to be confirmed. {nepali && 'Planning windows use Gregorian months.'}</p>
+            {!events.some((e) => !e.holiday) && (
+                <p className="p-5">
+                    {filter === 'Holidays' ? 'Holidays show in the Calendar view.' : 'No events listed for this year.'}
+                </p>
             )}
         </div>
     );
