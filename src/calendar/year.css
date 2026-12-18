@@ -66,30 +66,6 @@
     font-size: 13px;
     border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
     padding-top: 8px;
-    position: relative;
-}
-.year-map ul li span::before {
-    content: '';
-    position: absolute;
-    background: currentColor;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    top: -6px;
-    left: calc(var(--dot) - 5px);
-    z-index: 1;
-}
-.year-map ul li span::after {
-    content: '';
-    position: absolute;
-    background: currentColor;
-    height: 4px;
-    top: -3px;
-    left: var(--dot);
-    width: calc(var(--to) - var(--dot));
-}
-.year-map .card.pending span::after {
-    opacity: 0.35;
 }
 .year-map strong, .year-map small {
     display: block;
@@ -168,13 +144,6 @@
     .year-map ul li span {
         border: 0;
         padding: 0;
-    }
-    .year-map ul li span::before {
-        left: -32px;
-        top: 4px;
-    }
-    .year-map ul li span::after {
-        display: none;
     }
     .year-map .card {
         font-size: 16px;

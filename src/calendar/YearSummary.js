@@ -57,12 +57,6 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                                 const following = entries[index + 1];
                                 const alignRight = i === 11 || (i > 0 && following && month(following.start) === i + 1);
                                 const column = alignRight ? i : i + 1;
-                                // Place the dot and the date span to scale inside the two month box.
-                                const at = (iso) => {
-                                    const date = nepali ? bs(iso).date : Number(iso.slice(8));
-                                    const x = month(iso) - (column - 1) + (date - 1) / 31;
-                                    return Math.min(Math.max(x, 0), 2) * 50 + '%';
-                                };
                                 // A card opens the event's official page; without one it opens the month.
                                 const href = e.url || e.links?.find((l) => !l.href.startsWith('/'))?.href;
                                 const Card = href ? 'a' : 'button';
@@ -73,7 +67,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                                     <li key={e.id} style={{ gridColumn: column + ' / span 2' }}>
                                         <Card {...action} className={'card' + (e.tentative ? ' pending' : '')}
                                             data-next={e === next || undefined}>
-                                            <span style={{ '--dot': at(start), '--to': at(e.end) }}>
+                                            <span>
                                                 {dates(e)} {e.tentative && <b>{t('tbc')}</b>} {e === next && <b>{t('next')}</b>}
                                             </span>
                                             <strong>{e.title}</strong>
