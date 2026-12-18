@@ -125,7 +125,7 @@ export default {
     eventsAndUpdates: "कार्यक्रम र नयाँ जानकारी",
     recentEvents: "हालैका कार्यक्रमहरू",
     previousEvents: "अघिल्ला कार्यक्रमहरू",
-    nextEvents: "अर्का कार्यक्रमहरू",
+    nextEvents: "आगामी कार्यक्रमहरू",
     whatStudentsLearn: "विद्यार्थीले के सिक्छन्?",
     howADataCampRuns: "डेटा क्याम्प कसरी सञ्चालन हुन्छ?",
     dataCampPhotos: "डेटा क्याम्पका तस्बिरहरू",
