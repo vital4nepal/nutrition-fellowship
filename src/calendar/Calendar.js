@@ -376,7 +376,7 @@ export default function Calendar() {
                 {filter !== 'Holidays' && tentativePrograms.length > 0 && (
                     <div className="min-w-0 mt-12">
                         <h2 className="font-serif text-title-sm mb-4">
-                            Upcoming 2026–2027 (dates to be confirmed)
+                            Upcoming 2026 to 2027 (dates to be confirmed)
                         </h2>
                         <ul className="lg:columns-2 gap-x-12">
                             {tentativePrograms.map((e) => (
