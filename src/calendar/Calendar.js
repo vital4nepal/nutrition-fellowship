@@ -152,7 +152,7 @@ export default function Calendar() {
                     Submit or manage events
                 </Link>
             </div>
-            <div className="grid gap-10 mt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="mt-8">
                 <div className="min-w-0">
                     <div className="flex flex-wrap gap-3 justify-between items-end mb-5">
                         <div aria-live="polite">
@@ -219,7 +219,7 @@ export default function Calendar() {
                                         events.map((e) => e.title).join(', ')
                                     }
                                     className={
-                                        'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 hover:bg-paper ' +
+                                        'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 lg:min-h-32hover:bg-paper ' +
                                         (day === iso
                                             ? 'bg-meadow'
                                             : holiday
@@ -267,11 +267,18 @@ export default function Calendar() {
                         </p>
                     )}
                 </div>
-                <div className="min-w-0">
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="font-serif text-sub">
-                            {day ? digits(bs(day).date) + ' ' + months[month] : 'This month'}
+                <div className="min-w-0 mt-12">
+                    <div className="flex flex-wrap items-center gap-3 mb-4">
+                        <h2 className="font-serif text-title-sm mr-auto">
+                            {day
+                                ? 'Events on ' + digits(bs(day).date) + ' ' + months[month]
+                                : 'Events in ' + months[month]}
                         </h2>
+                        {day && (
+                            <button className={secondaryButton} onClick={() => select('')}>
+                                Show full month
+                            </button>
+                        )}
                         <select
                             aria-label="Show"
                             className="min-h-11 bg-surface border border-line-strong px-2"
@@ -283,15 +290,12 @@ export default function Calendar() {
                             <option>Holidays</option>
                         </select>
                     </div>
-                    {day && (
-                        <button className={secondaryButton + ' mb-3'} onClick={() => select('')}>
-                            Show full month
-                        </button>
-                    )}
                     <Status items={items} />
-                    {agenda.map((e) => (
-                        <Program key={e.id} event={e} />
-                    ))}
+                    <div className="grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
+                        {agenda.map((e) => (
+                            <Program key={e.id} event={e} />
+                        ))}
+                    </div>
                     {!agenda.length && items && <p>No matching entries.</p>}
                 </div>
             </div>
