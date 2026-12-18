@@ -391,17 +391,25 @@ export default function Calendar() {
                                             : digits(nepali.date) +
                                               (nepali.date === 1 ? ' ' + months[nepali.month] : '')}
                                     </span>
-                                    <span className="flex gap-1 mt-1">
+                                    {/* Phone: dots, the cells are too narrow for text. Wider: a tinted bar per event. */}
+                                    <span className="flex gap-1 mt-1 sm:hidden">
                                         {holiday && <span className="w-2 h-2 rounded-full bg-danger" />}
                                         {program && <span className="w-2 h-2 rounded-full bg-green" />}
                                     </span>
-                                    <span
-                                        className={
-                                            'hidden sm:block truncate w-full text-[0.8125rem] font-medium px-1 mt-1 ' +
-                                            (holiday ? 'text-danger' : 'text-green')
-                                        }
-                                    >
-                                        {holiday?.title.split(' · ')[0] || program?.title}
+                                    <span className="hidden sm:flex flex-col gap-1 w-full px-1.5 mt-2">
+                                        {[holiday, program].filter(Boolean).map((e) => (
+                                            <span
+                                                key={e.id}
+                                                className={
+                                                    'block truncate border-l-4 px-2 py-1 text-left text-[0.8125rem] font-semibold ' +
+                                                    (e.holiday
+                                                        ? 'border-danger bg-[#FBE3E0] text-danger'
+                                                        : 'border-green bg-[#E2EEDA] text-deep')
+                                                }
+                                            >
+                                                {e.holiday ? e.title.split(' · ')[0] : e.title}
+                                            </span>
+                                        ))}
                                     </span>
                                 </button>
                             );
