@@ -208,22 +208,56 @@ function Workspace({ admin }) {
     if (!isLoaded) return <p>Loading…</p>;
 
     if (!isSignedIn) {
+        const steps = admin
+            ? [
+                  'Sign in with a reviewer email.',
+                  'Open each submission in the review queue.',
+                  'Approve it to publish, or reject it with feedback for the organizer.',
+              ]
+            : [
+                  'Sign in with Google or your email address.',
+                  'Submit your program with its date, place and details.',
+                  'A reviewer checks it. Approved programs appear on the calendar.',
+              ];
         return (
-            <div className="space-y-6">
-                <p className="max-w-form">
+            // Phone order: intro, sign-in, steps. Desktop: intro and steps left, sign-in right.
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0 items-start">
+                <p className="max-w-form lg:col-start-1 lg:row-start-1">
                     {admin
                         ? 'Sign in with a reviewer account to approve or reject submitted programs.'
                         : 'Sign in to submit programs and track their review. Only approved details appear publicly. Your email address stays private.'}
                 </p>
-                <SignIn
-                    routing="virtual"
-                    appearance={{
-                        variables: {
-                            colorPrimary: '#1f4e3d',
-                            borderRadius: '0px',
-                        },
-                    }}
-                />
+                <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+                    <SignIn
+                        routing="virtual"
+                        appearance={{
+                            variables: {
+                                colorPrimary: '#265728',
+                                colorText: '#1D2420',
+                                colorTextSecondary: '#545B55',
+                                colorBackground: '#FCFBF8',
+                                fontFamily: 'inherit',
+                                borderRadius: '0px',
+                            },
+                            elements: {
+                                rootBox: 'w-full',
+                                cardBox: 'w-full max-w-none shadow-none border-2 border-green',
+                                card: 'shadow-none',
+                            },
+                        }}
+                    />
+                </div>
+                <div className="lg:col-start-1 lg:row-start-2 lg:mt-8">
+                    <h2 className="font-serif text-sub text-green mb-2">How it works</h2>
+                    <ol>
+                        {steps.map((step, i) => (
+                            <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-line py-3">
+                                <span className="font-serif text-sub text-green leading-none">{i + 1}</span>
+                                <span>{step}</span>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
             </div>
         );
     }
