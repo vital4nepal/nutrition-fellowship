@@ -162,7 +162,7 @@ export function Upcoming() {
             ))}
             <div className="flex flex-wrap gap-3 mt-3">
                 <Link className={button} to="/calendar">
-                    Nepali calendar →
+                    Nutrition Fellowship Calendar →
                 </Link>
                 <Link className={secondaryButton} to="/calendar/submit">
                     Submit an event
@@ -172,7 +172,7 @@ export function Upcoming() {
     );
 }
 export default function Calendar() {
-    useDocumentTitle('Nepali calendar', 'Upcoming programs and major holidays in Nepal.');
+    useDocumentTitle('Nutrition Fellowship Calendar', 'Upcoming programs and major holidays in Nepal.');
     const items = usePrograms();
     const now = today();
     // anchor is any AD date inside the month on screen; both views read their month from it.
@@ -230,7 +230,7 @@ export default function Calendar() {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <SectionTitle as="h1">Nepali calendar</SectionTitle>
+                <SectionTitle as="h1">Nutrition Fellowship Calendar</SectionTitle>
                 <Link className={button} to="/calendar/submit">
                     Submit or manage events
                 </Link>

@@ -65,17 +65,26 @@ function Submission({ row, run, busy, close }) {
             className="space-y-4"
             onSubmit={async (e) => {
                 e.preventDefault();
-                const event = { ...Object.fromEntries(new FormData(e.target)), start, end };
-                if (await run({ action: 'submit', event, id: row?.id, revision: row?.revision })) {
+                const event = {
+                    ...Object.fromEntries(new FormData(e.target)),
+                    start,
+                    end,
+                };
+                if (
+                    await run({
+                        action: 'submit',
+                        event,
+                        id: row?.id,
+                        revision: row?.revision,
+                    })
+                ) {
                     close();
                     window.scrollTo(0, 0);
                 }
             }}
         >
             <h2 className="font-serif text-sub">{row ? 'Revise program' : 'New program'}</h2>
-            <p>
-                These details will be public after review. Leave both times blank for an all-day program.
-            </p>
+            <p>These details will be public after review. Leave both times blank for an all-day program.</p>
             {['organization', 'title', 'location'].map((name, i) => (
                 <label className="block" key={name}>
                     {['Organization name', 'Program name', 'Venue or online platform'][i]}
@@ -168,9 +177,7 @@ function Workspace({ admin }) {
                 if (body) headers['Content-Type'] = 'application/json';
                 const r = await fetch(
                     admin ? '/api/admin/calendar' : '/api/organizer',
-                    body
-                        ? { method: 'POST', headers, body: JSON.stringify(body) }
-                        : { headers },
+                    body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers },
                 );
                 const result = await r.json();
                 if (!r.ok) throw Error(result.error);
@@ -182,11 +189,7 @@ function Workspace({ admin }) {
                 return result;
             } catch (e) {
                 document.getElementById('main')?.scrollIntoView();
-                warn(
-                    e instanceof SyntaxError
-                        ? 'Calendar service unavailable. Please reload.'
-                        : e.message,
-                );
+                warn(e instanceof SyntaxError ? 'Calendar service unavailable. Please reload.' : e.message);
             } finally {
                 work(false);
             }
@@ -251,7 +254,10 @@ function Workspace({ admin }) {
                     <h2 className="font-serif text-sub text-green mb-2">How it works</h2>
                     <ol>
                         {steps.map((step, i) => (
-                            <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-line py-3">
+                            <li
+                                key={step}
+                                className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-line py-3"
+                            >
                                 <span className="font-serif text-sub text-green leading-none">{i + 1}</span>
                                 <span>{step}</span>
                             </li>
@@ -273,10 +279,7 @@ function Workspace({ admin }) {
                 </p>
             )}
             {error && (
-                <p
-                    role="alert"
-                    className="mb-5 sticky top-4 bg-surface text-danger p-3 border border-danger"
-                >
+                <p role="alert" className="mb-5 sticky top-4 bg-surface text-danger p-3 border border-danger">
                     {error}
                 </p>
             )}
@@ -429,7 +432,7 @@ export default function Organizer({ admin = false }) {
     return (
         <>
             <Link className={link} to="/calendar">
-                ← Nepali calendar
+                ← Nutrition Fellowship Calendar
             </Link>
             <SectionTitle as="h1" className="my-6">
                 {title}
@@ -440,9 +443,7 @@ export default function Organizer({ admin = false }) {
                 </p>
             )}
             {!error && publishableKey === null && <p>Loading…</p>}
-            {!error && publishableKey === '' && (
-                <p>Sign-in is not configured yet. Please check back soon.</p>
-            )}
+            {!error && publishableKey === '' && <p>Sign-in is not configured yet. Please check back soon.</p>}
             {publishableKey && (
                 <ClerkProvider publishableKey={publishableKey}>
                     <Workspace admin={admin} />
