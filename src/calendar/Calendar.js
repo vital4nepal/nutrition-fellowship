@@ -21,10 +21,9 @@ export function Program({ event: e }) {
             <h3 className={'font-semibold text-body ' + (e.holiday ? 'text-danger' : 'text-green')}>
                 {e.title}
             </h3>
-            <p className="my-1">{range(e)}</p>
+            <p className="my-1">{e.tentative ? e.timeframe + ' · dates to be confirmed' : range(e)}</p>
             <p className="text-meta text-muted">
-                {e.start}
-                {e.start !== e.end && ' to ' + e.end} ·{' '}
+                {!e.tentative && e.start + (e.start !== e.end ? ' to ' + e.end : '') + ' · '}
                 {[e.organization, e.location].filter(Boolean).join(' · ')}
             </p>
             {e.description && <p className="mt-2 whitespace-pre-line">{e.description}</p>}
@@ -47,19 +46,24 @@ const enLabel = (iso) =>
 function EventRow({ event: e, mode = 'bs' }) {
     const { date, month } = bs(e.start);
     const tone = e.holiday ? 'text-danger' : 'text-green';
-    const meta = [
-        e.end !== e.start && 'to ' + (mode === 'ad' ? enLabel(e.end) : label(e.end)),
-        e.from && e.from + '-' + e.to + ' NPT',
-        mode === 'ad' ? label(e.start) : e.start,
-        e.status,
+    const meta = (
+        e.tentative
+            ? [e.timeframe, 'dates to be confirmed']
+            : [
+                  e.end !== e.start && 'to ' + (mode === 'ad' ? enLabel(e.end) : label(e.end)),
+                  e.from && e.from + '-' + e.to + ' NPT',
+                  mode === 'ad' ? label(e.start) : e.start,
+                  e.status,
+              ]
+    ).concat([
         e.organization,
         e.location,
-    ].filter(Boolean);
+    ]).filter(Boolean);
     return (
         <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-3 break-inside-avoid break-words">
             <div className={'text-center ' + tone}>
                 <div className="text-2xl font-semibold leading-tight">
-                    {mode === 'ad' ? Number(e.start.slice(8)) : digits(date)}
+                    {e.tentative ? 'TBC' : mode === 'ad' ? Number(e.start.slice(8)) : digits(date)}
                 </div>
                 <div className="text-meta">
                     {mode === 'ad' ? enMonths[Number(e.start.slice(5, 7)) - 1].slice(0, 3) : months[month]}
@@ -127,7 +131,7 @@ function DayDialog({ iso, events, mode, onClose }) {
     );
 }
 function mergePrograms(items) {
-    const byId = new Map(scheduledPrograms.map((e) => [e.id, e]));
+    const byId = new Map([...scheduledPrograms, ...tentativePrograms].map((e) => [e.id, e]));
     for (const e of items || []) byId.set(e.id, e);
     return [...byId.values()].sort((a, b) => a.start.localeCompare(b.start));
 }
@@ -142,9 +146,9 @@ function usePrograms() {
     return items;
 }
 function Status({ items }) {
-    if (items === false && !scheduledPrograms.length)
-        return <p role="alert">Programs are temporarily unavailable.</p>;
-    if (!items && !scheduledPrograms.length) return <p>Loading programs…</p>;
+    const known = scheduledPrograms.length + tentativePrograms.length;
+    if (items === false && !known) return <p role="alert">Programs are temporarily unavailable.</p>;
+    if (!items && !known) return <p>Loading programs…</p>;
     return null;
 }
 export function Upcoming() {
@@ -347,7 +351,10 @@ export default function Calendar() {
                             const events = onDay(iso),
                                 nepali = bs(iso);
                             const holiday = events.find((e) => e.holiday),
-                                program = events.find((e) => !e.holiday);
+                                // A confirmed program wins the one bar over a tentative window.
+                                program =
+                                    events.find((e) => !e.holiday && !e.tentative) ||
+                                    events.find((e) => !e.holiday);
                             return (
                                 <button
                                     key={iso}
@@ -394,7 +401,14 @@ export default function Calendar() {
                                     {/* Phone: dots, the cells are too narrow for text. Wider: a tinted bar per event. */}
                                     <span className="flex gap-1 mt-1 sm:hidden">
                                         {holiday && <span className="w-2 h-2 rounded-full bg-danger" />}
-                                        {program && <span className="w-2 h-2 rounded-full bg-green" />}
+                                        {program && (
+                                            <span
+                                                className={
+                                                    'w-2 h-2 rounded-full ' +
+                                                    (program.tentative ? 'border-2 border-green' : 'bg-green')
+                                                }
+                                            />
+                                        )}
                                     </span>
                                     <span className="hidden sm:flex flex-col gap-1 w-full px-1.5 mt-2">
                                         {[holiday, program].filter(Boolean).map((e) => (
@@ -404,10 +418,14 @@ export default function Calendar() {
                                                     'block truncate border-l-4 px-2 py-1 text-left text-[0.8125rem] font-semibold ' +
                                                     (e.holiday
                                                         ? 'border-danger bg-[#FBE3E0] text-danger'
-                                                        : 'border-green bg-[#E2EEDA] text-deep')
+                                                        : e.tentative
+                                                          ? 'border border-dashed border-green bg-surface text-deep'
+                                                          : 'border-green bg-[#E2EEDA] text-deep')
                                                 }
                                             >
-                                                {e.holiday ? e.title.split(' · ')[0] : e.title}
+                                                {e.holiday
+                                                    ? e.title.split(' · ')[0]
+                                                    : (e.tentative ? 'TBC · ' : '') + (e.short || e.title)}
                                             </span>
                                         ))}
                                     </span>
@@ -418,12 +436,13 @@ export default function Calendar() {
                             <div key={'end' + i} className="bg-paper" />
                         ))}
                     </div>
-                    <div className="flex gap-4 mt-3 text-meta">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-meta">
                         <span className="text-green">● Program</span>
+                        <span className="text-green">○ Date to be confirmed</span>
                         <span className="text-danger">● Holiday</span>
                         <span>Nepal time</span>
                     </div>
-                    {bs(first).year !== 2083 && bs(last).year !== 2083 && (
+                    {filter !== 'Programs' && bs(first).year !== 2083 && bs(last).year !== 2083 && (
                         <p className="mt-3">
                             Holiday dates are available for २०८३ only. Future BS dates are provisional.
                         </p>
@@ -437,7 +456,7 @@ export default function Calendar() {
                                   (mode === 'bs'
                                       ? digits(bs(day).date) + ' ' + months[bs(day).month]
                                       : enLabel(day).replace(/ \d{4}$/, ''))
-                                : 'Events in ' + monthName}
+                                : 'Events in ' + title}
                         </h2>
                         {day && (
                             <button className={secondaryButton} onClick={() => select('')}>
@@ -503,6 +522,18 @@ export default function Calendar() {
                                                         <ExternalLink aria-hidden="true" className="w-4 h-4" />
                                                     </a>
                                                 ),
+                                            )}
+                                            {e.start && (
+                                                <button
+                                                    className={secondaryButton + ' text-meta'}
+                                                    onClick={() => {
+                                                        setAnchor(e.start);
+                                                        select('');
+                                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                                    }}
+                                                >
+                                                    Show on calendar
+                                                </button>
                                             )}
                                         </p>
                                     )}

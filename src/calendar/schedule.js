@@ -1,11 +1,15 @@
 // Events with exact dates appear on the calendar grid, homepage upcoming list, and .ics feeds.
-// Events with approximate or TBD dates appear in the tentative schedule section on /calendar.
-// `logos` are files in public/partners; `links` open in a new tab unless they start with '/'.
+// Tentative events give `start`/`end` as the likely window; the grid marks them "TBC" and the
+// .ics feeds leave them out. `logos` are files in public/partners; `links` open in a new tab
+// unless they start with '/'. `short` is the optional label for the narrow grid bars.
 export const scheduledPrograms = [];
 
 export const tentativePrograms = [
     {
         id: 'tentative-2027-05-rome-nutrition-week',
+        tentative: true,
+        start: '2027-05-25',
+        end: '2027-05-31',
         timeframe: 'Last Week of May 2027',
         title: 'Rome Nutrition Week',
         organization: 'FAO, IFAD, WFP and UN-Nutrition',
@@ -25,8 +29,12 @@ export const tentativePrograms = [
     },
     {
         id: 'tentative-2027-12-d4n-conference',
+        tentative: true,
+        start: '2027-12-01',
+        end: '2027-12-07',
         timeframe: 'First Week of December 2027',
         title: 'Delivering for Nutrition (D4N) Conference',
+        short: 'D4N Conference',
         organization: 'IFPRI, CGIAR and co-hosts',
         location: 'Kathmandu, Nepal',
         status: 'TBD',
