@@ -523,18 +523,6 @@ export default function Calendar() {
                                                     </a>
                                                 ),
                                             )}
-                                            {e.start && (
-                                                <button
-                                                    className={secondaryButton + ' text-meta'}
-                                                    onClick={() => {
-                                                        setAnchor(e.start);
-                                                        select('');
-                                                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                                                    }}
-                                                >
-                                                    Show on calendar
-                                                </button>
-                                            )}
                                         </p>
                                     )}
                                 </li>
