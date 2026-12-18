@@ -1,0 +1,288 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
+import { months, digits, today, bs, ad, length, range } from './dates';
+import { holidays } from './holidays';
+
+export const button =
+    'inline-flex items-center justify-center px-4 min-h-11 bg-green text-surface font-semibold hover:bg-deep disabled:opacity-50';
+export const link =
+    'inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
+export const input = 'block w-full min-h-11 border border-line-strong bg-surface p-2 mt-1 text-ink';
+export function Program({ event: e }) {
+    return (
+        <article className="border-t border-line py-4 break-words">
+            <h3 className={'font-semibold text-body ' + (e.holiday ? 'text-danger' : 'text-green')}>
+                {e.title}
+            </h3>
+            <p className="my-1">{range(e)}</p>
+            <p className="text-meta text-muted">
+                {e.start}
+                {e.start !== e.end && ' to ' + e.end} ·{' '}
+                {[e.organization, e.location].filter(Boolean).join(' · ')}
+            </p>
+            {e.description && <p className="mt-2 whitespace-pre-line">{e.description}</p>}
+            {e.url && (
+                <a className={link} href={e.url} target="_blank" rel="noopener noreferrer nofollow">
+                    Registration and details ↗
+                </a>
+            )}
+        </article>
+    );
+}
+function usePrograms() {
+    const [items, set] = useState(null);
+    useEffect(() => {
+        fetch('/api/calendar')
+            .then((r) => r.json())
+            .then((data) => set(Array.isArray(data) ? data : false))
+            .catch(() => set(false));
+    }, []);
+    return items;
+}
+function Status({ items }) {
+    if (items === false) return <p role="alert">Programs are temporarily unavailable.</p>;
+    if (!items) return <p>Loading programs…</p>;
+    return null;
+}
+export function Upcoming() {
+    const items = usePrograms();
+    const upcoming = (items || []).filter((e) => e.end >= today()).slice(0, 3);
+    return (
+        <div className="min-w-0">
+            <SubTitle className="mb-4">Upcoming Events</SubTitle>
+            <Status items={items} />
+            {items && !upcoming.length && <p>No upcoming programs announced yet.</p>}
+            {upcoming.map((e) => (
+                <Program key={e.id} event={e} />
+            ))}
+            <div className="flex flex-wrap gap-x-5 mt-3">
+                <Link className={link} to="/calendar">
+                    Nepali calendar →
+                </Link>
+                <Link className={link} to="/calendar/submit">
+                    Submit an event
+                </Link>
+            </div>
+        </div>
+    );
+}
+function Subscribe() {
+    const [copied, setCopied] = useState('');
+    return (
+        <details className="mt-8 border-y border-line py-4">
+            <summary className="cursor-pointer font-semibold text-green">
+                Subscribe in Google Calendar
+            </summary>
+            <p className="my-3">
+                On desktop, open Google Calendar, select + next to Other calendars, then From URL. Paste
+                one address below. Google refreshes subscriptions periodically.
+            </p>
+            {['events', 'all'].map((type) => (
+                <label key={type} className="block mt-3">
+                    {type === 'all' ? 'Programs and major Nepali holidays' : 'Programs only'}
+                    <input
+                        className={input}
+                        readOnly
+                        onFocus={(e) => e.target.select()}
+                        value={window.location.origin + '/api/calendar?feed=' + type}
+                    />
+                    <button
+                        type="button"
+                        className={link}
+                        onClick={async () => {
+                            try {
+                                await navigator.clipboard.writeText(
+                                    window.location.origin + '/api/calendar?feed=' + type,
+                                );
+                                setCopied(type);
+                            } catch {
+                                setCopied('manual');
+                            }
+                        }}
+                    >
+                        {copied === type
+                            ? 'Copied'
+                            : copied === 'manual'
+                              ? 'Select and copy the address above'
+                              : 'Copy calendar address'}
+                    </button>
+                </label>
+            ))}
+        </details>
+    );
+}
+export default function Calendar() {
+    useDocumentTitle('Nepali calendar', 'Upcoming programs and major holidays in Nepal.');
+    const items = usePrograms();
+    const now = today();
+    const [{ year, month }, set] = useState(() => bs(now));
+    const [day, select] = useState('');
+    const [filter, change] = useState('All');
+    const first = ad(year, month),
+        count = length(year, month),
+        last = ad(year, month, count);
+    const list = [...(items || []), ...holidays]
+        .filter(
+            (e) =>
+                e.start <= last &&
+                e.end >= first &&
+                (filter === 'All' || (filter === 'Holidays') === !!e.holiday),
+        )
+        .sort((a, b) => a.start.localeCompare(b.start));
+    const onDay = (iso) => list.filter((e) => e.start <= iso && e.end >= iso);
+    const agenda = day ? onDay(day) : list;
+    const move = (delta) => {
+        set(
+            delta === 0
+                ? bs(now)
+                : { year: year + Math.floor((month + delta) / 12), month: (month + delta + 12) % 12 },
+        );
+        select('');
+    };
+    return (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <SectionTitle as="h1">Nepali calendar</SectionTitle>
+                <Link className={button} to="/calendar/submit">
+                    Submit or manage events
+                </Link>
+            </div>
+            <div className="grid gap-8 mt-8 lg:grid-cols-[3fr_2fr]">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap gap-3 justify-between items-center mb-4">
+                        <div aria-live="polite">
+                            <h2 className="font-serif text-title-sm">
+                                {months[month]} {digits(year)}
+                            </h2>
+                            <p className="text-meta text-muted">
+                                {first} to {last}
+                            </p>
+                        </div>
+                        <div className="flex gap-1">
+                            <button
+                                className={button}
+                                aria-label="Previous month"
+                                disabled={year === 2082 && month === 0}
+                                onClick={() => move(-1)}
+                            >
+                                ‹
+                            </button>
+                            <button className={button} onClick={() => move(0)}>
+                                Today
+                            </button>
+                            <button
+                                className={button}
+                                aria-label="Next month"
+                                disabled={year === 2089 && month === 11}
+                                onClick={() => move(1)}
+                            >
+                                ›
+                            </button>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-7 gap-px bg-line border border-line">
+                        {'आइत सोम मंगल बुध बिही शुक्र शनि'.split(' ').map((d, i) => (
+                            <div
+                                key={d}
+                                className={
+                                    'bg-surface text-center py-2 text-sm ' +
+                                    (i === 6 ? 'text-danger' : '')
+                                }
+                            >
+                                {d}
+                            </div>
+                        ))}
+                        {Array.from({ length: bs(first).day }, (_, i) => (
+                            <div key={i} className="bg-paper" />
+                        ))}
+                        {Array.from({ length: count }, (_, i) => {
+                            const iso = ad(year, month, i + 1),
+                                events = onDay(iso);
+                            const holiday = events.find((e) => e.holiday),
+                                program = events.find((e) => !e.holiday);
+                            return (
+                                <button
+                                    key={iso}
+                                    onClick={() => select(day === iso ? '' : iso)}
+                                    aria-pressed={day === iso}
+                                    aria-current={now === iso ? 'date' : undefined}
+                                    aria-label={
+                                        range({ start: iso, end: iso }) +
+                                        ' ' +
+                                        iso +
+                                        ' ' +
+                                        events.map((e) => e.title).join(', ')
+                                    }
+                                    className={
+                                        'min-w-0 flex flex-col items-center py-2 min-h-[74px] sm:min-h-24 hover:bg-paper ' +
+                                        (day === iso ? 'bg-meadow' : 'bg-surface') +
+                                        (now === iso ? ' ring-2 ring-inset ring-green' : '')
+                                    }
+                                >
+                                    <span
+                                        className={
+                                            'text-xl font-semibold ' +
+                                            (holiday || bs(iso).day === 6 ? 'text-danger' : '')
+                                        }
+                                    >
+                                        {digits(i + 1)}
+                                    </span>
+                                    <span className="text-xs text-muted">{iso.slice(8)}</span>
+                                    <span className="flex gap-1 mt-1">
+                                        {holiday && <span className="w-2 h-2 rounded-full bg-danger" />}
+                                        {program && <span className="w-2 h-2 rounded-full bg-green" />}
+                                    </span>
+                                    <span className="hidden sm:block truncate w-full text-xs px-1 mt-1">
+                                        {holiday?.title.split(' · ')[0] || program?.title}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                        {Array.from({ length: (7 - ((bs(first).day + count) % 7)) % 7 }, (_, i) => (
+                            <div key={'end' + i} className="bg-paper" />
+                        ))}
+                    </div>
+                    <div className="flex gap-4 mt-3 text-meta">
+                        <span className="text-green">● Program</span>
+                        <span className="text-danger">● Holiday</span>
+                        <span>Nepal time</span>
+                    </div>
+                    {year !== 2083 && (
+                        <p className="mt-3">
+                            Holiday dates are available for २०८३ only. Future BS dates are provisional.
+                        </p>
+                    )}
+                </div>
+                <div className="min-w-0">
+                    <div className="flex items-center justify-between mb-3">
+                        <h2 className="font-serif text-sub">
+                            {day ? digits(bs(day).date) + ' ' + months[month] : 'This month'}
+                        </h2>
+                        <select
+                            aria-label="Show"
+                            className="min-h-11 bg-surface border border-line-strong px-2"
+                            value={filter}
+                            onChange={(e) => change(e.target.value)}
+                        >
+                            <option>All</option>
+                            <option>Programs</option>
+                            <option>Holidays</option>
+                        </select>
+                    </div>
+                    {day && (
+                        <button className={link} onClick={() => select('')}>
+                            Show full month
+                        </button>
+                    )}
+                    <Status items={items} />
+                    {agenda.map((e) => (
+                        <Program key={e.id} event={e} />
+                    ))}
+                    {!agenda.length && items && <p>No matching entries.</p>}
+                </div>
+            </div>
+            <Subscribe />
+        </>
+    );
+}

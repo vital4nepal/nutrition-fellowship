@@ -30,6 +30,11 @@ import { d4n, email, emailHref, maintenance, socials } from './data/site';
 // Charts, spreadsheet and PDF code load only when a visitor opens /nutrition-dashboard.
 const Dashboard = lazy(() => import('./dashboard'));
 
+// The calendar code loads only when a visitor reaches the home page list or a calendar page.
+const Calendar = lazy(() => import('./calendar/Calendar'));
+const Upcoming = lazy(() => import('./calendar/Calendar').then((m) => ({ default: m.Upcoming })));
+const Organizer = lazy(() => import('./calendar/Organizer'));
+
 // The chat button loads after the page, so its code and chart data stay out of the main script.
 const Chatbot = lazy(() => import('./components/Chatbot'));
 
@@ -57,23 +62,6 @@ const innerPages = [
     { path: '/aiinnutrition', title: 'Research on AI in nutrition' },
     { path: '/nfn2ndmeetblog', title: '2nd Nutrition Fellowship for Nepal Meet blog' },
     { path: '/nrcinternblog', title: 'Internship at Nutrition Rehabilitation Center' },
-];
-
-const upcomingEvents = [
-    {
-        title: 'Nutrition Data Camps',
-        date: '2025-monthly',
-        description:
-            'Nutrition data camps will be conducted every month ' +
-            'among the students and professionals.',
-    },
-    {
-        title: 'Orientation for students',
-        date: '2025-monthly',
-        description:
-            'Orientation programs on various technical skills ' +
-            'will be conducted among the students.',
-    },
 ];
 
 const announcements = [
@@ -827,7 +815,7 @@ function App() {
                                 padding="pb-12 lg:pb-16"
                                 className="grid gap-10 md:grid-cols-2 md:gap-8"
                             >
-                                <EntryList heading="Upcoming Events" entries={upcomingEvents} />
+                                <Suspense fallback={null}><Upcoming /></Suspense>
                                 <EntryList heading="Announcements" entries={announcements} />
                             </Section>
                             <Thoughts />
@@ -890,6 +878,9 @@ function App() {
                         </Page>
                     }
                 />
+                <Route path="/calendar" element={<Page><Calendar /></Page>} />
+                <Route path="/calendar/submit" element={<Page><Organizer /></Page>} />
+                <Route path="/admin/calendar" element={<Page><Organizer admin /></Page>} />
                 <Route
                     path="/events/:id"
                     element={
