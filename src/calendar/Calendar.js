@@ -198,7 +198,8 @@ export default function Calendar() {
     const last = addDays(first, count - 1);
     subtitle = mode === 'bs' ? first + ' to ' + last : label(first) + ' to ' + label(last);
     const days = Array.from({ length: count }, (_, i) => addDays(first, i));
-    const lead = weekday(first);
+    // Blank cells before day 1. The Nepali week starts on Sunday, the English week on Monday.
+    const lead = mode === 'bs' ? weekday(first) : (weekday(first) + 6) % 7;
     const list = [...mergePrograms(items), ...holidays]
         .filter(
             (e) =>
@@ -287,14 +288,14 @@ export default function Calendar() {
                         </div>
                     </div>
                     <div className="grid grid-cols-7 gap-px bg-line border-2 border-green">
-                        {(mode === 'bs' ? 'आइत सोम मंगल बुध बिही शुक्र शनि' : 'Sun Mon Tue Wed Thu Fri Sat')
+                        {(mode === 'bs' ? 'आइत सोम मंगल बुध बिही शुक्र शनि' : 'Mon Tue Wed Thu Fri Sat Sun')
                             .split(' ')
-                            .map((d, i) => (
+                            .map((d) => (
                                 <div
                                     key={d}
                                     className={
                                         'text-center py-3 text-ui font-semibold text-surface ' +
-                                        (i === 6 ? 'bg-danger' : 'bg-green')
+                                        (d === 'शनि' || d === 'Sat' ? 'bg-danger' : 'bg-green')
                                     }
                                 >
                                     {d}
