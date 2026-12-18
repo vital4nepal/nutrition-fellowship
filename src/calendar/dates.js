@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import NepaliDate from 'nepali-date-converter';
 
 export const months = 'वैशाख जेठ असार साउन भदौ असोज कात्तिक मंसिर पुस माघ फागुन चैत'.split(' ');
@@ -22,5 +23,5 @@ export function label(iso) {
 }
 export const range = (e) =>
     label(e.start) +
-    (e.end !== e.start ? ' to ' + label(e.end) : '') +
+    (e.end !== e.start ? t('dateRangeTo') + label(e.end) : '') +
     (e.from ? ' · ' + e.from + '-' + e.to + ' NPT' : '');

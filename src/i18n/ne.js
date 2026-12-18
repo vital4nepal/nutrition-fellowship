@@ -662,4 +662,13 @@ export default {
     outputPregnantWomenWeighed: "तौल मापन गरिएका गर्भवती महिला",
     chatWithUs: "हामीसँग कुराकानी गर्नुहोस्",
     dateRangeTo: " देखि ",
+    capital: "राजधानी",
+    majorCity: "प्रमुख सहर",
+    provinceBoundary: "प्रदेशको सिमाना",
+    progress: "प्रगति",
+    trackWhaProgress: "सन् २०३० का लागि विश्व स्वास्थ्य सभाले तोकेका पोषण लक्ष्यतर्फको प्रगति हेर्नुहोस्",
+    quarterlyReview: "त्रैमासिक समीक्षा प्रक्रिया:",
+    annualReview: "वार्षिक समीक्षा प्रक्रिया:",
+    whaTargets2025: "WHA का लक्ष्यहरू (सन् २०२५ सम्ममा):",
+    sdgTargets2030: "दिगो विकास लक्ष्यहरू (सन् २०३० सम्ममा):",
 };

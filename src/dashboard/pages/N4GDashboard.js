@@ -334,7 +334,7 @@ const N4GDashboard = () => {
               <p>
                 Nepal has aligned its N4G commitments with the World Health Assembly (WHA) global nutrition targets for 2025 and the Sustainable Development Goals (SDGs) for 2030. These international frameworks provide benchmarks for measuring progress and ensuring alignment with global nutrition priorities.
               </p>
-              <h3 className="font-sans text-base font-semibold">WHA Targets (by 2025):</h3>
+              <h3 className="font-sans text-base font-semibold">{t('whaTargets2025')}</h3>
               <ul className="list-disc space-y-1 pl-5 marker:text-green">
                 <li>40% reduction in the number of children under 5 who are stunted</li>
                 <li>50% reduction of anemia in women of reproductive age</li>
@@ -343,7 +343,7 @@ const N4GDashboard = () => {
                 <li>Increase the rate of exclusive breastfeeding in the first 6 months to at least 50%</li>
                 <li>Reduce and maintain childhood wasting to less than 5%</li>
               </ul>
-              <h3 className="font-sans text-base font-semibold">SDG Targets (by 2030):</h3>
+              <h3 className="font-sans text-base font-semibold">{t('sdgTargets2030')}</h3>
               <ul className="list-disc space-y-1 pl-5 marker:text-green">
                 <li>SDG 2.1: End hunger and ensure access to safe, nutritious and sufficient food</li>
                 <li>SDG 2.2: End all forms of malnutrition, including stunting and wasting in children under 5</li>
@@ -367,14 +367,14 @@ const N4GDashboard = () => {
               <p>
                 The review process for N4G commitments follows a structured approach to ensure accuracy, transparency, and accountability in tracking progress. The process involves multiple stakeholders and occurs on a quarterly and annual basis.
               </p>
-              <h3 className="font-sans text-base font-semibold">Quarterly Review Process:</h3>
+              <h3 className="font-sans text-base font-semibold">{t('quarterlyReview')}</h3>
               <ol className="list-decimal space-y-2 pl-5 marker:text-green">
                 <li><span className="font-medium">Data Collection:</span> Implementing ministries and partners submit progress reports using standardized templates</li>
                 <li><span className="font-medium">Data Verification:</span> Technical committee validates submitted data against established indicators</li>
                 <li><span className="font-medium">Progress Assessment:</span> Status of each commitment is evaluated as "Met," "On Track," or "Not Met"</li>
                 <li><span className="font-medium">Dashboard Update:</span> Verified data is uploaded to this dashboard for public access</li>
               </ol>
-              <h3 className="font-sans text-base font-semibold">Annual Review Process:</h3>
+              <h3 className="font-sans text-base font-semibold">{t('annualReview')}</h3>
               <ol className="list-decimal space-y-2 pl-5 marker:text-green">
                 <li><span className="font-medium">Comprehensive Analysis:</span> In-depth review of all commitments and their impact</li>
                 <li><span className="font-medium">Stakeholder Consultation:</span> Multi-sectoral meeting to discuss challenges and solutions</li>
@@ -569,7 +569,7 @@ const N4GDashboard = () => {
                             </span>
                           )}
                           <span className="mt-3 flex justify-between text-sm text-muted">
-                            <span>Progress</span>
+                            <span>{t('progress')}</span>
                             <span>{progress}%</span>
                           </span>
                           <span className="mt-1 flex h-3 w-full border border-line bg-paper">

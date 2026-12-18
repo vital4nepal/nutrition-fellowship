@@ -271,7 +271,7 @@ const Profile = () => {
         </Panel>
 
         <Panel title={t('whaTargetProfiles')}>
-          <p className="mb-6 text-muted">Track progress towards World Health Assembly nutrition targets for 2030</p>
+          <p className="mb-6 text-muted">{t('trackWhaProgress')}</p>
           <Tabs value={activeWhaTab} onValueChange={setActiveWhaTab}>
             <TabsList aria-label={t('indicator')}>
               {tabs.map((tab) => (

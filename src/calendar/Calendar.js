@@ -46,7 +46,7 @@ export function Program({ event: e }) {
             </h3>
             <p className="my-1">{e.tentative ? e.timeframe + ' · dates to be confirmed' : range(e)}</p>
             <p className="text-meta text-muted">
-                {!e.tentative && e.start + (e.start !== e.end ? ' to ' + e.end : '') + ' · '}
+                {!e.tentative && e.start + (e.start !== e.end ? t('dateRangeTo') + e.end : '') + ' · '}
                 {[e.organization, e.location].filter(Boolean).join(' · ')}
             </p>
             {e.description && <p className="mt-2 whitespace-pre-line">{e.description}</p>}
@@ -233,7 +233,7 @@ export default function Calendar() {
         title = monthName + ' ' + y;
     }
     const last = addDays(first, count - 1);
-    subtitle = mode === 'bs' ? first + ' to ' + last : label(first) + ' to ' + label(last);
+    subtitle = mode === 'bs' ? first + t('dateRangeTo') + last : label(first) + t('dateRangeTo') + label(last);
     const days = Array.from({ length: count }, (_, i) => addDays(first, i));
     // Blank cells before day 1. The Nepali week starts on Sunday, the English week on Monday.
     const lead = mode === 'bs' ? weekday(first) : (weekday(first) + 6) % 7;

@@ -659,4 +659,13 @@ export default {
     outputPregnantWomenWeighed: "Pregnant women weighed",
     chatWithUs: "Chat with Us",
     dateRangeTo: " to ",
+    capital: "Capital",
+    majorCity: "Major City",
+    provinceBoundary: "Province Boundary",
+    progress: "Progress",
+    trackWhaProgress: "Track progress towards World Health Assembly nutrition targets for 2030",
+    quarterlyReview: "Quarterly Review Process:",
+    annualReview: "Annual Review Process:",
+    whaTargets2025: "WHA Targets (by 2025):",
+    sdgTargets2030: "SDG Targets (by 2030):",
 };
