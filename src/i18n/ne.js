@@ -661,4 +661,5 @@ export default {
     outputPregnancyCounseling: "गर्भवतीलाई पोषण परामर्श",
     outputPregnantWomenWeighed: "तौल लिइएका गर्भवती",
     chatWithUs: "हामीसँग कुराकानी गर्नुहोस्",
+    dateRangeTo: " देखि ",
 };

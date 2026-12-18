@@ -658,4 +658,5 @@ export default {
     outputPregnancyCounseling: "Nutrition counseling (pregnant)",
     outputPregnantWomenWeighed: "Pregnant women weighed",
     chatWithUs: "Chat with Us",
+    dateRangeTo: " to ",
 };

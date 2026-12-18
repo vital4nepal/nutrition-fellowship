@@ -23,7 +23,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
         const end = day(e.end) + ' ' + name(month(e.end));
         if (e.start === e.end) return end;
         const suffix = month(e.start) === month(e.end) ? '' : ' ' + name(month(e.start));
-        return day(e.start) + suffix + ' to ' + end;
+        return day(e.start) + suffix + t('dateRangeTo') + end;
     }
 
     return (
