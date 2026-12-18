@@ -5,6 +5,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
+import { scheduledPrograms, tentativePrograms } from './schedule';
 
 export const button =
     'inline-flex items-center justify-center px-4 min-h-11 bg-green text-surface font-semibold hover:bg-deep disabled:opacity-50';
@@ -44,6 +45,7 @@ function EventRow({ event: e }) {
         e.end !== e.start && 'to ' + label(e.end),
         e.from && e.from + '-' + e.to + ' NPT',
         e.start,
+        e.status,
         e.organization,
         e.location,
     ].filter(Boolean);
@@ -71,24 +73,32 @@ function EventRow({ event: e }) {
         </li>
     );
 }
+function mergePrograms(items) {
+    const byId = new Map(scheduledPrograms.map((e) => [e.id, e]));
+    for (const e of items || []) byId.set(e.id, e);
+    return [...byId.values()].sort((a, b) => a.start.localeCompare(b.start));
+}
 function usePrograms() {
     const [items, set] = useState(null);
     useEffect(() => {
         fetch('/api/calendar')
-            .then((r) => r.json())
+            .then((r) => (r.ok ? r.json() : false))
             .then((data) => set(Array.isArray(data) ? data : false))
             .catch(() => set(false));
     }, []);
     return items;
 }
 function Status({ items }) {
-    if (items === false) return <p role="alert">Programs are temporarily unavailable.</p>;
-    if (!items) return <p>Loading programs…</p>;
+    if (items === false && !scheduledPrograms.length)
+        return <p role="alert">Programs are temporarily unavailable.</p>;
+    if (!items && !scheduledPrograms.length) return <p>Loading programs…</p>;
     return null;
 }
 export function Upcoming() {
     const items = usePrograms();
-    const upcoming = (items || []).filter((e) => e.end >= today()).slice(0, 3);
+    const upcoming = mergePrograms(items)
+        .filter((e) => e.end >= today())
+        .slice(0, 3);
     return (
         <div className="min-w-0">
             <SubTitle className="mb-4">Upcoming Events</SubTitle>
@@ -163,7 +173,7 @@ export default function Calendar() {
     const first = ad(year, month),
         count = length(year, month),
         last = ad(year, month, count);
-    const list = [...(items || []), ...holidays]
+    const list = [...mergePrograms(items), ...holidays]
         .filter(
             (e) =>
                 e.start <= last &&
@@ -256,7 +266,7 @@ export default function Calendar() {
                                         events.map((e) => e.title).join(', ')
                                     }
                                     className={
-                                        'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 lg:min-h-32hover:bg-paper ' +
+                                        'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 lg:min-h-32 hover:bg-paper ' +
                                         (day === iso
                                             ? 'bg-meadow'
                                             : holiday
@@ -356,8 +366,37 @@ export default function Calendar() {
                             <EventRow key={e.id} event={e} />
                         ))}
                     </ul>
-                    {!agenda.length && items && <p>No matching entries.</p>}
+                    {!agenda.length && items !== null && <p>No matching entries.</p>}
                 </div>
+                {filter !== 'Holidays' && tentativePrograms.length > 0 && (
+                    <div className="min-w-0 mt-12">
+                        <h2 className="font-serif text-title-sm mb-4">
+                            Upcoming 2026–2027 (dates to be confirmed)
+                        </h2>
+                        <ul className="lg:columns-2 gap-x-12">
+                            {tentativePrograms.map((e) => (
+                                <li
+                                    key={e.id}
+                                    className="border-t border-line py-3 break-inside-avoid break-words"
+                                >
+                                    <p className="text-meta font-semibold text-green">
+                                        {e.timeframe}
+                                        {e.status ? ' · ' + e.status : ''}
+                                    </p>
+                                    <h3 className="font-semibold text-ink mt-0.5">{e.title}</h3>
+                                    <p className="text-meta text-muted">
+                                        {[e.organization, e.location].filter(Boolean).join(' · ')}
+                                    </p>
+                                    {e.description && (
+                                        <p className="text-meta mt-1 whitespace-pre-line">
+                                            {e.description}
+                                        </p>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
             </div>
             <Subscribe />
         </>

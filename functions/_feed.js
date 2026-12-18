@@ -1,5 +1,6 @@
 import { range } from '../src/calendar/dates.js';
 import { holidays } from '../src/calendar/holidays.js';
+import { scheduledPrograms } from '../src/calendar/schedule.js';
 
 const stamp = (date) => date.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
 const time = (day, hour) => stamp(new Date(day + 'T' + hour + ':00+05:45'));
@@ -30,7 +31,10 @@ export function feed(events, includeHolidays) {
         'PRODID:-//Nutrition Fellowship//Nepal//EN',
         'X-WR-CALNAME:Nutrition Fellowship' + (includeHolidays ? ' + Nepal holidays' : ''),
     ];
-    for (const e of includeHolidays ? events.concat(holidays) : events) {
+    const byId = new Map(scheduledPrograms.map((e) => [e.id, e]));
+    for (const e of events) byId.set(e.id, e);
+    const merged = [...byId.values()];
+    for (const e of includeHolidays ? merged.concat(holidays) : merged) {
         const dates = e.from
             ? ['DTSTART:' + time(e.start, e.from), 'DTEND:' + time(e.end, e.to)]
             : [
