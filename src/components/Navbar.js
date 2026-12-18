@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { navLinks as links } from '../data/site';
+import { LanguageSwitch } from './language';
 
 const sectionOf = (href) => href.split('#')[1];
 
@@ -202,7 +203,7 @@ const Navbar = () => {
             data-section="nav"
             aria-label="Main"
             onBlur={closeWhenFocusLeaves}
-            className="ml-auto lg:flex lg:flex-1 lg:justify-end"
+            className="ml-auto flex items-center lg:flex-1 lg:justify-end"
         >
             <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
                 {links.map((link) => (
@@ -232,6 +233,8 @@ const Navbar = () => {
                     </li>
                 ))}
             </ul>
+
+            <LanguageSwitch className="ml-5 xl:ml-7 max-lg:ml-0 max-lg:mr-2" />
 
             <button
                 ref={toggleRef}

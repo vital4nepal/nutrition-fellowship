@@ -8,6 +8,10 @@ import { holidays } from './holidays';
 import { scheduledPrograms, tentativePrograms } from './schedule';
 
 import YearSummary from './YearSummary';
+import { useLanguage } from '../components/language';
+
+// National events take place in Nepal; holidays count as national. Everything else is global.
+const national = (e) => !!e.holiday || /nepal/i.test(e.location || '');
 
 function preference(key, fallback) {
     try {
@@ -207,10 +211,11 @@ export default function Calendar() {
         setAnchor(iso);
         select('');
     };
-    // English is the default. नेपाली only when the visitor picked it before.
-    const [mode, setMode] = useState(() => (preference('calendar-mode') === 'bs' ? 'bs' : 'ad'));
+    // English is the default. The navbar switch sets नेपाली.
+    const mode = useLanguage();
     const [day, select] = useState('');
     const [filter, change] = useState('All');
+    const [scope, setScope] = useState('All');
     const [opened, open] = useState('');
     let first, count, monthName, title, subtitle;
     if (mode === 'bs') {
@@ -240,7 +245,8 @@ export default function Calendar() {
                 (summary
                     ? e.start < yearStart(year + 1) && e.end >= yearStart(year)
                     : e.start <= last && e.end >= first) &&
-                (filter === 'All' || (filter === 'Holidays') === !!e.holiday),
+                (filter === 'All' || (filter === 'Holidays') === !!e.holiday) &&
+                (scope === 'All' || (scope === 'National') === national(e)),
         )
         .sort((a, b) => a.start.localeCompare(b.start));
     const onDay = (iso) => list.filter((e) => e.start <= iso && e.end >= iso);
@@ -257,13 +263,21 @@ export default function Calendar() {
         }
         select('');
     };
-    const switchMode = (next) => {
-        setMode(next);
-        remember('calendar-mode', next);
-        // Keep the picked day, else today when it is on screen, else the middle of the month.
-        setAnchor(summary ? anchor : day || (now >= first && now <= last ? now : addDays(first, 14)));
+    // When the language changes, keep the picked day, else today when it was on screen, else the
+    // middle of the month that was on screen.
+    const shown = useRef({ mode, first, last });
+    useEffect(() => {
+        const before = shown.current;
+        shown.current = { mode, first, last };
+        if (before.mode === mode || summary) return;
+        setAnchor(day || (now >= before.first && now <= before.last ? now : addDays(before.first, 14)));
         select('');
-    };
+        // Only a language change moves the anchor.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mode]);
+    useEffect(() => {
+        if (shown.current.mode === mode) shown.current = { mode, first, last };
+    });
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -274,21 +288,46 @@ export default function Calendar() {
             </div>
             <div className="mt-8">
                 <div className="min-w-0">
-                    <div className="flex flex-wrap gap-3 justify-between items-end mb-5">
-                        <div role="group" aria-label="View" className="flex w-full sm:w-auto">
-                            {['Summary', 'Calendar'].map((view) => (
-                                <button
-                                    key={view}
-                                    aria-pressed={summary === (view === 'Summary')}
-                                    className={
-                                        'flex-1 border border-green ' +
-                                        (summary === (view === 'Summary') ? button : secondaryButton)
-                                    }
-                                    onClick={() => show(view)}
-                                >
-                                    {view}
-                                </button>
-                            ))}
+                    {/* One row: view switch and the year or month on the left, filter, calendar type and paging on the right. */}
+                    <div className="flex flex-wrap gap-x-6 gap-y-3 justify-between items-center mb-5">
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                            <div role="group" aria-label="View" className="flex">
+                                {['Summary', 'Calendar'].map((view) => (
+                                    <button
+                                        key={view}
+                                        aria-pressed={summary === (view === 'Summary')}
+                                        className={
+                                            'flex-1 border border-green ' +
+                                            (summary === (view === 'Summary') ? button : secondaryButton)
+                                        }
+                                        onClick={() => show(view)}
+                                    >
+                                        {view}
+                                    </button>
+                                ))}
+                            </div>
+                            <div role="group" aria-label="Scope" className="flex border border-green">
+                                {['All', 'National', 'Global'].map((value) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-pressed={scope === value}
+                                        onClick={() => setScope(value)}
+                                        className={
+                                            'min-h-11 px-4 font-semibold ' +
+                                            (scope === value ? 'bg-green text-surface' : 'text-green hover:bg-paper')
+                                        }
+                                    >
+                                        {value}
+                                    </button>
+                                ))}
+                            </div>
+                            <div aria-live="polite">
+                                <h2 className="font-serif text-3xl text-green">
+                                    {summary ? (nepali ? digits(year) + ' BS' : year + ' AD') : title}
+                                </h2>
+                                {!summary && <p className="text-meta text-muted">{subtitle}</p>}
+                            </div>
                         </div>
                         <div className="flex flex-wrap gap-3">
                             <Select.Root value={filter} onValueChange={change}>
@@ -331,55 +370,27 @@ export default function Calendar() {
                                     </Select.Content>
                                 </Select.Portal>
                             </Select.Root>
-                            <div role="group" aria-label="Calendar type" className="flex border border-green">
-                                {[
-                                    ['bs', 'नेपाली'],
-                                    ['ad', 'English'],
-                                ].map(([value, text]) => (
-                                    <button
-                                        key={value}
-                                        aria-pressed={mode === value}
-                                        onClick={() => switchMode(value)}
-                                        className={
-                                            'min-h-11 px-4 font-semibold ' +
-                                            (mode === value
-                                                ? 'bg-green text-surface'
-                                                : 'text-green hover:bg-paper')
-                                        }
-                                    >
-                                        {text}
-                                    </button>
-                                ))}
+                            <div className="flex gap-1">
+                                <button
+                                    className={button}
+                                    aria-label={summary ? 'Previous year' : 'Previous month'}
+                                    disabled={summary ? year <= (nepali ? 2082 : 2025) : first <= ad(2082, 0)}
+                                    onClick={() => move(-1)}
+                                >
+                                    ‹
+                                </button>
+                                <button className={button} onClick={() => move(0)}>
+                                    Today
+                                </button>
+                                <button
+                                    className={button}
+                                    aria-label={summary ? 'Next year' : 'Next month'}
+                                    disabled={summary ? year >= (nepali ? 2089 : 2033) : last >= ad(2089, 11)}
+                                    onClick={() => move(1)}
+                                >
+                                    ›
+                                </button>
                             </div>
-                        </div>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div aria-live="polite">
-                            <h2 className="font-serif text-3xl text-green">
-                                {summary ? (nepali ? digits(year) + ' BS' : year + ' AD') : title}
-                            </h2>
-                            {!summary && <p className="text-meta text-muted">{subtitle}</p>}
-                        </div>
-                        <div className="flex gap-1">
-                            <button
-                                className={button}
-                                aria-label={summary ? 'Previous year' : 'Previous month'}
-                                disabled={summary ? year <= (nepali ? 2082 : 2025) : first <= ad(2082, 0)}
-                                onClick={() => move(-1)}
-                            >
-                                ‹
-                            </button>
-                            <button className={button} onClick={() => move(0)}>
-                                Today
-                            </button>
-                            <button
-                                className={button}
-                                aria-label={summary ? 'Next year' : 'Next month'}
-                                disabled={summary ? year >= (nepali ? 2089 : 2033) : last >= ad(2089, 11)}
-                                onClick={() => move(1)}
-                            >
-                                ›
-                            </button>
                         </div>
                     </div>
                     {summary ? (
