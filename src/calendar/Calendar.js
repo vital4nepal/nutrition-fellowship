@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
-import { months, digits, today, bs, ad, length, range } from './dates';
+import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
 
 export const button =
@@ -32,6 +32,41 @@ export function Program({ event: e }) {
                 </a>
             )}
         </article>
+    );
+}
+// One compact row in the calendar page list: the BS day on the left, the details on the right.
+function EventRow({ event: e }) {
+    const { date, month } = bs(e.start);
+    const tone = e.holiday ? 'text-danger' : 'text-green';
+    const meta = [
+        e.end !== e.start && 'to ' + label(e.end),
+        e.from && e.from + '-' + e.to + ' NPT',
+        e.start,
+        e.organization,
+        e.location,
+    ].filter(Boolean);
+    return (
+        <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-3 break-inside-avoid break-words">
+            <div className={'text-center ' + tone}>
+                <div className="text-2xl font-semibold leading-tight">{digits(date)}</div>
+                <div className="text-meta">{months[month]}</div>
+            </div>
+            <div className="min-w-0">
+                <h3 className={'font-semibold ' + tone}>{e.title}</h3>
+                <p className="text-meta text-muted">{meta.join(' · ')}</p>
+                {e.description && <p className="text-meta mt-1 whitespace-pre-line">{e.description}</p>}
+                {e.url && (
+                    <a
+                        className="text-meta font-semibold text-green underline underline-offset-4"
+                        href={e.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                    >
+                        Registration and details ↗
+                    </a>
+                )}
+            </div>
+        </li>
     );
 }
 function usePrograms() {
@@ -291,11 +326,11 @@ export default function Calendar() {
                         </select>
                     </div>
                     <Status items={items} />
-                    <div className="grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
+                    <ul className="lg:columns-2 gap-x-12">
                         {agenda.map((e) => (
-                            <Program key={e.id} event={e} />
+                            <EventRow key={e.id} event={e} />
                         ))}
-                    </div>
+                    </ul>
                     {!agenda.length && items && <p>No matching entries.</p>}
                 </div>
             </div>
