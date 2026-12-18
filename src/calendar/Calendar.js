@@ -7,6 +7,24 @@ import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
 import { scheduledPrograms, tentativePrograms } from './schedule';
 
+import YearSummary from './YearSummary';
+
+function preference(key, fallback) {
+    try {
+        return localStorage.getItem(key) || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function remember(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Storage may be disabled.
+    }
+}
+
 export const button =
     'inline-flex items-center justify-center px-4 min-h-11 bg-green text-surface font-semibold hover:bg-deep disabled:opacity-50';
 export const secondaryButton =
@@ -55,10 +73,9 @@ function EventRow({ event: e, mode = 'bs' }) {
                   mode === 'ad' ? label(e.start) : e.start,
                   e.status,
               ]
-    ).concat([
-        e.organization,
-        e.location,
-    ]).filter(Boolean);
+    )
+        .concat([e.organization, e.location])
+        .filter(Boolean);
     return (
         <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-3 break-inside-avoid break-words">
             <div className={'text-center ' + tone}>
@@ -180,9 +197,18 @@ export default function Calendar() {
     const items = usePrograms();
     const now = today();
     // anchor is any AD date inside the month on screen; both views read their month from it.
-    const [anchor, setAnchor] = useState(now);
+    const [summary, setSummary] = useState(() => preference('calendar-view') !== 'Calendar');
+    const [picked, setAnchor] = useState('');
+    const programs = mergePrograms(items);
+    const anchor = picked || (summary && programs.find((e) => e.end >= now)?.start) || now;
+    const show = (view, iso = anchor) => {
+        setSummary(view === 'Summary');
+        remember('calendar-view', view);
+        setAnchor(iso);
+        select('');
+    };
     // English is the default. नेपाली only when the visitor picked it before.
-    const [mode, setMode] = useState(() => (localStorage.getItem('calendar-mode') === 'bs' ? 'bs' : 'ad'));
+    const [mode, setMode] = useState(() => (preference('calendar-mode') === 'bs' ? 'bs' : 'ad'));
     const [day, select] = useState('');
     const [filter, change] = useState('All');
     const [opened, open] = useState('');
@@ -205,11 +231,15 @@ export default function Calendar() {
     const days = Array.from({ length: count }, (_, i) => addDays(first, i));
     // Blank cells before day 1. The Nepali week starts on Sunday, the English week on Monday.
     const lead = mode === 'bs' ? weekday(first) : (weekday(first) + 6) % 7;
-    const list = [...mergePrograms(items), ...holidays]
+    const nepali = mode === 'bs';
+    const year = nepali ? bs(anchor).year : Number(anchor.slice(0, 4));
+    const yearStart = (y) => (nepali ? ad(y, 0) : y + '-01-01');
+    const list = [...programs, ...holidays]
         .filter(
             (e) =>
-                e.start <= last &&
-                e.end >= first &&
+                (summary
+                    ? e.start < yearStart(year + 1) && e.end >= yearStart(year)
+                    : e.start <= last && e.end >= first) &&
                 (filter === 'All' || (filter === 'Holidays') === !!e.holiday),
         )
         .sort((a, b) => a.start.localeCompare(b.start));
@@ -217,6 +247,7 @@ export default function Calendar() {
     const agenda = day ? onDay(day) : list;
     const move = (delta) => {
         if (delta === 0) setAnchor(now);
+        else if (summary) setAnchor(yearStart(year + delta));
         else if (mode === 'bs') {
             const { year, month } = bs(first);
             setAnchor(ad(year + Math.floor((month + delta) / 12), (month + delta + 12) % 12));
@@ -228,9 +259,9 @@ export default function Calendar() {
     };
     const switchMode = (next) => {
         setMode(next);
-        localStorage.setItem('calendar-mode', next);
+        remember('calendar-mode', next);
         // Keep the picked day, else today when it is on screen, else the middle of the month.
-        setAnchor(day || (now >= first && now <= last ? now : addDays(first, 14)));
+        setAnchor(summary ? anchor : day || (now >= first && now <= last ? now : addDays(first, 14)));
         select('');
     };
     return (
@@ -244,15 +275,26 @@ export default function Calendar() {
             <div className="mt-8">
                 <div className="min-w-0">
                     <div className="flex flex-wrap gap-3 justify-between items-end mb-5">
-                        <div aria-live="polite">
-                            <h2 className="font-serif text-display text-green">{title}</h2>
-                            <p className="text-meta text-muted">{subtitle}</p>
+                        <div role="group" aria-label="View" className="flex w-full sm:w-auto">
+                            {['Summary', 'Calendar'].map((view) => (
+                                <button
+                                    key={view}
+                                    aria-pressed={summary === (view === 'Summary')}
+                                    className={
+                                        'flex-1 border border-green ' +
+                                        (summary === (view === 'Summary') ? button : secondaryButton)
+                                    }
+                                    onClick={() => show(view)}
+                                >
+                                    {view}
+                                </button>
+                            ))}
                         </div>
                         <div className="flex flex-wrap gap-3">
                             <Select.Root value={filter} onValueChange={change}>
                                 <Select.Trigger
                                     aria-label="Show on the calendar"
-                                    className="inline-flex min-h-11 min-w-40 items-center justify-between gap-3 border border-green bg-surface px-4 font-semibold text-green outline-none hover:bg-paper focus-visible:ring-2 focus-visible:ring-green"
+                                    className="inline-flex min-h-11 min-w-36 items-center justify-between gap-3 border border-green bg-surface px-4 font-semibold text-green outline-none hover:bg-paper focus-visible:ring-2 focus-visible:ring-green"
                                 >
                                     <Select.Value />
                                     <Select.Icon>
@@ -279,7 +321,9 @@ export default function Calendar() {
                                                     <Select.ItemIndicator className="absolute left-3">
                                                         <Check size={16} aria-hidden="true" />
                                                     </Select.ItemIndicator>
-                                                    {dot && <span className={'w-2 h-2 rounded-full ' + dot} />}
+                                                    {dot && (
+                                                        <span className={'w-2 h-2 rounded-full ' + dot} />
+                                                    )}
                                                     <Select.ItemText>{text}</Select.ItemText>
                                                 </Select.Item>
                                             ))}
@@ -307,228 +351,296 @@ export default function Calendar() {
                                     </button>
                                 ))}
                             </div>
-                            <div className="flex gap-1">
-                                <button
-                                    className={button}
-                                    aria-label="Previous month"
-                                    disabled={first <= ad(2082, 0)}
-                                    onClick={() => move(-1)}
-                                >
-                                    ‹
-                                </button>
-                                <button className={button} onClick={() => move(0)}>
-                                    Today
-                                </button>
-                                <button
-                                    className={button}
-                                    aria-label="Next month"
-                                    disabled={last >= ad(2089, 11)}
-                                    onClick={() => move(1)}
-                                >
-                                    ›
-                                </button>
-                            </div>
                         </div>
                     </div>
-                    <div className="grid grid-cols-7 gap-px bg-line border-2 border-green">
-                        {(mode === 'bs' ? 'आइत सोम मंगल बुध बिही शुक्र शनि' : 'Mon Tue Wed Thu Fri Sat Sun')
-                            .split(' ')
-                            .map((d) => (
-                                <div
-                                    key={d}
-                                    className={
-                                        'text-center py-3 text-ui font-semibold text-surface ' +
-                                        (d === 'शनि' || d === 'Sat' ? 'bg-danger' : 'bg-green')
-                                    }
-                                >
-                                    {d}
-                                </div>
-                            ))}
-                        {Array.from({ length: lead }, (_, i) => (
-                            <div key={i} className="bg-paper" />
-                        ))}
-                        {days.map((iso) => {
-                            const events = onDay(iso),
-                                nepali = bs(iso);
-                            const holiday = events.find((e) => e.holiday),
-                                // A confirmed program wins the one bar over a tentative window.
-                                program =
-                                    events.find((e) => !e.holiday && !e.tentative) ||
-                                    events.find((e) => !e.holiday);
-                            return (
-                                <button
-                                    key={iso}
-                                    onClick={() => {
-                                        if (events.length) {
-                                            select(iso);
-                                            open(iso);
-                                        } else select(day === iso ? '' : iso);
-                                    }}
-                                    aria-haspopup={events.length ? 'dialog' : undefined}
-                                    aria-pressed={day === iso}
-                                    aria-current={now === iso ? 'date' : undefined}
-                                    aria-label={
-                                        range({ start: iso, end: iso }) +
-                                        ' ' +
-                                        iso +
-                                        ' ' +
-                                        events.map((e) => e.title).join(', ')
-                                    }
-                                    className={
-                                        'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 lg:min-h-32 hover:bg-paper ' +
-                                        (day === iso
-                                            ? 'bg-meadow'
-                                            : holiday
-                                              ? 'bg-[#FBECEA]'
-                                              : 'bg-surface') +
-                                        (now === iso ? ' ring-[3px] ring-inset ring-green' : '')
-                                    }
-                                >
-                                    <span
-                                        className={
-                                            'text-2xl sm:text-[1.75rem] leading-tight font-semibold ' +
-                                            (holiday || weekday(iso) === 6 ? 'text-danger' : '')
-                                        }
-                                    >
-                                        {mode === 'bs' ? digits(nepali.date) : Number(iso.slice(8))}
-                                    </span>
-                                    <span className="text-xs text-muted">
-                                        {mode === 'bs'
-                                            ? iso.slice(8)
-                                            : digits(nepali.date) +
-                                              (nepali.date === 1 ? ' ' + months[nepali.month] : '')}
-                                    </span>
-                                    {/* Phone: dots, the cells are too narrow for text. Wider: a tinted bar per event. */}
-                                    <span className="flex gap-1 mt-1 sm:hidden">
-                                        {holiday && <span className="w-2 h-2 rounded-full bg-danger" />}
-                                        {program && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div aria-live="polite">
+                            <h2 className="font-serif text-3xl text-green">
+                                {summary ? (nepali ? digits(year) + ' BS' : year + ' AD') : title}
+                            </h2>
+                            {!summary && <p className="text-meta text-muted">{subtitle}</p>}
+                        </div>
+                        <div className="flex gap-1">
+                            <button
+                                className={button}
+                                aria-label={summary ? 'Previous year' : 'Previous month'}
+                                disabled={summary ? year <= (nepali ? 2082 : 2025) : first <= ad(2082, 0)}
+                                onClick={() => move(-1)}
+                            >
+                                ‹
+                            </button>
+                            <button className={button} onClick={() => move(0)}>
+                                Today
+                            </button>
+                            <button
+                                className={button}
+                                aria-label={summary ? 'Next year' : 'Next month'}
+                                disabled={summary ? year >= (nepali ? 2089 : 2033) : last >= ad(2089, 11)}
+                                onClick={() => move(1)}
+                            >
+                                ›
+                            </button>
+                        </div>
+                    </div>
+                    {summary ? (
+                        <YearSummary
+                            events={list}
+                            names={nepali ? months : enMonths}
+                            nepali={nepali}
+                            first={yearStart(year)}
+                            filter={filter}
+                            jump={(iso) => {
+                                show('Calendar', iso);
+                                window.scrollTo(0, 0);
+                            }}
+                        />
+                    ) : (
+                        <>
+                            <div className="grid grid-cols-7 gap-px bg-line border-2 border-green">
+                                {(mode === 'bs'
+                                    ? 'आइत सोम मंगल बुध बिही शुक्र शनि'
+                                    : 'Mon Tue Wed Thu Fri Sat Sun'
+                                )
+                                    .split(' ')
+                                    .map((d) => (
+                                        <div
+                                            key={d}
+                                            className={
+                                                'text-center py-3 text-ui font-semibold text-surface ' +
+                                                (d === 'शनि' || d === 'Sat' ? 'bg-danger' : 'bg-green')
+                                            }
+                                        >
+                                            {d}
+                                        </div>
+                                    ))}
+                                {Array.from({ length: lead }, (_, i) => (
+                                    <div key={i} className="bg-paper" />
+                                ))}
+                                {days.map((iso) => {
+                                    const events = onDay(iso),
+                                        nepali = bs(iso);
+                                    const holiday = events.find((e) => e.holiday),
+                                        // The phone indicator prioritizes confirmed programs.
+                                        program =
+                                            events.find((e) => !e.holiday && !e.tentative) ||
+                                            events.find((e) => !e.holiday);
+                                    return (
+                                        <button
+                                            key={iso}
+                                            onClick={() => {
+                                                if (events.length) {
+                                                    select(iso);
+                                                    open(iso);
+                                                } else select(day === iso ? '' : iso);
+                                            }}
+                                            aria-haspopup={events.length ? 'dialog' : undefined}
+                                            aria-pressed={day === iso}
+                                            aria-current={now === iso ? 'date' : undefined}
+                                            aria-label={
+                                                range({ start: iso, end: iso }) +
+                                                ' ' +
+                                                iso +
+                                                ' ' +
+                                                events.map((e) => e.title).join(', ')
+                                            }
+                                            className={
+                                                'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 lg:min-h-32 hover:bg-paper ' +
+                                                (day === iso
+                                                    ? 'bg-meadow'
+                                                    : holiday
+                                                      ? 'bg-[#FBECEA]'
+                                                      : 'bg-surface') +
+                                                (now === iso ? ' ring-[3px] ring-inset ring-green' : '')
+                                            }
+                                        >
                                             <span
                                                 className={
-                                                    'w-2 h-2 rounded-full ' +
-                                                    (program.tentative ? 'border-2 border-green' : 'bg-green')
-                                                }
-                                            />
-                                        )}
-                                    </span>
-                                    <span className="hidden sm:flex flex-col gap-1 w-full px-1.5 mt-2">
-                                        {[holiday, program].filter(Boolean).map((e) => (
-                                            <span
-                                                key={e.id}
-                                                className={
-                                                    'block truncate border-l-4 px-2 py-1 text-left text-[0.8125rem] font-semibold ' +
-                                                    (e.holiday
-                                                        ? 'border-danger bg-[#FBE3E0] text-danger'
-                                                        : e.tentative
-                                                          ? 'border border-dashed border-green bg-surface text-deep'
-                                                          : 'border-green bg-[#E2EEDA] text-deep')
+                                                    'text-2xl sm:text-[1.75rem] leading-tight font-semibold ' +
+                                                    (holiday || weekday(iso) === 6 ? 'text-danger' : '')
                                                 }
                                             >
-                                                {e.holiday
-                                                    ? e.title.split(' · ')[0]
-                                                    : (e.tentative ? 'TBC · ' : '') + (e.short || e.title)}
+                                                {mode === 'bs' ? digits(nepali.date) : Number(iso.slice(8))}
                                             </span>
-                                        ))}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                        {Array.from({ length: (7 - ((lead + count) % 7)) % 7 }, (_, i) => (
-                            <div key={'end' + i} className="bg-paper" />
-                        ))}
-                    </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-meta">
-                        <span className="text-green">● Program</span>
-                        <span className="text-green">○ Date to be confirmed</span>
-                        <span className="text-danger">● Holiday</span>
-                        <span>Nepal time</span>
-                    </div>
-                    {filter !== 'Programs' && bs(first).year !== 2083 && bs(last).year !== 2083 && (
-                        <p className="mt-3">
-                            Holiday dates are available for २०८३ only. Future BS dates are provisional.
-                        </p>
+                                            <span className="text-xs text-muted">
+                                                {mode === 'bs'
+                                                    ? iso.slice(8)
+                                                    : digits(nepali.date) +
+                                                      (nepali.date === 1 ? ' ' + months[nepali.month] : '')}
+                                            </span>
+                                            {/* Phone: dots, the cells are too narrow for text. Wider: a tinted bar per event. */}
+                                            <span className="flex gap-1 mt-1 sm:hidden">
+                                                {holiday && (
+                                                    <span className="w-2 h-2 rounded-full bg-danger" />
+                                                )}
+                                                {program && (
+                                                    <span
+                                                        className={
+                                                            'w-2 h-2 rounded-full ' +
+                                                            (program.tentative
+                                                                ? 'border-2 border-green'
+                                                                : 'bg-green')
+                                                        }
+                                                    />
+                                                )}
+                                            </span>
+                                            <span className="hidden sm:flex flex-col gap-1 w-full px-1.5 mt-2">
+                                                {events.map((e) => (
+                                                    <span
+                                                        key={e.id}
+                                                        className={
+                                                            'block truncate border-l-4 px-2 py-1 text-left text-[0.8125rem] font-semibold ' +
+                                                            (e.holiday
+                                                                ? 'border-danger bg-[#FBE3E0] text-danger'
+                                                                : e.tentative
+                                                                  ? 'border border-dashed border-green bg-surface text-deep'
+                                                                  : 'border-green bg-[#E2EEDA] text-deep')
+                                                        }
+                                                    >
+                                                        {e.holiday
+                                                            ? e.title.split(' · ')[0]
+                                                            : (e.tentative ? 'TBC · ' : '') +
+                                                              (e.short || e.title)}
+                                                    </span>
+                                                ))}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                                {Array.from({ length: (7 - ((lead + count) % 7)) % 7 }, (_, i) => (
+                                    <div key={'end' + i} className="bg-paper" />
+                                ))}
+                            </div>
+                            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-meta">
+                                <span className="text-green">● Program</span>
+                                <span className="text-green">○ Date to be confirmed</span>
+                                <span className="text-danger">● Holiday</span>
+                                <span>Nepal time</span>
+                            </div>
+                            {filter !== 'Programs' && bs(first).year !== 2083 && bs(last).year !== 2083 && (
+                                <p className="mt-3">
+                                    Holiday dates are available for २०८३ only. Future BS dates are
+                                    provisional.
+                                </p>
+                            )}
+                        </>
                     )}
                 </div>
-                <div className="min-w-0 mt-12">
-                    <div className="flex flex-wrap items-center gap-3 mb-4">
-                        <h2 className="font-serif text-title-sm mr-auto">
-                            {day
-                                ? 'Events on ' +
-                                  (mode === 'bs'
-                                      ? digits(bs(day).date) + ' ' + months[bs(day).month]
-                                      : enLabel(day).replace(/ \d{4}$/, ''))
-                                : 'Events in ' + title}
-                        </h2>
-                        {day && (
-                            <button className={secondaryButton} onClick={() => select('')}>
-                                Show full month
-                            </button>
-                        )}
-                    </div>
-                    <Status items={items} />
-                    <ul className="lg:columns-2 gap-x-12">
-                        {agenda.map((e) => (
-                            <EventRow key={e.id} event={e} mode={mode} />
-                        ))}
-                    </ul>
-                    {!agenda.length && items !== null && <p>No matching entries.</p>}
-                </div>
-                {filter !== 'Holidays' && tentativePrograms.length > 0 && (
-                    <div className="min-w-0 mt-12">
-                        <h2 className="font-serif text-title-sm mb-4">
-                            Upcoming (dates to be confirmed)
-                        </h2>
-                        <ul className="grid gap-6 lg:grid-cols-2">
-                            {tentativePrograms.map((e) => (
-                                <li
-                                    key={e.id}
-                                    className="flex flex-col border-2 border-line bg-surface p-5 sm:p-6 break-words"
-                                >
-                                    {e.logos?.length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-4 mb-4">
-                                            {e.logos.map((l) => (
-                                                <img key={l.src} src={l.src} alt={l.alt} className="h-10 w-auto" />
-                                            ))}
-                                        </div>
-                                    )}
-                                    <p className="text-meta font-semibold text-green">
-                                        {e.timeframe}
-                                        {e.status ? ' · ' + e.status : ''}
-                                    </p>
-                                    <h3 className="font-serif text-sub text-ink mt-1">{e.title}</h3>
-                                    <p className="text-meta text-muted mt-1">
-                                        {[e.organization, e.location].filter(Boolean).join(' · ')}
-                                    </p>
-                                    {e.description && <p className="text-meta mt-3">{e.description}</p>}
-                                    {e.links?.length > 0 && (
-                                        <p className="flex flex-wrap gap-3 mt-auto pt-5">
-                                            {e.links.map((l, i) =>
-                                                l.href.startsWith('/') ? (
-                                                    <Link
-                                                        key={l.href}
-                                                        to={l.href}
-                                                        className={(i ? secondaryButton : button) + ' text-meta'}
-                                                    >
-                                                        {l.label} →
-                                                    </Link>
-                                                ) : (
-                                                    <a
-                                                        key={l.href}
-                                                        href={l.href}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className={(i ? secondaryButton : button) + ' gap-2 text-meta'}
-                                                    >
-                                                        {l.label}
-                                                        <ExternalLink aria-hidden="true" className="w-4 h-4" />
-                                                    </a>
-                                                ),
+                {!summary && (
+                    <>
+                        <div className="min-w-0 mt-12">
+                            <div className="flex flex-wrap items-center gap-3 mb-4">
+                                <h2 className="font-serif text-title-sm mr-auto">
+                                    {day
+                                        ? 'Events on ' +
+                                          (mode === 'bs'
+                                              ? digits(bs(day).date) + ' ' + months[bs(day).month]
+                                              : enLabel(day).replace(/ \d{4}$/, ''))
+                                        : 'Events in ' + title}
+                                </h2>
+                                {day && (
+                                    <button className={secondaryButton} onClick={() => select('')}>
+                                        Show full month
+                                    </button>
+                                )}
+                            </div>
+                            <Status items={items} />
+                            <ul className="lg:columns-2 gap-x-12">
+                                {agenda.map((e) => (
+                                    <EventRow key={e.id} event={e} mode={mode} />
+                                ))}
+                            </ul>
+                            {!agenda.length && items !== null && <p>No matching entries.</p>}
+                        </div>
+                        {filter !== 'Holidays' && tentativePrograms.length > 0 && (
+                            <div className="min-w-0 mt-12">
+                                <h2 className="font-serif text-title-sm mb-4">
+                                    Upcoming (dates to be confirmed)
+                                </h2>
+                                <ul className="grid gap-6 lg:grid-cols-2">
+                                    {tentativePrograms.map((e) => (
+                                        <li
+                                            key={e.id}
+                                            className="flex flex-col border-2 border-line bg-surface p-5 sm:p-6 break-words"
+                                        >
+                                            {e.logos?.length > 0 && (
+                                                <div className="flex flex-wrap items-center gap-4 mb-4">
+                                                    {e.logos.map((l) => (
+                                                        <img
+                                                            key={l.src}
+                                                            src={l.src}
+                                                            alt={l.alt}
+                                                            className="h-10 w-auto"
+                                                        />
+                                                    ))}
+                                                </div>
                                             )}
-                                        </p>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                                            <p className="text-meta font-semibold text-green">
+                                                {e.timeframe}
+                                                {e.status ? ' · ' + e.status : ''}
+                                            </p>
+                                            <h3 className="font-serif text-sub text-ink mt-1">{e.title}</h3>
+                                            <p className="text-meta text-muted mt-1">
+                                                {[e.organization, e.location].filter(Boolean).join(' · ')}
+                                            </p>
+                                            {e.description && (
+                                                <p className="text-meta mt-3">{e.description}</p>
+                                            )}
+                                            {e.links?.length > 0 && (
+                                                <p className="flex flex-wrap gap-3 mt-auto pt-5">
+                                                    {e.links.map((l, i) =>
+                                                        l.href.startsWith('/') ? (
+                                                            <Link
+                                                                key={l.href}
+                                                                to={l.href}
+                                                                className={
+                                                                    (i ? secondaryButton : button) +
+                                                                    ' text-meta'
+                                                                }
+                                                            >
+                                                                {l.label} →
+                                                            </Link>
+                                                        ) : (
+                                                            <a
+                                                                key={l.href}
+                                                                href={l.href}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className={
+                                                                    (i ? secondaryButton : button) +
+                                                                    ' gap-2 text-meta'
+                                                                }
+                                                            >
+                                                                {l.label}
+                                                                <ExternalLink
+                                                                    aria-hidden="true"
+                                                                    className="w-4 h-4"
+                                                                />
+                                                            </a>
+                                                        ),
+                                                    )}
+                                                    {e.start && (
+                                                        <button
+                                                            className={secondaryButton + ' text-meta'}
+                                                            onClick={() => {
+                                                                setAnchor(e.start);
+                                                                select('');
+                                                                window.scrollTo({
+                                                                    top: 0,
+                                                                    behavior: 'smooth',
+                                                                });
+                                                            }}
+                                                        >
+                                                            Show on calendar
+                                                        </button>
+                                                    )}
+                                                </p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
             <DayDialog

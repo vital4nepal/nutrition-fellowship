@@ -1,0 +1,129 @@
+.year-map {
+    --columns: repeat(12, minmax(0, 1fr));
+    border-top: 1px solid #D8D3C7;
+}
+.year-map nav, .year-map section {
+    display: grid;
+    grid-template-columns: 17% 1fr;
+}
+.year-map nav {
+    color: #FCFBF8;
+    background: #183A1B;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+.year-map nav span, .year-map h3 {
+    padding: 16px;
+}
+.year-map nav div, .year-map ul {
+    display: grid;
+    grid-template-columns: var(--columns);
+}
+.year-map nav button {
+    min-height: 48px;
+    text-transform: uppercase;
+}
+.year-map nav button:hover, .year-map nav [aria-current] {
+    background: #A5CA8E;
+    color: #183A1B;
+}
+.year-map section {
+    margin-top: 5px;
+    color: var(--lane);
+    box-shadow: inset 5px 0 var(--lane);
+}
+.year-map h3 {
+    align-self: center;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.12;
+}
+.year-map ul {
+    background: linear-gradient(90deg, #183A1B14 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
+    padding: 14px 0;
+    row-gap: 12px;
+}
+.year-map ul li {
+    padding: 0 3px;
+}
+.year-map ul li button {
+    width: 100%;
+    text-align: left;
+    padding: 9px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.year-map ul li span {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    border-top: 1px solid;
+    padding-top: 7px;
+    position: relative;
+}
+.year-map ul li span::before {
+    content: '';
+    position: absolute;
+    background: currentColor;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    top: -6px;
+    left: calc(var(--dot) - 5px);
+}
+.year-map strong, .year-map small {
+    display: block;
+    color: #1D2420;
+    margin-top: 4px;
+}
+.year-map small {
+    font-size: 13px;
+    color: #545B55;
+}
+.year-map b {
+    background: var(--lane);
+    color: white;
+    padding: 2px 4px;
+    font-size: 11px;
+}
+.year-map button.pending {
+    border: 1px dashed;
+}
+.year-map button[data-next], .year-map ul li button:hover, .year-map ul li button:focus-visible {
+    background: #FCFBF8;
+    border-color: currentColor;
+    box-shadow: 0 3px var(--lane);
+}
+@media (max-width: 1000px) {
+    .year-map nav, .year-map section, .year-map ul {
+        display: block;
+    }
+    .year-map nav span {
+        display: none;
+    }
+    .year-map nav div {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .year-map ul {
+        background: none;
+        padding: 0 16px 16px 28px;
+    }
+    .year-map ul li {
+        border-left: 1px solid;
+        padding: 4px 0 4px 16px;
+    }
+    .year-map ul li span {
+        border: 0;
+        padding: 0;
+    }
+    .year-map ul li span::before {
+        left: -32px;
+        top: 4px;
+    }
+    .year-map ul li button {
+        font-size: 16px;
+    }
+}
