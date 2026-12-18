@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Select from '@radix-ui/react-select';
@@ -51,7 +52,7 @@ export function Program({ event: e }) {
             {e.description && <p className="mt-2 whitespace-pre-line">{e.description}</p>}
             {e.url && (
                 <a className={link} href={e.url} target="_blank" rel="noopener noreferrer nofollow">
-                    Registration and details ↗
+                    {t('registrationAndDetails')}
                 </a>
             )}
         </article>
@@ -84,7 +85,7 @@ function EventRow({ event: e, mode = 'bs' }) {
         <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-3 break-inside-avoid break-words">
             <div className={'text-center ' + tone}>
                 <div className="text-2xl font-semibold leading-tight">
-                    {e.tentative ? 'TBC' : mode === 'ad' ? Number(e.start.slice(8)) : digits(date)}
+                    {e.tentative ? t('tbc') : mode === 'ad' ? Number(e.start.slice(8)) : digits(date)}
                 </div>
                 <div className="text-meta">
                     {mode === 'ad' ? enMonths[Number(e.start.slice(5, 7)) - 1].slice(0, 3) : months[month]}
@@ -101,7 +102,7 @@ function EventRow({ event: e, mode = 'bs' }) {
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                     >
-                        Registration and details ↗
+                        {t('registrationAndDetails')}
                     </a>
                 )}
             </div>
@@ -134,7 +135,7 @@ function DayDialog({ iso, events, mode, onClose }) {
                             <p className="text-meta text-muted">{mode === 'ad' ? label(iso) : iso}</p>
                         </div>
                         <button
-                            aria-label="Close"
+                            aria-label={t('close')}
                             onClick={() => ref.current.close()}
                             className="inline-flex shrink-0 items-center justify-center min-h-11 min-w-11 border border-line text-green hover:border-green"
                         >
@@ -168,8 +169,8 @@ function usePrograms() {
 }
 function Status({ items }) {
     const known = scheduledPrograms.length + tentativePrograms.length;
-    if (items === false && !known) return <p role="alert">Programs are temporarily unavailable.</p>;
-    if (!items && !known) return <p>Loading programs…</p>;
+    if (items === false && !known) return <p role="alert">{t('programsAreTemporarilyUnavailable')}</p>;
+    if (!items && !known) return <p>{t('loadingPrograms')}</p>;
     return null;
 }
 export function Upcoming() {
@@ -179,25 +180,25 @@ export function Upcoming() {
         .slice(0, 3);
     return (
         <div className="min-w-0">
-            <SubTitle className="mb-4">Upcoming Events</SubTitle>
+            <SubTitle className="mb-4">{t('upcomingEvents')}</SubTitle>
             <Status items={items} />
-            {items && !upcoming.length && <p>No upcoming programs announced yet.</p>}
+            {items && !upcoming.length && <p>{t('noUpcomingProgramsAnnouncedYet')}</p>}
             {upcoming.map((e) => (
                 <Program key={e.id} event={e} />
             ))}
             <div className="flex flex-wrap gap-3 mt-3">
                 <Link className={button} to="/calendar">
-                    Event Calendar →
+                    {t('eventCalendar')}
                 </Link>
                 <Link className={secondaryButton} to="/calendar/submit">
-                    Submit an event
+                    {t('submitAnEvent')}
                 </Link>
             </div>
         </div>
     );
 }
 export default function Calendar() {
-    useDocumentTitle('Event Calendar', 'Upcoming programs and major holidays in Nepal.');
+    useDocumentTitle(t('eventCalendarAlt'), t('upcomingProgramsAndMajorHolidaysInNepal'));
     const items = usePrograms();
     const now = today();
     // anchor is any AD date inside the month on screen; both views read their month from it.
@@ -281,9 +282,9 @@ export default function Calendar() {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <SectionTitle as="h1">Event Calendar</SectionTitle>
+                <SectionTitle as="h1">{t('eventCalendarAlt')}</SectionTitle>
                 <Link className={button} to="/calendar/submit">
-                    Submit or manage events
+                    {t('submitOrManageEvents')}
                 </Link>
             </div>
             <div className="mt-8">
@@ -291,7 +292,7 @@ export default function Calendar() {
                     {/* One row: view switch and the year or month on the left, filter, calendar type and paging on the right. */}
                     <div className="flex flex-wrap gap-x-6 gap-y-3 justify-between items-center mb-5">
                         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <div role="group" aria-label="View" className="flex">
+                            <div role="group" aria-label={t('view')} className="flex">
                                 {['Summary', 'Calendar'].map((view) => (
                                     <button
                                         key={view}
@@ -302,11 +303,11 @@ export default function Calendar() {
                                         }
                                         onClick={() => show(view)}
                                     >
-                                        {view}
+                                        {view === 'Summary' ? t('summary') : t('calendar')}
                                     </button>
                                 ))}
                             </div>
-                            <div role="group" aria-label="Scope" className="flex border border-green">
+                            <div role="group" aria-label={t('scope')} className="flex border border-green">
                                 {['All', 'National', 'Global'].map((value) => (
                                     <button
                                         key={value}
@@ -318,7 +319,7 @@ export default function Calendar() {
                                             (scope === value ? 'bg-green text-surface' : 'text-green hover:bg-paper')
                                         }
                                     >
-                                        {value}
+                                        {{ All: t('all'), National: t('national'), Global: t('global') }[value]}
                                     </button>
                                 ))}
                             </div>
@@ -332,7 +333,7 @@ export default function Calendar() {
                         <div className="flex flex-wrap gap-3">
                             <Select.Root value={filter} onValueChange={change}>
                                 <Select.Trigger
-                                    aria-label="Show on the calendar"
+                                    aria-label={t('showOnTheCalendar')}
                                     className="inline-flex min-h-11 min-w-36 items-center justify-between gap-3 border border-green bg-surface px-4 font-semibold text-green outline-none hover:bg-paper focus-visible:ring-2 focus-visible:ring-green"
                                 >
                                     <Select.Value />
@@ -348,9 +349,9 @@ export default function Calendar() {
                                     >
                                         <Select.Viewport>
                                             {[
-                                                ['All', 'All events', ''],
-                                                ['Programs', 'Programs', 'bg-green'],
-                                                ['Holidays', 'Holidays', 'bg-danger'],
+                                                ['All', t('allEvents'), ''],
+                                                ['Programs', t('programs'), 'bg-green'],
+                                                ['Holidays', t('holidays'), 'bg-danger'],
                                             ].map(([value, text, dot]) => (
                                                 <Select.Item
                                                     key={value}
@@ -373,18 +374,18 @@ export default function Calendar() {
                             <div className="flex gap-1">
                                 <button
                                     className={button}
-                                    aria-label={summary ? 'Previous year' : 'Previous month'}
+                                    aria-label={summary ? t('previousYear') : t('previousMonth')}
                                     disabled={summary ? year <= (nepali ? 2082 : 2025) : first <= ad(2082, 0)}
                                     onClick={() => move(-1)}
                                 >
                                     ‹
                                 </button>
                                 <button className={button} onClick={() => move(0)}>
-                                    Today
+                                    {t('today')}
                                 </button>
                                 <button
                                     className={button}
-                                    aria-label={summary ? 'Next year' : 'Next month'}
+                                    aria-label={summary ? t('nextYear') : t('nextMonth')}
                                     disabled={summary ? year >= (nepali ? 2089 : 2033) : last >= ad(2089, 11)}
                                     onClick={() => move(1)}
                                 >
@@ -522,15 +523,14 @@ export default function Calendar() {
                                 ))}
                             </div>
                             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-meta">
-                                <span className="text-green">● Program</span>
-                                <span className="text-green">○ Date to be confirmed</span>
-                                <span className="text-danger">● Holiday</span>
-                                <span>Nepal time</span>
+                                <span className="text-green">{t('program')}</span>
+                                <span className="text-green">{t('dateToBeConfirmed')}</span>
+                                <span className="text-danger">{t('holiday')}</span>
+                                <span>{t('nepalTime')}</span>
                             </div>
                             {filter !== 'Programs' && bs(first).year !== 2083 && bs(last).year !== 2083 && (
                                 <p className="mt-3">
-                                    Holiday dates are available for २०८३ only. Future BS dates are
-                                    provisional.
+                                    {t('holidayDatesAreAvailableForOnlyFuture')}
                                 </p>
                             )}
                         </>
@@ -542,15 +542,15 @@ export default function Calendar() {
                             <div className="flex flex-wrap items-center gap-3 mb-4">
                                 <h2 className="font-serif text-title-sm mr-auto">
                                     {day
-                                        ? 'Events on ' +
+                                        ? t('eventsOn') +
                                           (mode === 'bs'
                                               ? digits(bs(day).date) + ' ' + months[bs(day).month]
                                               : enLabel(day).replace(/ \d{4}$/, ''))
-                                        : 'Events in ' + title}
+                                        : t('eventsIn') + title}
                                 </h2>
                                 {day && (
                                     <button className={secondaryButton} onClick={() => select('')}>
-                                        Show full month
+                                        {t('showFullMonth')}
                                     </button>
                                 )}
                             </div>
@@ -560,12 +560,12 @@ export default function Calendar() {
                                     <EventRow key={e.id} event={e} mode={mode} />
                                 ))}
                             </ul>
-                            {!agenda.length && items !== null && <p>No matching entries.</p>}
+                            {!agenda.length && items !== null && <p>{t('noMatchingEntries')}</p>}
                         </div>
                         {filter !== 'Holidays' && tentativePrograms.length > 0 && (
                             <div className="min-w-0 mt-12">
                                 <h2 className="font-serif text-title-sm mb-4">
-                                    Upcoming (dates to be confirmed)
+                                    {t('upcomingDatesToBeConfirmed')}
                                 </h2>
                                 <ul className="grid gap-6 lg:grid-cols-2">
                                     {tentativePrograms.map((e) => (
@@ -641,7 +641,7 @@ export default function Calendar() {
                                                                 });
                                                             }}
                                                         >
-                                                            Show on calendar
+                                                            {t('showOnCalendar')}
                                                         </button>
                                                     )}
                                                 </p>

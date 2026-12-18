@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClerkProvider, SignIn, useAuth, useUser } from '@clerk/react';
@@ -10,7 +11,7 @@ function DatePicker({ title, value, change }) {
     const update = (y, m, d) => change(ad(y, m, Math.min(d, length(y, m))));
     return (
         <fieldset>
-            <legend>{title} · BS</legend>
+            <legend>{title} {t('bsLabel')}</legend>
             <div className="grid grid-cols-3 gap-2">
                 <select
                     className={input}
@@ -50,7 +51,7 @@ function DatePicker({ title, value, change }) {
                 </select>
             </div>
             <p className="mt-1 text-muted text-meta">
-                {value} AD{year > 2083 ? ' · Provisional' : ''}
+                {value} {t('adLabel')}{year > 2083 ? t('provisional') : ''}
             </p>
         </fieldset>
     );
@@ -83,11 +84,11 @@ function Submission({ row, run, busy, close }) {
                 }
             }}
         >
-            <h2 className="font-serif text-sub">{row ? 'Revise program' : 'New program'}</h2>
-            <p>These details will be public after review. Leave both times blank for an all-day program.</p>
+            <h2 className="font-serif text-sub">{row ? t('reviseProgram') : t('newProgram')}</h2>
+            <p>{t('publicNotice')}</p>
             {['organization', 'title', 'location'].map((name, i) => (
                 <label className="block" key={name}>
-                    {['Organization name', 'Program name', 'Venue or online platform'][i]}
+                    {[t('organizationName'), t('programName'), t('venueOrOnlinePlatform')][i]}
                     <input
                         className={input}
                         name={name}
@@ -98,24 +99,24 @@ function Submission({ row, run, busy, close }) {
                 </label>
             ))}
             <DatePicker
-                title="Start"
+                title={t('start')}
                 value={start}
                 change={(v) => {
                     setStart(v);
                     if (end === start || end < v) setEnd(v);
                 }}
             />
-            <DatePicker title="End" value={end} change={setEnd} />
+            <DatePicker title={t('end')} value={end} change={setEnd} />
             <div className="grid grid-cols-2 gap-3">
                 {['from', 'to'].map((name) => (
                     <label key={name}>
-                        {name === 'from' ? 'Start' : 'End'} time · NPT
+                        {name === 'from' ? t('start') : t('end')} {t('timeNPT')}
                         <input type="time" name={name} defaultValue={data[name]} className={input} />
                     </label>
                 ))}
             </div>
             <label className="block">
-                Description (optional)
+                {t('descriptionOptional')}
                 <textarea
                     name="description"
                     rows={4}
@@ -125,7 +126,7 @@ function Submission({ row, run, busy, close }) {
                 />
             </label>
             <label className="block">
-                Registration link (optional)
+                {t('registrationLinkOptional')}
                 <input
                     name="url"
                     type="url"
@@ -137,11 +138,11 @@ function Submission({ row, run, busy, close }) {
             </label>
             <div className="flex flex-wrap gap-3">
                 <button disabled={busy} className={button}>
-                    Submit for review
+                    {t('submitForReview')}
                 </button>
                 {row && (
                     <button type="button" className={secondaryButton} onClick={close}>
-                        Discard edits
+                        {t('discardEdits')}
                     </button>
                 )}
             </div>
@@ -150,10 +151,10 @@ function Submission({ row, run, busy, close }) {
 }
 
 const statusText = {
-    pending: 'awaiting review',
-    approved: 'published',
-    rejected: 'changes requested',
-    cancelled: 'cancelled',
+    get pending() { return t('pending'); },
+    get approved() { return t('published'); },
+    get rejected() { return t('changesRequested'); },
+    get cancelled() { return t('cancelled'); },
 };
 
 function Workspace({ admin }) {
@@ -172,7 +173,7 @@ function Workspace({ admin }) {
             notify('');
             try {
                 const token = await getToken();
-                if (!token) throw Error('Session expired. Please sign in again.');
+                if (!token) throw Error(t('sessionExpiredPleaseSignInAgain'));
                 const headers = { Authorization: 'Bearer ' + token };
                 if (body) headers['Content-Type'] = 'application/json';
                 const r = await fetch(
@@ -182,14 +183,14 @@ function Workspace({ admin }) {
                 const result = await r.json();
                 if (!r.ok) throw Error(result.error);
                 if (!body && !(admin ? Array.isArray(result) : result && typeof result === 'object'))
-                    throw Error('Unexpected response.');
+                    throw Error(t('unexpectedResponse'));
                 set(result);
                 if (body?.action === 'submit')
-                    notify('Submitted for review. Check back here for the decision.');
+                    notify(t('submittedForReviewCheckBackHereFor'));
                 return result;
             } catch (e) {
                 document.getElementById('main')?.scrollIntoView();
-                warn(e instanceof SyntaxError ? 'Calendar service unavailable. Please reload.' : e.message);
+                warn(e instanceof SyntaxError ? t('calendarServiceUnavailablePleaseReload') : e.message);
             } finally {
                 work(false);
             }
@@ -208,27 +209,27 @@ function Workspace({ admin }) {
         }
     }, [isLoaded, isSignedIn, run]);
 
-    if (!isLoaded) return <p>Loading…</p>;
+    if (!isLoaded) return <p>{t('loading')}</p>;
 
     if (!isSignedIn) {
         const steps = admin
             ? [
-                  'Sign in with a reviewer email.',
-                  'Open each submission in the review queue.',
-                  'Approve it to publish, or reject it with feedback for the organizer.',
+                  t('signInWithAReviewerEmail'),
+                  t('openEachSubmissionInTheReviewQueue'),
+                  t('approveItToPublishOrRejectIt'),
               ]
             : [
-                  'Sign in with Google or your email address.',
-                  'Submit your program with its date, place and details.',
-                  'A reviewer checks it. Approved programs appear on the calendar.',
+                  t('signInWithGoogleOrYourEmail'),
+                  t('submitYourProgramWithItsDatePlace'),
+                  t('aReviewerChecksItApprovedProgramsAppear'),
               ];
         return (
             // Phone order: intro, sign-in, steps. Desktop: intro and steps left, sign-in right.
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0 items-start">
                 <p className="max-w-form lg:col-start-1 lg:row-start-1">
                     {admin
-                        ? 'Sign in with a reviewer account to approve or reject submitted programs.'
-                        : 'Sign in to submit programs and track their review. Only approved details appear publicly. Your email address stays private.'}
+                        ? t('reviewerLogin')
+                        : t('submitterLogin')}
                 </p>
                 <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
                     <SignIn
@@ -251,7 +252,7 @@ function Workspace({ admin }) {
                     />
                 </div>
                 <div className="lg:col-start-1 lg:row-start-2 lg:mt-8">
-                    <h2 className="font-serif text-sub text-green mb-2">How it works</h2>
+                    <h2 className="font-serif text-sub text-green mb-2">{t('howItWorks')}</h2>
                     <ol>
                         {steps.map((step, i) => (
                             <li
@@ -284,7 +285,7 @@ function Workspace({ admin }) {
                 </p>
             )}
             <div className="mb-6 flex flex-wrap justify-between items-center gap-3 max-w-3xl">
-                <span className="text-meta text-muted">Signed in as {email}</span>
+                <span className="text-meta text-muted">{t('signedInAs')} {email}</span>
                 <button
                     className={secondaryButton}
                     onClick={() => {
@@ -293,10 +294,10 @@ function Workspace({ admin }) {
                     }}
                     disabled={busy}
                 >
-                    Sign out
+                    {t('signOut')}
                 </button>
             </div>
-            {!data && busy && <p>Loading…</p>}
+            {!data && busy && <p>{t('loading')}</p>}
             {items && (
                 <div className={'grid gap-10 ' + (admin ? 'max-w-3xl' : 'lg:grid-cols-2')}>
                     {!admin && (
@@ -310,17 +311,17 @@ function Workspace({ admin }) {
                     )}
                     <div className="min-w-0">
                         <h2 className="font-serif text-sub mb-4">
-                            {admin ? 'Review queue' : 'My submissions'}
+                            {admin ? t('reviewQueue') : t('mySubmissions')}
                         </h2>
-                        {!items.length && <p>No submissions yet.</p>}
+                        {!items.length && <p>{t('noSubmissionsYet')}</p>}
                         {items.map((item) => (
                             <section key={item.id + item.revision} className="mb-4 break-words">
                                 <Program event={item.event} />
                                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                                     <p className="text-meta text-muted">
-                                        Status: {statusText[item.status]}
+                                        {t('status')} {statusText[item.status]}
                                         {item.live && ['pending', 'rejected'].includes(item.status)
-                                            ? '. The previous version stays public.'
+                                            ? t('previousVersion')
                                             : '.'}
                                     </p>
                                     {!admin && item.status !== 'cancelled' && (
@@ -331,11 +332,11 @@ function Workspace({ admin }) {
                                                 window.scrollTo(0, 0);
                                             }}
                                         >
-                                            Edit
+                                            {t('edit')}
                                         </button>
                                     )}
                                 </div>
-                                {item.note && <p className="mb-3">Reviewer feedback: {item.note}</p>}
+                                {item.note && <p className="mb-3">{t('reviewerFeedback')} {item.note}</p>}
                                 {admin && (
                                     <form
                                         onSubmit={(e) => {
@@ -343,7 +344,7 @@ function Workspace({ admin }) {
                                             const action = e.nativeEvent.submitter.value;
                                             if (
                                                 action === 'cancelled' &&
-                                                !window.confirm('Cancel this public program?')
+                                                !window.confirm(t('cancelThisPublicProgram'))
                                             )
                                                 return;
                                             run({
@@ -354,21 +355,21 @@ function Workspace({ admin }) {
                                             });
                                         }}
                                     >
-                                        <p className="mb-2">Submitted by {item.email}</p>
+                                        <p className="mb-2">{t('submittedBy')} {item.email}</p>
                                         {item.event.url && (
                                             <p className="mb-3">
-                                                Check the link destination: {item.event.url}
+                                                {t('checkTheLinkDestination')} {item.event.url}
                                             </p>
                                         )}
                                         {item.live && item.status !== 'approved' && (
                                             <details>
-                                                <summary>Last published version</summary>
+                                                <summary>{t('lastPublishedVersion')}</summary>
                                                 <Program event={item.live} />
                                             </details>
                                         )}
                                         {item.status === 'pending' && (
                                             <label>
-                                                Feedback (required for rejection)
+                                                {t('feedbackRequiredForRejection')}
                                                 <input name="note" className={input} maxLength={500} />
                                             </label>
                                         )}
@@ -380,14 +381,14 @@ function Workspace({ admin }) {
                                                         className={button}
                                                         value="approved"
                                                     >
-                                                        Approve and publish
+                                                        {t('approveAndPublish')}
                                                     </button>
                                                     <button
                                                         disabled={busy}
                                                         className={dangerButton}
                                                         value="rejected"
                                                     >
-                                                        Reject
+                                                        {t('reject')}
                                                     </button>
                                                 </>
                                             )}
@@ -397,7 +398,7 @@ function Workspace({ admin }) {
                                                     value="cancelled"
                                                     className={dangerButton}
                                                 >
-                                                    Cancel publication
+                                                    {t('cancelPublication')}
                                                 </button>
                                             )}
                                         </div>
@@ -413,8 +414,8 @@ function Workspace({ admin }) {
 }
 
 export default function Organizer({ admin = false }) {
-    const title = admin ? 'Review programs' : 'Submit an event';
-    useDocumentTitle(title, 'Nutrition Fellowship program submissions');
+    const title = admin ? t('reviewPrograms') : t('submitAnEvent');
+    useDocumentTitle(title, t('nutritionFellowshipProgramSubmissions'));
     const [publishableKey, setKey] = useState(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || null);
     const [error, warn] = useState('');
 
@@ -423,16 +424,16 @@ export default function Organizer({ admin = false }) {
         fetch('/api/organizer')
             .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
             .then(({ ok, d }) => {
-                if (!ok) throw Error(d.error || 'Calendar service unavailable.');
+                if (!ok) throw Error(d.error || t('calendarServiceUnavailable'));
                 setKey(d.publishableKey || '');
             })
-            .catch((e) => warn(e.message || 'Calendar service unavailable.'));
+            .catch((e) => warn(e.message || t('calendarServiceUnavailable')));
     }, [publishableKey]);
 
     return (
         <>
             <Link className={link} to="/calendar">
-                ← Event Calendar
+                {t('eventCalendarAltAlt')}
             </Link>
             <SectionTitle as="h1" className="my-6">
                 {title}
@@ -442,8 +443,8 @@ export default function Organizer({ admin = false }) {
                     {error}
                 </p>
             )}
-            {!error && publishableKey === null && <p>Loading…</p>}
-            {!error && publishableKey === '' && <p>Sign-in is not configured yet. Please check back soon.</p>}
+            {!error && publishableKey === null && <p>{t('loading')}</p>}
+            {!error && publishableKey === '' && <p>{t('signInIsNotConfiguredYetPlease')}</p>}
             {publishableKey && (
                 <ClerkProvider publishableKey={publishableKey}>
                     <Workspace admin={admin} />

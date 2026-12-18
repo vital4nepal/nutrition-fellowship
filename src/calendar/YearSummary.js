@@ -1,11 +1,12 @@
+import { t } from '../i18n/index.js';
 import { ad, bs, digits, today } from './dates';
 import './year.css';
 
-const lanes = [
-    ['conference', 'Conferences', '#08645B', '#E3F1EB'],
-    ['policy', 'Global policy and advocacy forums', '#235681', '#E7EFF7'],
-    ['day', 'Nutrition and health days', '#844810', '#FAEEDB'],
-    ['program', 'Other programs', '#265728', '#EDF3E8'],
+const lanes = () => [
+    ['conference', t('conferences'), '#08645B', '#E3F1EB'],
+    ['policy', t('globalPolicyAndAdvocacyForums'), '#235681', '#E7EFF7'],
+    ['day', t('nutritionAndHealthDays'), '#844810', '#FAEEDB'],
+    ['program', t('otherPrograms'), '#265728', '#EDF3E8'],
 ];
 
 export default function YearSummary({ events, names, nepali, first, jump, filter }) {
@@ -18,7 +19,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
     const name = (i) => nepali ? names[i] : names[i].slice(0, 3);
     const day = (iso) => nepali ? digits(bs(iso).date) : Number(iso.slice(8));
     function dates(e) {
-        if (e.tentative) return e.timeframe.replace('First Week of December', 'Early Dec').replace(/ 2027$/, '');
+        if (e.tentative) return e.timeframe.replace('First Week of December', t('earlyDec')).replace(/ 2027$/, '');
         const end = day(e.end) + ' ' + name(month(e.end));
         if (e.start === e.end) return end;
         const suffix = month(e.start) === month(e.end) ? '' : ' ' + name(month(e.start));
@@ -27,7 +28,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
 
     return (
         <div className="year-map look-c">
-            <nav aria-label="Open month">
+            <nav aria-label={t('openMonth')}>
                 <span className="font-serif">{nepali ? digits(bs(first).year) : first.slice(0, 4)}</span>
                 <div>
                     {names.map((label, i) => {
@@ -43,7 +44,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                     })}
                 </div>
             </nav>
-            {lanes.map(([key, title, color, tint]) => {
+            {lanes().map(([key, title, color, tint]) => {
                 const entries = events.filter((e) => (e.holiday ? 'holiday' : e.category || 'program') === key);
                 if (!entries.length) return null;
                 return (
@@ -73,7 +74,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                                         <Card {...action} className={'card' + (e.tentative ? ' pending' : '')}
                                             data-next={e === next || undefined}>
                                             <span style={{ '--dot': at(start), '--to': at(e.end) }}>
-                                                {dates(e)} {e.tentative && <b>TBC</b>} {e === next && <b>Next</b>}
+                                                {dates(e)} {e.tentative && <b>{t('tbc')}</b>} {e === next && <b>{t('next')}</b>}
                                             </span>
                                             <strong>{e.title}</strong>
                                             {e.location && <small>{e.location}</small>}
@@ -87,7 +88,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
             })}
             {!events.some((e) => !e.holiday) && (
                 <p className="p-5">
-                    {filter === 'Holidays' ? 'Holidays show in the Calendar view.' : 'No events listed for this year.'}
+                    {filter === 'Holidays' ? t('holidaysShowInTheCalendarView') : t('noEventsListedForThisYear')}
                 </p>
             )}
         </div>
