@@ -6,6 +6,10 @@ import { holidays } from './holidays';
 
 export const button =
     'inline-flex items-center justify-center px-4 min-h-11 bg-green text-surface font-semibold hover:bg-deep disabled:opacity-50';
+export const secondaryButton =
+    'inline-flex items-center justify-center px-4 min-h-11 border border-green text-green font-semibold transition-colors hover:bg-green hover:text-surface disabled:opacity-50';
+export const dangerButton =
+    'inline-flex items-center justify-center px-4 min-h-11 border border-danger text-danger font-semibold transition-colors hover:bg-danger hover:text-surface disabled:opacity-50';
 export const link =
     'inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
 export const input = 'block w-full min-h-11 border border-line-strong bg-surface p-2 mt-1 text-ink';
@@ -56,11 +60,11 @@ export function Upcoming() {
             {upcoming.map((e) => (
                 <Program key={e.id} event={e} />
             ))}
-            <div className="flex flex-wrap gap-x-5 mt-3">
-                <Link className={link} to="/calendar">
+            <div className="flex flex-wrap gap-3 mt-3">
+                <Link className={button} to="/calendar">
                     Nepali calendar →
                 </Link>
-                <Link className={link} to="/calendar/submit">
+                <Link className={secondaryButton} to="/calendar/submit">
                     Submit an event
                 </Link>
             </div>
@@ -89,7 +93,7 @@ function Subscribe() {
                     />
                     <button
                         type="button"
-                        className={link}
+                        className={secondaryButton + ' mt-2'}
                         onClick={async () => {
                             try {
                                 await navigator.clipboard.writeText(
@@ -148,11 +152,11 @@ export default function Calendar() {
                     Submit or manage events
                 </Link>
             </div>
-            <div className="grid gap-8 mt-8 lg:grid-cols-[3fr_2fr]">
+            <div className="grid gap-10 mt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="min-w-0">
-                    <div className="flex flex-wrap gap-3 justify-between items-center mb-4">
+                    <div className="flex flex-wrap gap-3 justify-between items-end mb-5">
                         <div aria-live="polite">
-                            <h2 className="font-serif text-title-sm">
+                            <h2 className="font-serif text-display text-green">
                                 {months[month]} {digits(year)}
                             </h2>
                             <p className="text-meta text-muted">
@@ -181,13 +185,13 @@ export default function Calendar() {
                             </button>
                         </div>
                     </div>
-                    <div className="grid grid-cols-7 gap-px bg-line border border-line">
+                    <div className="grid grid-cols-7 gap-px bg-line border-2 border-green">
                         {'आइत सोम मंगल बुध बिही शुक्र शनि'.split(' ').map((d, i) => (
                             <div
                                 key={d}
                                 className={
-                                    'bg-surface text-center py-2 text-sm ' +
-                                    (i === 6 ? 'text-danger' : '')
+                                    'text-center py-3 text-ui font-semibold text-surface ' +
+                                    (i === 6 ? 'bg-danger' : 'bg-green')
                                 }
                             >
                                 {d}
@@ -215,14 +219,18 @@ export default function Calendar() {
                                         events.map((e) => e.title).join(', ')
                                     }
                                     className={
-                                        'min-w-0 flex flex-col items-center py-2 min-h-[74px] sm:min-h-24 hover:bg-paper ' +
-                                        (day === iso ? 'bg-meadow' : 'bg-surface') +
-                                        (now === iso ? ' ring-2 ring-inset ring-green' : '')
+                                        'min-w-0 flex flex-col items-center py-2 min-h-[84px] sm:min-h-28 hover:bg-paper ' +
+                                        (day === iso
+                                            ? 'bg-meadow'
+                                            : holiday
+                                              ? 'bg-[#FBECEA]'
+                                              : 'bg-surface') +
+                                        (now === iso ? ' ring-[3px] ring-inset ring-green' : '')
                                     }
                                 >
                                     <span
                                         className={
-                                            'text-xl font-semibold ' +
+                                            'text-2xl sm:text-[1.75rem] leading-tight font-semibold ' +
                                             (holiday || bs(iso).day === 6 ? 'text-danger' : '')
                                         }
                                     >
@@ -233,7 +241,12 @@ export default function Calendar() {
                                         {holiday && <span className="w-2 h-2 rounded-full bg-danger" />}
                                         {program && <span className="w-2 h-2 rounded-full bg-green" />}
                                     </span>
-                                    <span className="hidden sm:block truncate w-full text-xs px-1 mt-1">
+                                    <span
+                                        className={
+                                            'hidden sm:block truncate w-full text-[0.8125rem] font-medium px-1 mt-1 ' +
+                                            (holiday ? 'text-danger' : 'text-green')
+                                        }
+                                    >
                                         {holiday?.title.split(' · ')[0] || program?.title}
                                     </span>
                                 </button>
@@ -271,7 +284,7 @@ export default function Calendar() {
                         </select>
                     </div>
                     {day && (
-                        <button className={link} onClick={() => select('')}>
+                        <button className={secondaryButton + ' mb-3'} onClick={() => select('')}>
                             Show full month
                         </button>
                     )}

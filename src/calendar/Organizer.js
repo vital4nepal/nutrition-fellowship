@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SectionTitle, useDocumentTitle } from '../components/ui';
-import { Program, button, input, link } from './Calendar';
+import { Program, button, dangerButton, input, link, secondaryButton } from './Calendar';
 import { bs, ad, length, months, digits, today } from './dates';
 
 let challengeScript;
@@ -85,17 +85,19 @@ function Login({ siteKey, run, busy }) {
                             pattern="[0-9]{6}"
                         />
                     </label>
-                    <button className={button} disabled={busy}>
-                        Sign in
-                    </button>
-                    <button
-                        type="button"
-                        className={link + ' ml-4'}
-                        disabled={busy}
-                        onClick={() => setId('')}
-                    >
-                        Start again
-                    </button>
+                    <div className="flex flex-wrap gap-3">
+                        <button className={button} disabled={busy}>
+                            Sign in
+                        </button>
+                        <button
+                            type="button"
+                            className={secondaryButton}
+                            disabled={busy}
+                            onClick={() => setId('')}
+                        >
+                            Start again
+                        </button>
+                    </div>
                 </>
             ) : (
                 <>
@@ -247,14 +249,16 @@ function Submission({ row, run, busy, close }) {
                     maxLength={500}
                 />
             </label>
-            <button disabled={busy} className={button}>
-                Submit for review
-            </button>
-            {row && (
-                <button type="button" className={link + ' ml-4'} onClick={close}>
-                    Discard edits
+            <div className="flex flex-wrap gap-3">
+                <button disabled={busy} className={button}>
+                    Submit for review
                 </button>
-            )}
+                {row && (
+                    <button type="button" className={secondaryButton} onClick={close}>
+                        Discard edits
+                    </button>
+                )}
+            </div>
         </form>
     );
 }
@@ -336,7 +340,7 @@ export default function Organizer({ admin = false }) {
                             <div className="mb-4 flex flex-wrap justify-between items-center">
                                 {data.email}
                                 <button
-                                    className={link}
+                                    className={secondaryButton}
                                     onClick={() => {
                                         edit(null);
                                         run({ action: 'logout' });
@@ -416,7 +420,7 @@ export default function Organizer({ admin = false }) {
                                                     </button>
                                                     <button
                                                         disabled={busy}
-                                                        className={link}
+                                                        className={dangerButton}
                                                         value="rejected"
                                                     >
                                                         Reject
@@ -427,7 +431,7 @@ export default function Organizer({ admin = false }) {
                                                 <button
                                                     disabled={busy}
                                                     value="cancelled"
-                                                    className="text-danger underline"
+                                                    className={dangerButton}
                                                 >
                                                     Cancel publication
                                                 </button>
@@ -437,7 +441,7 @@ export default function Organizer({ admin = false }) {
                                 ) : (
                                     item.status !== 'cancelled' && (
                                         <button
-                                            className={link}
+                                            className={secondaryButton}
                                             onClick={() => {
                                                 edit(item);
                                                 window.scrollTo(0, 0);
