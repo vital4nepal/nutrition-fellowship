@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClerkProvider, SignIn, useAuth, useUser } from '@clerk/clerk-react';
+import { ClerkProvider, SignIn, useAuth, useUser } from '@clerk/react';
 import { SectionTitle, useDocumentTitle } from '../components/ui';
 import { Program, button, dangerButton, input, link, secondaryButton } from './Calendar';
 import { bs, ad, length, months, digits, today } from './dates';
@@ -236,8 +236,8 @@ function Workspace({ admin }) {
                         appearance={{
                             variables: {
                                 colorPrimary: '#265728',
-                                colorText: '#1D2420',
-                                colorTextSecondary: '#545B55',
+                                colorForeground: '#1D2420',
+                                colorMutedForeground: '#545B55',
                                 colorBackground: '#FCFBF8',
                                 fontFamily: 'inherit',
                                 borderRadius: '0px',
