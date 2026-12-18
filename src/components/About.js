@@ -8,12 +8,12 @@ const ICON_SIZE = 28;
 // The figures come from the owner's website updates document.
 const facts = [
     {
-        value: '600+',
+        value: '800+',
         label: 'national and global nutrition stakeholders',
         icon: <Users size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />,
     },
     {
-        value: '4+',
+        value: '5+',
         label: 'countries',
         icon: <Globe size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />,
     },
