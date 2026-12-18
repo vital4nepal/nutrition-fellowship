@@ -113,6 +113,84 @@
     border-color: currentColor;
     box-shadow: 0 3px var(--lane);
 }
+/* Demo looks, picked with ?look=a|b|c. */
+.look-a .year-map, .year-map.look-a ul li button,
+.year-map.look-a button.pending,
+.year-map.look-a button[data-next] {
+    border: 0;
+    box-shadow: none;
+}
+.year-map.look-a button[data-next] {
+    background: #FCFBF8;
+}
+.year-map.look-a button.pending strong {
+    color: #545B55;
+}
+.year-map.look-a ul {
+    background: none;
+}
+
+.year-map.look-b nav {
+    background: none;
+    color: #183A1B;
+    border-bottom: 2px solid #183A1B;
+}
+.year-map.look-b section {
+    background: none !important;
+    box-shadow: none;
+    border-bottom: 1px solid #D8D3C7;
+    margin: 0;
+}
+.year-map.look-b ul {
+    background: none;
+}
+.year-map.look-b ul li button,
+.year-map.look-b button.pending,
+.year-map.look-b button[data-next] {
+    border: 0;
+    box-shadow: none;
+    background: none;
+}
+.year-map.look-b button[data-next] strong {
+    text-decoration: underline;
+    text-decoration-color: var(--lane);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+}
+
+.year-map.look-c section {
+    box-shadow: none;
+    margin-top: 10px;
+}
+.year-map.look-c ul {
+    background: none;
+}
+.year-map.look-c ul li button,
+.year-map.look-c button.pending {
+    border: 0;
+    background: #FCFBF8;
+    box-shadow: 0 1px 2px #183A1B1F, 0 4px 14px #183A1B12;
+}
+.year-map.look-c button.pending {
+    background: #FCFBF8B3;
+}
+.year-map.look-c button[data-next] {
+    border: 0;
+    background: var(--lane);
+    color: #FCFBF8;
+    box-shadow: 0 6px 18px #183A1B33;
+}
+.year-map.look-c button[data-next] strong,
+.year-map.look-c button[data-next] small {
+    color: #FCFBF8;
+}
+.year-map.look-c button[data-next] b {
+    background: #FCFBF8;
+    color: var(--lane);
+}
+.year-map.look-c ul li span {
+    border-top: 0;
+}
 @media (max-width: 1000px) {
     .year-map nav, .year-map section, .year-map ul {
         display: block;
