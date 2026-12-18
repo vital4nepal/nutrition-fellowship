@@ -19,7 +19,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
     const name = (i) => nepali ? names[i] : names[i].slice(0, 3);
     const day = (iso) => nepali ? digits(bs(iso).date) : Number(iso.slice(8));
     function dates(e) {
-        if (e.tentative) return e.timeframe.replace('First Week of December', t('earlyDec')).replace(/ 2027$/, '');
+        if (e.timeframe) return e.timeframe.replace('First Week of December', t('earlyDec')).replace(/ 2027$/, '');
         const end = day(e.end) + ' ' + name(month(e.end));
         if (e.start === e.end) return end;
         const suffix = month(e.start) === month(e.end) ? '' : ' ' + name(month(e.start));

@@ -129,12 +129,12 @@ function EventRow({ event: e, mode = 'bs' }) {
 // Event details block inside the dialog, without repeating the day column.
 function DialogEvent({ event: e, mode, standalone }) {
     const tone = e.holiday ? 'text-danger' : 'text-green';
-    const primaryDate = e.tentative
+    const primaryDate = e.timeframe
         ? e.timeframe
         : mode === 'ad'
           ? enRange(e)
           : bsRange(e);
-    const secondaryDate = e.tentative
+    const secondaryDate = e.timeframe
         ? null
         : mode === 'ad'
           ? bsRange(e)
@@ -205,18 +205,28 @@ function DialogEvent({ event: e, mode, standalone }) {
                             <ExternalLink size={16} aria-hidden="true" />
                         </a>
                     )}
-                    {extraLinks.map((l) => (
-                        <a
-                            key={l.href}
-                            className={secondaryButton + ' gap-2 text-meta'}
-                            href={l.href}
-                            target="_blank"
-                            rel="noopener noreferrer nofollow"
-                        >
-                            {l.label}
-                            <ExternalLink size={16} aria-hidden="true" />
-                        </a>
-                    ))}
+                    {extraLinks.map((l) =>
+                        l.href.startsWith('/') ? (
+                            <Link
+                                key={l.href}
+                                className={secondaryButton + ' gap-2 text-meta'}
+                                to={l.href}
+                            >
+                                {l.label} →
+                            </Link>
+                        ) : (
+                            <a
+                                key={l.href}
+                                className={secondaryButton + ' gap-2 text-meta'}
+                                href={l.href}
+                                target="_blank"
+                                rel="noopener noreferrer nofollow"
+                            >
+                                {l.label}
+                                <ExternalLink size={16} aria-hidden="true" />
+                            </a>
+                        ),
+                    )}
                 </div>
             )}
         </article>
