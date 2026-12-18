@@ -53,6 +53,7 @@ export const scheduledPrograms = [
         short: 'Rome Nutrition',
         organization: 'FAO, IFAD, WFP and UN-Nutrition',
         location: 'Rome / Online',
+        url: 'https://www.unnutrition.org/events/rome-nutrition-week-2026',
         description:
             'A yearly week of nutrition sessions at FAO headquarters. Organizations can propose thematic sessions; the 2026 call opened in March. The 2026 edition ran 25 to 28 May.',
         logos: [

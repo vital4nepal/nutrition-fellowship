@@ -659,6 +659,7 @@ export default {
     outputPregnantWomenWeighed: "Pregnant women weighed",
     chatWithUs: "Chat with Us",
     dateRangeTo: " to ",
+    officialWebsite: "Official website",
     capital: "Capital",
     majorCity: "Major City",
     provinceBoundary: "Province Boundary",

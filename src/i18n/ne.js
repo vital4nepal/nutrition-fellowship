@@ -662,6 +662,7 @@ export default {
     outputPregnantWomenWeighed: "तौल मापन गरिएका गर्भवती महिला",
     chatWithUs: "हामीसँग कुराकानी गर्नुहोस्",
     dateRangeTo: " देखि ",
+    officialWebsite: "आधिकारिक वेबसाइट",
     capital: "राजधानी",
     majorCity: "प्रमुख सहर",
     provinceBoundary: "प्रदेशको सिमाना",

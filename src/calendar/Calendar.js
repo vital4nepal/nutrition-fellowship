@@ -97,12 +97,13 @@ function EventRow({ event: e, mode = 'bs' }) {
                 {e.description && <p className="text-meta mt-1 whitespace-pre-line">{e.description}</p>}
                 {e.url && (
                     <a
-                        className="text-meta font-semibold text-green underline underline-offset-4"
+                        className={button + ' gap-2 mt-3 text-meta'}
                         href={e.url}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                     >
-                        {t('registrationAndDetails')}
+                        {t('officialWebsite')}
+                        <ExternalLink size={16} aria-hidden="true" />
                     </a>
                 )}
             </div>
@@ -218,6 +219,8 @@ export default function Calendar() {
     const [filter, change] = useState('All');
     const [scope, setScope] = useState('All');
     const [opened, open] = useState('');
+    // One event from the year summary, shown alone in the dialog.
+    const [single, setSingle] = useState(null);
     let first, count, monthName, title, subtitle;
     if (mode === 'bs') {
         const { year, month } = bs(anchor);
@@ -401,6 +404,7 @@ export default function Calendar() {
                             nepali={nepali}
                             first={yearStart(year)}
                             filter={filter}
+                            details={setSingle}
                             jump={(iso) => {
                                 show('Calendar', iso);
                                 window.scrollTo(0, 0);
@@ -651,10 +655,13 @@ export default function Calendar() {
                 )}
             </div>
             <DayDialog
-                iso={opened}
-                events={opened ? onDay(opened) : []}
+                iso={single ? single.start : opened}
+                events={single ? [single] : opened ? onDay(opened) : []}
                 mode={mode}
-                onClose={() => open('')}
+                onClose={() => {
+                    open('');
+                    setSingle(null);
+                }}
             />
         </>
     );

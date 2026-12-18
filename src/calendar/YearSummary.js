@@ -9,7 +9,7 @@ const lanes = () => [
     ['program', t('otherPrograms'), '#265728', '#EDF3E8'],
 ];
 
-export default function YearSummary({ events, names, nepali, first, jump, filter }) {
+export default function YearSummary({ events, names, nepali, first, jump, details, filter }) {
     const now = today();
     const next = events.find((e) => !e.holiday && e.start >= now);
     const monthStart = (i) => nepali
@@ -57,22 +57,17 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                                 const following = entries[index + 1];
                                 const alignRight = i === 11 || (i > 0 && following && month(following.start) === i + 1);
                                 const column = alignRight ? i : i + 1;
-                                // A card opens the event's official page; without one it opens the month.
-                                const href = e.url || e.links?.find((l) => !l.href.startsWith('/'))?.href;
-                                const Card = href ? 'a' : 'button';
-                                const action = href
-                                    ? { href, target: '_blank', rel: 'noopener noreferrer' }
-                                    : { type: 'button', onClick: () => jump(start) };
                                 return (
                                     <li key={e.id} style={{ gridColumn: column + ' / span 2' }}>
-                                        <Card {...action} className={'card' + (e.tentative ? ' pending' : '')}
+                                        <button type="button" onClick={() => details(e)} aria-haspopup="dialog"
+                                            className={'card' + (e.tentative ? ' pending' : '')}
                                             data-next={e === next || undefined}>
                                             <span>
                                                 {dates(e)} {e.tentative && <b>{t('tbc')}</b>} {e === next && <b>{t('next')}</b>}
                                             </span>
                                             <strong>{e.title}</strong>
                                             {e.location && <small>{e.location}</small>}
-                                        </Card>
+                                        </button>
                                     </li>
                                 );
                             })}
