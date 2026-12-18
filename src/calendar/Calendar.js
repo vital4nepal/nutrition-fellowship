@@ -13,8 +13,7 @@ export const secondaryButton =
     'inline-flex items-center justify-center px-4 min-h-11 border border-green text-green font-semibold transition-colors hover:bg-green hover:text-surface disabled:opacity-50';
 export const dangerButton =
     'inline-flex items-center justify-center px-4 min-h-11 border border-danger text-danger font-semibold transition-colors hover:bg-danger hover:text-surface disabled:opacity-50';
-export const link =
-    'inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
+export const link = 'inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
 export const input = 'block w-full min-h-11 border border-line-strong bg-surface p-2 mt-1 text-ink';
 export function Program({ event: e }) {
     return (
@@ -37,14 +36,21 @@ export function Program({ event: e }) {
         </article>
     );
 }
-// One compact row in the calendar page list: the BS day on the left, the details on the right.
-function EventRow({ event: e }) {
+const enMonths =
+    'January February March April May June July August September October November December'.split(' ');
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
+const weekday = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
+const enLabel = (iso) =>
+    Number(iso.slice(8)) + ' ' + enMonths[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4);
+
+// One compact row in the calendar page list: the day on the left (BS or AD by mode), the details on the right.
+function EventRow({ event: e, mode = 'bs' }) {
     const { date, month } = bs(e.start);
     const tone = e.holiday ? 'text-danger' : 'text-green';
     const meta = [
-        e.end !== e.start && 'to ' + label(e.end),
+        e.end !== e.start && 'to ' + (mode === 'ad' ? enLabel(e.end) : label(e.end)),
         e.from && e.from + '-' + e.to + ' NPT',
-        e.start,
+        mode === 'ad' ? label(e.start) : e.start,
         e.status,
         e.organization,
         e.location,
@@ -52,8 +58,12 @@ function EventRow({ event: e }) {
     return (
         <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-3 break-inside-avoid break-words">
             <div className={'text-center ' + tone}>
-                <div className="text-2xl font-semibold leading-tight">{digits(date)}</div>
-                <div className="text-meta">{months[month]}</div>
+                <div className="text-2xl font-semibold leading-tight">
+                    {mode === 'ad' ? Number(e.start.slice(8)) : digits(date)}
+                </div>
+                <div className="text-meta">
+                    {mode === 'ad' ? enMonths[Number(e.start.slice(5, 7)) - 1].slice(0, 3) : months[month]}
+                </div>
             </div>
             <div className="min-w-0">
                 <h3 className={'font-semibold ' + tone}>{e.title}</h3>
@@ -74,7 +84,7 @@ function EventRow({ event: e }) {
     );
 }
 // Full details for one day, opened by clicking a day that has events. Native <dialog> handles focus and Esc.
-function DayDialog({ iso, events, onClose }) {
+function DayDialog({ iso, events, mode, onClose }) {
     const ref = useRef(null);
     useEffect(() => {
         const dialog = ref.current;
@@ -94,9 +104,9 @@ function DayDialog({ iso, events, onClose }) {
                     <div className="flex items-start justify-between gap-4">
                         <div>
                             <h2 id="day-dialog-title" className="font-serif text-title-sm text-green">
-                                {range({ start: iso, end: iso })}
+                                {mode === 'ad' ? enLabel(iso) : label(iso)}
                             </h2>
-                            <p className="text-meta text-muted">{iso}</p>
+                            <p className="text-meta text-muted">{mode === 'ad' ? label(iso) : iso}</p>
                         </div>
                         <button
                             aria-label="Close"
@@ -108,7 +118,7 @@ function DayDialog({ iso, events, onClose }) {
                     </div>
                     <ul className="mt-4">
                         {events.map((e) => (
-                            <EventRow key={e.id} event={e} />
+                            <EventRow key={e.id} event={e} mode={mode} />
                         ))}
                     </ul>
                 </div>
@@ -165,13 +175,30 @@ export default function Calendar() {
     useDocumentTitle('Nepali calendar', 'Upcoming programs and major holidays in Nepal.');
     const items = usePrograms();
     const now = today();
-    const [{ year, month }, set] = useState(() => bs(now));
+    // anchor is any AD date inside the month on screen; both views read their month from it.
+    const [anchor, setAnchor] = useState(now);
+    const [mode, setMode] = useState(() => (localStorage.getItem('calendar-mode') === 'ad' ? 'ad' : 'bs'));
     const [day, select] = useState('');
     const [filter, change] = useState('All');
     const [opened, open] = useState('');
-    const first = ad(year, month),
-        count = length(year, month),
-        last = ad(year, month, count);
+    let first, count, monthName, title, subtitle;
+    if (mode === 'bs') {
+        const { year, month } = bs(anchor);
+        first = ad(year, month);
+        count = length(year, month);
+        monthName = months[month];
+        title = monthName + ' ' + digits(year);
+    } else {
+        const [y, m] = anchor.split('-').map(Number);
+        first = anchor.slice(0, 8) + '01';
+        count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        monthName = enMonths[m - 1];
+        title = monthName + ' ' + y;
+    }
+    const last = addDays(first, count - 1);
+    subtitle = mode === 'bs' ? first + ' to ' + last : label(first) + ' to ' + label(last);
+    const days = Array.from({ length: count }, (_, i) => addDays(first, i));
+    const lead = weekday(first);
     const list = [...mergePrograms(items), ...holidays]
         .filter(
             (e) =>
@@ -183,11 +210,21 @@ export default function Calendar() {
     const onDay = (iso) => list.filter((e) => e.start <= iso && e.end >= iso);
     const agenda = day ? onDay(day) : list;
     const move = (delta) => {
-        set(
-            delta === 0
-                ? bs(now)
-                : { year: year + Math.floor((month + delta) / 12), month: (month + delta + 12) % 12 },
-        );
+        if (delta === 0) setAnchor(now);
+        else if (mode === 'bs') {
+            const { year, month } = bs(first);
+            setAnchor(ad(year + Math.floor((month + delta) / 12), (month + delta + 12) % 12));
+        } else {
+            const [y, m] = first.split('-').map(Number);
+            setAnchor(new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 10));
+        }
+        select('');
+    };
+    const switchMode = (next) => {
+        setMode(next);
+        localStorage.setItem('calendar-mode', next);
+        // Keep the picked day, else today when it is on screen, else the middle of the month.
+        setAnchor(day || (now >= first && now <= last ? now : addDays(first, 14)));
         select('');
     };
     return (
@@ -202,53 +239,73 @@ export default function Calendar() {
                 <div className="min-w-0">
                     <div className="flex flex-wrap gap-3 justify-between items-end mb-5">
                         <div aria-live="polite">
-                            <h2 className="font-serif text-display text-green">
-                                {months[month]} {digits(year)}
-                            </h2>
-                            <p className="text-meta text-muted">
-                                {first} to {last}
-                            </p>
+                            <h2 className="font-serif text-display text-green">{title}</h2>
+                            <p className="text-meta text-muted">{subtitle}</p>
                         </div>
-                        <div className="flex gap-1">
-                            <button
-                                className={button}
-                                aria-label="Previous month"
-                                disabled={year === 2082 && month === 0}
-                                onClick={() => move(-1)}
-                            >
-                                ‹
-                            </button>
-                            <button className={button} onClick={() => move(0)}>
-                                Today
-                            </button>
-                            <button
-                                className={button}
-                                aria-label="Next month"
-                                disabled={year === 2089 && month === 11}
-                                onClick={() => move(1)}
-                            >
-                                ›
-                            </button>
+                        <div className="flex flex-wrap gap-3">
+                            <div role="group" aria-label="Calendar type" className="flex border border-green">
+                                {[
+                                    ['bs', 'नेपाली'],
+                                    ['ad', 'English'],
+                                ].map(([value, text]) => (
+                                    <button
+                                        key={value}
+                                        aria-pressed={mode === value}
+                                        onClick={() => switchMode(value)}
+                                        className={
+                                            'min-h-11 px-4 font-semibold ' +
+                                            (mode === value
+                                                ? 'bg-green text-surface'
+                                                : 'text-green hover:bg-paper')
+                                        }
+                                    >
+                                        {text}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="flex gap-1">
+                                <button
+                                    className={button}
+                                    aria-label="Previous month"
+                                    disabled={first <= ad(2082, 0)}
+                                    onClick={() => move(-1)}
+                                >
+                                    ‹
+                                </button>
+                                <button className={button} onClick={() => move(0)}>
+                                    Today
+                                </button>
+                                <button
+                                    className={button}
+                                    aria-label="Next month"
+                                    disabled={last >= ad(2089, 11)}
+                                    onClick={() => move(1)}
+                                >
+                                    ›
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div className="grid grid-cols-7 gap-px bg-line border-2 border-green">
-                        {'आइत सोम मंगल बुध बिही शुक्र शनि'.split(' ').map((d, i) => (
-                            <div
-                                key={d}
-                                className={
-                                    'text-center py-3 text-ui font-semibold text-surface ' +
-                                    (i === 6 ? 'bg-danger' : 'bg-green')
-                                }
-                            >
-                                {d}
-                            </div>
-                        ))}
-                        {Array.from({ length: bs(first).day }, (_, i) => (
+                        {(mode === 'bs' ? 'आइत सोम मंगल बुध बिही शुक्र शनि' : 'Sun Mon Tue Wed Thu Fri Sat')
+                            .split(' ')
+                            .map((d, i) => (
+                                <div
+                                    key={d}
+                                    className={
+                                        'text-center py-3 text-ui font-semibold text-surface ' +
+                                        (i === 6 ? 'bg-danger' : 'bg-green')
+                                    }
+                                >
+                                    {d}
+                                </div>
+                            ))}
+                        {Array.from({ length: lead }, (_, i) => (
                             <div key={i} className="bg-paper" />
                         ))}
-                        {Array.from({ length: count }, (_, i) => {
-                            const iso = ad(year, month, i + 1),
-                                events = onDay(iso);
+                        {days.map((iso) => {
+                            const events = onDay(iso),
+                                nepali = bs(iso);
                             const holiday = events.find((e) => e.holiday),
                                 program = events.find((e) => !e.holiday);
                             return (
@@ -283,12 +340,17 @@ export default function Calendar() {
                                     <span
                                         className={
                                             'text-2xl sm:text-[1.75rem] leading-tight font-semibold ' +
-                                            (holiday || bs(iso).day === 6 ? 'text-danger' : '')
+                                            (holiday || weekday(iso) === 6 ? 'text-danger' : '')
                                         }
                                     >
-                                        {digits(i + 1)}
+                                        {mode === 'bs' ? digits(nepali.date) : Number(iso.slice(8))}
                                     </span>
-                                    <span className="text-xs text-muted">{iso.slice(8)}</span>
+                                    <span className="text-xs text-muted">
+                                        {mode === 'bs'
+                                            ? iso.slice(8)
+                                            : digits(nepali.date) +
+                                              (nepali.date === 1 ? ' ' + months[nepali.month] : '')}
+                                    </span>
                                     <span className="flex gap-1 mt-1">
                                         {holiday && <span className="w-2 h-2 rounded-full bg-danger" />}
                                         {program && <span className="w-2 h-2 rounded-full bg-green" />}
@@ -304,7 +366,7 @@ export default function Calendar() {
                                 </button>
                             );
                         })}
-                        {Array.from({ length: (7 - ((bs(first).day + count) % 7)) % 7 }, (_, i) => (
+                        {Array.from({ length: (7 - ((lead + count) % 7)) % 7 }, (_, i) => (
                             <div key={'end' + i} className="bg-paper" />
                         ))}
                     </div>
@@ -313,7 +375,7 @@ export default function Calendar() {
                         <span className="text-danger">● Holiday</span>
                         <span>Nepal time</span>
                     </div>
-                    {year !== 2083 && (
+                    {bs(first).year !== 2083 && bs(last).year !== 2083 && (
                         <p className="mt-3">
                             Holiday dates are available for २०८३ only. Future BS dates are provisional.
                         </p>
@@ -323,8 +385,11 @@ export default function Calendar() {
                     <div className="flex flex-wrap items-center gap-3 mb-4">
                         <h2 className="font-serif text-title-sm mr-auto">
                             {day
-                                ? 'Events on ' + digits(bs(day).date) + ' ' + months[month]
-                                : 'Events in ' + months[month]}
+                                ? 'Events on ' +
+                                  (mode === 'bs'
+                                      ? digits(bs(day).date) + ' ' + months[bs(day).month]
+                                      : enLabel(day).replace(/ \d{4}$/, ''))
+                                : 'Events in ' + monthName}
                         </h2>
                         {day && (
                             <button className={secondaryButton} onClick={() => select('')}>
@@ -368,7 +433,7 @@ export default function Calendar() {
                     <Status items={items} />
                     <ul className="lg:columns-2 gap-x-12">
                         {agenda.map((e) => (
-                            <EventRow key={e.id} event={e} />
+                            <EventRow key={e.id} event={e} mode={mode} />
                         ))}
                     </ul>
                     {!agenda.length && items !== null && <p>No matching entries.</p>}
@@ -393,9 +458,7 @@ export default function Calendar() {
                                         {[e.organization, e.location].filter(Boolean).join(' · ')}
                                     </p>
                                     {e.description && (
-                                        <p className="text-meta mt-1 whitespace-pre-line">
-                                            {e.description}
-                                        </p>
+                                        <p className="text-meta mt-1 whitespace-pre-line">{e.description}</p>
                                     )}
                                 </li>
                             ))}
@@ -403,7 +466,12 @@ export default function Calendar() {
                     </div>
                 )}
             </div>
-            <DayDialog iso={opened} events={opened ? onDay(opened) : []} onClose={() => open('')} />
+            <DayDialog
+                iso={opened}
+                events={opened ? onDay(opened) : []}
+                mode={mode}
+                onClose={() => open('')}
+            />
         </>
     );
 }
