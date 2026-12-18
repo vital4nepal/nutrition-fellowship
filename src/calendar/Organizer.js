@@ -106,7 +106,7 @@ function Login({ siteKey, run, busy }) {
                         publicly. Your sign-in address stays private.
                     </p>
                     <label className="block">
-                        Work email
+                        Email
                         <input
                             className={input}
                             type="email"
