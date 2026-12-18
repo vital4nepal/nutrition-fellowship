@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Select from '@radix-ui/react-select';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, X } from 'lucide-react';
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
@@ -73,6 +73,49 @@ function EventRow({ event: e }) {
         </li>
     );
 }
+// Full details for one day, opened by clicking a day that has events. Native <dialog> handles focus and Esc.
+function DayDialog({ iso, events, onClose }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const dialog = ref.current;
+        if (iso && !dialog.open) dialog.showModal();
+        if (!iso && dialog.open) dialog.close();
+    }, [iso]);
+    return (
+        <dialog
+            ref={ref}
+            onClose={onClose}
+            onClick={(e) => e.target === ref.current && ref.current.close()}
+            aria-labelledby="day-dialog-title"
+            className="w-[min(36rem,calc(100vw-2rem))] max-h-[85vh] border-2 border-green bg-surface p-0 text-ink backdrop:bg-black/50"
+        >
+            {iso && (
+                <div className="p-5 sm:p-6">
+                    <div className="flex items-start justify-between gap-4">
+                        <div>
+                            <h2 id="day-dialog-title" className="font-serif text-title-sm text-green">
+                                {range({ start: iso, end: iso })}
+                            </h2>
+                            <p className="text-meta text-muted">{iso}</p>
+                        </div>
+                        <button
+                            aria-label="Close"
+                            onClick={() => ref.current.close()}
+                            className="inline-flex shrink-0 items-center justify-center min-h-11 min-w-11 border border-line text-green hover:border-green"
+                        >
+                            <X size={18} aria-hidden="true" />
+                        </button>
+                    </div>
+                    <ul className="mt-4">
+                        {events.map((e) => (
+                            <EventRow key={e.id} event={e} />
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </dialog>
+    );
+}
 function mergePrograms(items) {
     const byId = new Map(scheduledPrograms.map((e) => [e.id, e]));
     for (const e of items || []) byId.set(e.id, e);
@@ -125,6 +168,7 @@ export default function Calendar() {
     const [{ year, month }, set] = useState(() => bs(now));
     const [day, select] = useState('');
     const [filter, change] = useState('All');
+    const [opened, open] = useState('');
     const first = ad(year, month),
         count = length(year, month),
         last = ad(year, month, count);
@@ -210,7 +254,13 @@ export default function Calendar() {
                             return (
                                 <button
                                     key={iso}
-                                    onClick={() => select(day === iso ? '' : iso)}
+                                    onClick={() => {
+                                        if (events.length) {
+                                            select(iso);
+                                            open(iso);
+                                        } else select(day === iso ? '' : iso);
+                                    }}
+                                    aria-haspopup={events.length ? 'dialog' : undefined}
                                     aria-pressed={day === iso}
                                     aria-current={now === iso ? 'date' : undefined}
                                     aria-label={
@@ -353,6 +403,7 @@ export default function Calendar() {
                     </div>
                 )}
             </div>
+            <DayDialog iso={opened} events={opened ? onDay(opened) : []} onClose={() => open('')} />
         </>
     );
 }
