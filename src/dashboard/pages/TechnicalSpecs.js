@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React, { useEffect } from 'react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -12,92 +13,92 @@ import {
 } from "../components/ui/table";
 
 const indicatorColumns = [
-  { key: 'indicator', label: 'Indicator', className: 'w-56 font-medium' },
-  { key: 'definition', label: 'Definition', className: 'max-w-md' },
-  { key: 'target', label: 'Target', className: 'w-28' },
-  { key: 'frequency', label: 'Frequency', className: 'w-28' },
+  { key: 'indicator', get label() { return t('indicator'); }, className: 'w-56 font-medium' },
+  { key: 'definition', get label() { return t('definition'); }, className: 'max-w-md' },
+  { key: 'target', get label() { return t('target'); }, className: 'w-28' },
+  { key: 'frequency', get label() { return t('frequency'); }, className: 'w-28' },
 ];
 
 const methodColumns = [
-  { key: 'point', label: 'Collection Point', className: 'font-medium' },
-  { key: 'recording', label: 'Recording Person' },
-  { key: 'reporting', label: 'Reporting Person' },
-  { key: 'method', label: 'Recording Method' },
+  { key: 'point', get label() { return t('collectionPoint'); }, className: 'font-medium' },
+  { key: 'recording', get label() { return t('recordingPerson'); } },
+  { key: 'reporting', get label() { return t('reportingPerson'); } },
+  { key: 'method', get label() { return t('recordingMethod'); } },
 ];
 
 const maternalData = [
   {
-    indicator: "Maternal Nutrition Counselling",
-    definition: "Number of visits with pregnant and lactating women up to two years after birth with a counselling session on maternal nutrition divided by the total number of visits",
+    get indicator() { return t('maternalNutritionCounselling'); },
+    get definition() { return t('numberOfVisitsWithPregnant'); },
     target: "70%",
-    frequency: "Monthly"
+    get frequency() { return t('monthly'); }
   },
   {
-    indicator: "IFA Distribution",
-    definition: "Percentage of pregnant women who received 180 IFA tablets during their pregnancy period",
+    get indicator() { return t('ifaDistribution'); },
+    get definition() { return t('percentageOfPregnantWomenWho'); },
     target: "80%",
-    frequency: "Monthly"
+    get frequency() { return t('monthly'); }
   },
   {
-    indicator: "Maternal Weight Monitoring",
-    definition: "Percentage of pregnant women whose weight was monitored during ANC visits",
+    get indicator() { return t('maternalWeightMonitoring'); },
+    get definition() { return t('percentageOfPregnantWomenWhose'); },
     target: "90%",
-    frequency: "Monthly"
+    get frequency() { return t('monthly'); }
   }
 ];
 
 const childData = [
   {
-    indicator: "Children Under Five Measured",
-    definition: "Number of children under five years whose growth was monitored in the reporting period",
+    get indicator() { return t('childrenUnderFiveMeasured'); },
+    get definition() { return t('numberOfChildrenUnderFive'); },
     target: "85%",
-    frequency: "Monthly"
+    get frequency() { return t('monthly'); }
   },
   {
-    indicator: "Acute Malnutrition Treatment",
-    definition: "Number of children with severe acute malnutrition who received appropriate treatment",
+    get indicator() { return t('acuteMalnutritionTreatment'); },
+    get definition() { return t('numberOfChildrenWithSevere'); },
     target: "95%",
-    frequency: "Monthly"
+    get frequency() { return t('monthly'); }
   },
   {
-    indicator: "Growth Monitoring",
-    definition: "Percentage of children under 5 years who had their height/length measured",
+    get indicator() { return t('growthMonitoring'); },
+    get definition() { return t('percentageOfChildrenUnder5'); },
     target: "80%",
-    frequency: "Monthly"
+    get frequency() { return t('monthly'); }
   }
 ];
 
 const methodsData = [
   {
-    point: "Community Clinics",
+    get point() { return t('communityClinics'); },
     recording: "CHCP",
     reporting: "CHCP",
-    method: "Maternal Register"
+    get method() { return t('maternalRegister'); }
   },
   {
-    point: "Home Visits",
+    get point() { return t('homeVisits'); },
     recording: "CHCP",
     reporting: "FWA",
-    method: "FW Register"
+    get method() { return t('fwRegister'); }
   },
   {
-    point: "Family Welfare Center",
+    get point() { return t('familyWelfareCenter'); },
     recording: "FWV",
     reporting: "CHCP",
-    method: "Pregnant Mother Register"
+    get method() { return t('pregnantMotherRegister'); }
   }
 ];
 
-const abbreviations = [
+const abbreviations = () => [
   [
-    ['CHCP', 'Community Health Care Provider'],
-    ['FWA', 'Family Welfare Assistant'],
-    ['FWV', 'Family Welfare Visitor'],
+    ['CHCP', t('communityHealthCareProvider')],
+    ['FWA', t('familyWelfareAssistant')],
+    ['FWV', t('familyWelfareVisitor')],
   ],
   [
-    ['ANC', 'Antenatal Care'],
-    ['IFA', 'Iron Folic Acid'],
-    ['MIS', 'Management Information System'],
+    ['ANC', t('antenatalCare')],
+    ['IFA', t('ironFolicAcid')],
+    ['MIS', t('managementInformationSystem')],
   ],
 ];
 
@@ -146,19 +147,19 @@ const SpecTable = ({ columns, rows }) => {
 };
 
 const TechnicalSpecs = () => {
-  usePageTitle('Technical Specifications');
+  usePageTitle(t('technicalSpecifications'));
   useEffect(() => {
     // Scroll to top smoothly when component mounts
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   return (
-    <PageWrapper title="Technical Specifications">
+    <PageWrapper title={t('technicalSpecifications')}>
       <Tabs defaultValue="maternal" className="w-full">
-        <TabsList aria-label="Specification">
-          <TabsTrigger value="maternal">Maternal Indicators</TabsTrigger>
-          <TabsTrigger value="child">Child Indicators</TabsTrigger>
-          <TabsTrigger value="methods">Data Collection Methods</TabsTrigger>
+        <TabsList aria-label={t('specification')}>
+          <TabsTrigger value="maternal">{t('maternalIndicators')}</TabsTrigger>
+          <TabsTrigger value="child">{t('childIndicators')}</TabsTrigger>
+          <TabsTrigger value="methods">{t('dataCollectionMethods')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="maternal">
@@ -172,9 +173,9 @@ const TechnicalSpecs = () => {
         <TabsContent value="methods" className="space-y-8">
           <SpecTable columns={methodColumns} rows={methodsData} />
           <section className="border border-line bg-surface p-5 lg:p-6">
-            <h2 className="mb-4 text-lg text-ink">Abbreviations</h2>
+            <h2 className="mb-4 text-lg text-ink">{t('abbreviations')}</h2>
             <div className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
-              {abbreviations.map((group) => (
+              {abbreviations().map((group) => (
                 <div key={group[0][0]} className="space-y-2">
                   {group.map(([short, long]) => (
                     <p key={short}>

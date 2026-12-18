@@ -1,3 +1,5 @@
+import en from '../../i18n/en.js';
+import { t } from '../../i18n/index.js';
 import React, { useState } from 'react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -28,14 +30,8 @@ import { monthlyProgressInfo, cumulativeValuesInfo, annualTargetProgressInfo } f
 import { useIsMobile } from '../hooks/use-mobile';
 import { axisLabel, axisTick, chartColors, tooltipStyle } from '../lib/chartColors';
 
-const indicators = [
-  'Children under five measured',
-  'Acute malnutrition treatment',
-  'Counseling sessions provided',
-  'IFA tablets distributed',
-  'Nutrition counseling (pregnant)',
-  'Pregnant women weighed',
-];
+// The monthly data uses the original English names as lookup keys.
+const indicatorLabels = ['outputChildrenMeasured', 'outputAcuteMalnutrition', 'outputCounselingSessionsProvided', 'outputIfaTablets', 'outputPregnancyCounseling', 'outputPregnantWomenWeighed'];
 
 const COLORS = [chartColors.strong, chartColors.neutral];
 
@@ -57,8 +53,8 @@ const Stat = ({ label, value }) => (
 );
 
 const Output = () => {
-  usePageTitle('Output Analysis');
-  const [selectedIndicator, setSelectedIndicator] = useState(indicators[0]);
+  usePageTitle(t('outputAnalysis'));
+  const [selectedIndicator, setSelectedIndicator] = useState(en[indicatorLabels[0]]);
   const isMobile = useIsMobile();
 
   const data = monthlyData[selectedIndicator] || [];
@@ -74,41 +70,41 @@ const Output = () => {
   const isOnTrack = totalReached >= (annualTarget / 2);
 
   const pieData = [
-    { name: 'Reached', value: totalReached },
-    { name: 'Remaining', value: Math.max(0, annualTarget - totalReached) },
+    { name: t('reached'), value: totalReached },
+    { name: t('remaining'), value: Math.max(0, annualTarget - totalReached) },
   ];
 
   return (
-    <PageWrapper title="Output Analysis">
+    <PageWrapper title={t('outputAnalysis')}>
       <div className="space-y-8">
         <div className="w-full md:w-72">
           <Select value={selectedIndicator} onValueChange={setSelectedIndicator}>
-            <SelectTrigger className="w-full" aria-label="Indicator">
-              <SelectValue placeholder="Select an indicator" />
+            <SelectTrigger className="w-full" aria-label={t('indicator')}>
+              <SelectValue placeholder={t('selectAnIndicator')} />
             </SelectTrigger>
             <SelectContent>
-              {indicators.map((indicator) => (
-                <SelectItem key={indicator} value={indicator}>
-                  {indicator}
+              {indicatorLabels.map((key) => (
+                <SelectItem key={key} value={en[key]}>
+                  {t(key)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
-        <Panel title="Monthly Progress" label="monthly progress" info={monthlyProgressInfo}>
+        <Panel title={t('monthlyProgress')} label={t('monthlyProgressAlt')} info={monthlyProgressInfo}>
           <div className="h-[360px] lg:h-[400px]">
             <OutputChart
               data={data}
-              title="Monthly Progress"
-              xAxisLabel="Month"
-              yAxisLabel="Value"
+              title={t('monthlyProgress')}
+              xAxisLabel={t('month')}
+              yAxisLabel={t('value')}
               dataKey="month"
             />
           </div>
         </Panel>
 
-        <Panel title="Cumulative Values" label="cumulative values" info={cumulativeValuesInfo}>
+        <Panel title={t('cumulativeValues')} label={t('cumulativeValuesAlt')} info={cumulativeValuesInfo}>
           <div className="h-[360px] lg:h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={cumulativeData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
@@ -147,7 +143,7 @@ const Output = () => {
           </div>
         </Panel>
 
-        <Panel title="Annual Target Progress" label="annual target progress" info={annualTargetProgressInfo}>
+        <Panel title={t('annualTargetProgress')} label={t('annualTargetProgressAlt')} info={annualTargetProgressInfo}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <div className="relative h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -172,35 +168,35 @@ const Output = () => {
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-serif text-2xl font-semibold text-ink">{percentageReached}%</span>
-                <span className="text-sm text-muted">Complete</span>
+                <span className="text-sm text-muted">{t('complete')}</span>
               </div>
             </div>
 
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <Stat label="Annual Target" value={annualTarget.toLocaleString()} />
-                <Stat label="Monthly Target" value={monthlyTarget.toLocaleString()} />
-                <Stat label="Total Reached" value={totalReached.toLocaleString()} />
-                <Stat label="Remaining" value={(annualTarget - totalReached).toLocaleString()} />
+                <Stat label={t('annualTarget')} value={annualTarget.toLocaleString()} />
+                <Stat label={t('monthlyTarget')} value={monthlyTarget.toLocaleString()} />
+                <Stat label={t('totalReached')} value={totalReached.toLocaleString()} />
+                <Stat label={t('remaining')} value={(annualTarget - totalReached).toLocaleString()} />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-paper p-4">
                 <div>
-                  <h3 className="font-sans text-sm font-medium text-muted">Current Status</h3>
+                  <h3 className="font-sans text-sm font-medium text-muted">{t('currentStatus')}</h3>
                   <div
                     className={`mt-1 inline-flex items-center gap-2 border px-3 py-1 text-sm font-medium ${
                       isOnTrack ? 'border-green text-green' : 'border-danger text-danger'
                     }`}
                   >
                     {isOnTrack ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <XCircle className="h-4 w-4" aria-hidden="true" />}
-                    {isOnTrack ? 'On Track' : 'Off Track'}
+                    {isOnTrack ? t('onTrack') : t('offTrack')}
                   </div>
                 </div>
                 {!isOnTrack && (
                   <div className="flex items-center gap-2 text-danger">
                     <AlertCircle className="h-5 w-5" aria-hidden="true" />
                     <span className="text-sm font-medium">
-                      {(100 - Number(percentageReached)).toFixed(1)}% behind target
+                      {(100 - Number(percentageReached)).toFixed(1)}{t('behindTarget')}
                     </span>
                   </div>
                 )}

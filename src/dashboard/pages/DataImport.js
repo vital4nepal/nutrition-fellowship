@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React, { useState } from 'react';
 import { useToast } from '../hooks/use-toast';
 import PageWrapper from '../components/layout/PageWrapper';
@@ -21,7 +22,7 @@ import { useData } from '../context/DataContext';
 import { downloadTestData } from '../lib/testDataGenerator';
 
 const DataImport = () => {
-  usePageTitle('Data Import');
+  usePageTitle(t('dataImport'));
   const { toast } = useToast();
   const { importData } = useData();
   const [activeTab, setActiveTab] = useState('upload');
@@ -49,8 +50,8 @@ const DataImport = () => {
     // Basic file type validation
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls') && !file.name.endsWith('.csv')) {
       toast({
-        title: 'Invalid file format',
-        description: 'Please upload an Excel or CSV file (.xlsx, .xls, or .csv)',
+        title: t('invalidFileFormat'),
+        description: t('pleaseUploadAnExcelOrCSVFile'),
         variant: 'destructive',
       });
       return;
@@ -59,8 +60,8 @@ const DataImport = () => {
     // Size validation (limit to 5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast({
-        title: 'File too large',
-        description: 'Please upload a file smaller than 5MB',
+        title: t('fileTooLarge'),
+        description: t('pleaseUploadAFileSmallerThan5MB'),
         variant: 'destructive',
       });
       return;
@@ -91,7 +92,7 @@ const DataImport = () => {
         ]);
         
         toast({
-          title: 'File processed successfully',
+          title: t('fileProcessedSuccessfully'),
           description: `${result.data.length} records ready for review`,
         });
       } else {
@@ -110,7 +111,7 @@ const DataImport = () => {
         ]);
         
         toast({
-          title: 'Validation errors',
+          title: t('validationErrors'),
           description: `${result.errors.length} errors found in the file`,
           variant: 'destructive',
         });
@@ -130,8 +131,8 @@ const DataImport = () => {
       ]);
       
       toast({
-        title: 'Error processing file',
-        description: 'An unexpected error occurred',
+        title: t('errorProcessingFile'),
+        description: t('anUnexpectedErrorOccurred'),
         variant: 'destructive',
       });
     } finally {
@@ -155,8 +156,8 @@ const DataImport = () => {
     setApprovedData([...approvedData, ...pendingData.map(d => ({ ...d, validationStatus: 'approved' }))]);
     setPendingData([]);
     toast({
-      title: 'All data approved',
-      description: 'The data has been approved and is ready for publication',
+      title: t('allDataApproved'),
+      description: t('theDataHasBeenApprovedAndIs'),
     });
   };
 
@@ -169,7 +170,7 @@ const DataImport = () => {
     setPendingData(newPendingData);
     
     toast({
-      title: 'Row approved',
+      title: t('rowApproved'),
       description: `Data for ${row.indicator} has been approved`,
     });
   };
@@ -183,7 +184,7 @@ const DataImport = () => {
     setPendingData(newPendingData);
     
     toast({
-      title: 'Row rejected',
+      title: t('rowRejected'),
       description: `Data for ${row.indicator} has been rejected`,
     });
   };
@@ -191,8 +192,8 @@ const DataImport = () => {
   const handlePublishData = () => {
     if (approvedData.length === 0) {
       toast({
-        title: 'No data to publish',
-        description: 'Please approve some data before publishing',
+        title: t('noDataToPublish'),
+        description: t('pleaseApproveSomeDataBeforePublishing'),
         variant: 'destructive',
       });
       return;
@@ -220,7 +221,7 @@ const DataImport = () => {
       
       // Show success message
       toast({
-        title: 'Data published successfully',
+        title: t('dataPublishedSuccessfully'),
         description: `${approvedData.length} records have been imported into the dashboard`,
       });
       
@@ -229,25 +230,25 @@ const DataImport = () => {
     } catch (error) {
       console.error('Error publishing data:', error);
       toast({
-        title: 'Error publishing data',
-        description: 'An unexpected error occurred',
+        title: t('errorPublishingData'),
+        description: t('anUnexpectedErrorOccurred'),
         variant: 'destructive',
       });
     }
   };
 
   return (
-    <PageWrapper title="Data Import">
+    <PageWrapper title={t('dataImport')}>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList aria-label="Import steps">
-          <TabsTrigger value="upload">Upload Data</TabsTrigger>
-          <TabsTrigger value="review">Review Data</TabsTrigger>
-          <TabsTrigger value="history">Import History</TabsTrigger>
+        <TabsList aria-label={t('importSteps')}>
+          <TabsTrigger value="upload">{t('uploadData')}</TabsTrigger>
+          <TabsTrigger value="review">{t('reviewData')}</TabsTrigger>
+          <TabsTrigger value="history">{t('importHistory')}</TabsTrigger>
         </TabsList>
         
         <TabsContent value="upload" className="space-y-6">
           <Card className="p-6">
-            <h2 className="mb-4 text-xl text-ink">Upload Nutrition Data</h2>
+            <h2 className="mb-4 text-xl text-ink">{t('uploadNutritionData')}</h2>
             <p className="mb-6 text-muted">
               Upload Excel files containing nutrition indicators data. The file should include columns for month, indicator, value, and optionally province and district.
             </p>
@@ -277,14 +278,14 @@ const DataImport = () => {
                     )}
                   >
                     <Upload className="mr-2 h-4 w-4" />
-                    Choose file
+                    {t('chooseFile')}
                   </label>
                   <p className="mt-2 text-sm text-muted">
-                    Accepted: Excel (.xlsx, .xls) or CSV (.csv), up to 5 MB.
+                    {t('acceptedExcelXlsxXlsOrCSVCsv')}
                   </p>
                   {selectedFileName && (
                     <p className="mt-1 text-sm font-medium text-ink break-all" aria-live="polite">
-                      Selected file: {selectedFileName}
+                      {t('selectedFile')} {selectedFileName}
                     </p>
                   )}
                 </div>
@@ -294,7 +295,7 @@ const DataImport = () => {
                   className="whitespace-nowrap"
                 >
                   <Download className="mr-2 h-4 w-4" />
-                  Download Template
+                  {t('downloadTemplate')}
                 </Button>
                 <Button 
                   variant="outline"
@@ -302,13 +303,13 @@ const DataImport = () => {
                   className="whitespace-nowrap"
                 >
                   <Download className="mr-2 h-4 w-4" />
-                  Download Test Data
+                  {t('downloadTestData')}
                 </Button>
               </div>
               
               {isProcessing && (
                 <div className="py-2">
-                  <p className="text-sm text-muted" role="status">Processing file, please wait...</p>
+                  <p className="text-sm text-muted" role="status">{t('processingFilePleaseWait')}</p>
                 </div>
               )}
               
@@ -316,15 +317,15 @@ const DataImport = () => {
                 <Alert variant="destructive" className="mt-4">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    <div className="text-sm font-medium mb-2">Validation errors:</div>
+                    <div className="text-sm font-medium mb-2">{t('validationErrorsAlt')}</div>
                     <ul className="text-sm list-disc list-inside">
                       {validationErrors.slice(0, 5).map((error, idx) => (
                         <li key={idx}>
-                          Row {error.row}: {error.message}
+                          {t('row')} {error.row}: {error.message}
                         </li>
                       ))}
                       {validationErrors.length > 5 && (
-                        <li>...and {validationErrors.length - 5} more errors</li>
+                        <li>{t('and')} {validationErrors.length - 5} {t('moreErrors')}</li>
                       )}
                     </ul>
                   </AlertDescription>
@@ -334,10 +335,10 @@ const DataImport = () => {
           </Card>
           
           <Card className="p-6">
-            <h2 className="mb-4 text-xl text-ink">Instructions</h2>
+            <h2 className="mb-4 text-xl text-ink">{t('instructions')}</h2>
             <div className="space-y-6 text-muted">
               <div>
-                <h3 className="mb-2 font-sans text-base font-semibold text-ink">Required Fields:</h3>
+                <h3 className="mb-2 font-sans text-base font-semibold text-ink">{t('requiredFields')}</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   <li>month - Month of data collection (e.g., January, February)</li>
                   <li>indicator - Name of the indicator (e.g., "Children under five measured")</li>
@@ -346,7 +347,7 @@ const DataImport = () => {
               </div>
 
               <div>
-                <h3 className="mb-2 font-sans text-base font-semibold text-ink">Optional Fields:</h3>
+                <h3 className="mb-2 font-sans text-base font-semibold text-ink">{t('optionalFields')}</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   <li>province - Province name</li>
                   <li>district - District name</li>
@@ -354,12 +355,12 @@ const DataImport = () => {
               </div>
 
               <div>
-                <h3 className="mb-2 font-sans text-base font-semibold text-ink">Validation Rules:</h3>
+                <h3 className="mb-2 font-sans text-base font-semibold text-ink">{t('validationRules')}</h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
-                  <li>All required fields must be present</li>
-                  <li>Values must be valid numbers</li>
-                  <li>BMI values must be between 10 and 50</li>
-                  <li>Birth weight values must be between 0.5 and 6 kg</li>
+                  <li>{t('allRequiredFieldsMustBePresent')}</li>
+                  <li>{t('valuesMustBeValidNumbers')}</li>
+                  <li>{t('bmiValuesMustBeBetween10And')}</li>
+                  <li>{t('birthWeightValuesMustBeBetween0')}</li>
                 </ul>
               </div>
             </div>
@@ -369,29 +370,29 @@ const DataImport = () => {
         <TabsContent value="review" className="space-y-6">
           <Card className="p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl text-ink">Review Data</h2>
+              <h2 className="text-xl text-ink">{t('reviewData')}</h2>
               {pendingData.length > 0 && (
                 <Button onClick={handleApproveAll}>
-                  Approve All ({pendingData.length})
+                  {t('approveAll')}{pendingData.length})
                 </Button>
               )}
             </div>
 
             {pendingData.length === 0 ? (
               <div className="py-8 text-center text-muted">
-                No data available for review. Upload a file to get started.
+                {t('noDataAvailableForReviewUploadA')}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead>Indicator</TableHead>
-                      <TableHead className="text-right">Value</TableHead>
-                      <TableHead>Province</TableHead>
-                      <TableHead>District</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead>{t('month')}</TableHead>
+                      <TableHead>{t('indicator')}</TableHead>
+                      <TableHead className="text-right">{t('value')}</TableHead>
+                      <TableHead>{t('province')}</TableHead>
+                      <TableHead>{t('district')}</TableHead>
+                      <TableHead className="text-right">{t('actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -435,10 +436,10 @@ const DataImport = () => {
           {approvedData.length > 0 && (
             <Card className="p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl text-ink">Approved Data</h2>
+                <h2 className="text-xl text-ink">{t('approvedData')}</h2>
                 <Button onClick={handlePublishData}>
                   <Upload className="mr-2 h-4 w-4" />
-                  Publish Data
+                  {t('publishData')}
                 </Button>
               </div>
               
@@ -446,11 +447,11 @@ const DataImport = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead>Indicator</TableHead>
-                      <TableHead className="text-right">Value</TableHead>
-                      <TableHead>Province</TableHead>
-                      <TableHead>District</TableHead>
+                      <TableHead>{t('month')}</TableHead>
+                      <TableHead>{t('indicator')}</TableHead>
+                      <TableHead className="text-right">{t('value')}</TableHead>
+                      <TableHead>{t('province')}</TableHead>
+                      <TableHead>{t('district')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -472,20 +473,20 @@ const DataImport = () => {
         
         <TabsContent value="history" className="space-y-6">
           <Card className="p-6">
-            <h2 className="mb-4 text-xl text-ink">Import History</h2>
+            <h2 className="mb-4 text-xl text-ink">{t('importHistory')}</h2>
             {importHistory.length === 0 ? (
               <div className="py-8 text-center text-muted">
-                No import history available.
+                {t('noImportHistoryAvailable')}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>File Name</TableHead>
-                      <TableHead className="text-right">Records</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>{t('dateAlt')}</TableHead>
+                      <TableHead>{t('fileName')}</TableHead>
+                      <TableHead className="text-right">{t('records')}</TableHead>
+                      <TableHead>{t('statusAlt')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -498,19 +499,19 @@ const DataImport = () => {
                           {item.status === 'success' && (
                             <span className="inline-flex items-center gap-1 text-sm font-medium text-green">
                               <Check className="h-4 w-4" aria-hidden="true" />
-                              Success
+                              {t('success')}
                             </span>
                           )}
                           {item.status === 'partial' && (
                             <span className="inline-flex items-center gap-1 text-sm font-medium text-chart-neg-strong">
                               <AlertCircle className="h-4 w-4" aria-hidden="true" />
-                              Partial
+                              {t('partial')}
                             </span>
                           )}
                           {item.status === 'failed' && (
                             <span className="inline-flex items-center gap-1 text-sm font-medium text-danger">
                               <X className="h-4 w-4" aria-hidden="true" />
-                              Failed
+                              {t('failed')}
                             </span>
                           )}
                         </TableCell>

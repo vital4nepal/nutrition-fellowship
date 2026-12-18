@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React from 'react';
 import { Facebook, Globe, Instagram, Linkedin, Mail, Twitter } from 'lucide-react';
 import PageWrapper from '../components/layout/PageWrapper';
@@ -10,19 +11,19 @@ const channels = [
   { label: 'Instagram', href: 'https://www.instagram.com/nutfellowship/', Icon: Instagram },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nutfellowship/', Icon: Linkedin },
   { label: 'X', href: 'https://x.com/nutfellowship', Icon: Twitter },
-  { label: 'Website: nutfellowship.com', href: 'https://nutfellowship.com', Icon: Globe },
+  { get label() { return t('websiteNutfellowshipCom'); }, href: 'https://nutfellowship.com', Icon: Globe },
 ];
 
 const linkClass =
   'flex items-center gap-3 min-h-11 text-base text-ink hover:text-green transition-colors';
 
 const Chat = () => {
-  usePageTitle('Chat with Us');
+  usePageTitle(t('chatWithUs'));
   return (
-    <PageWrapper title="Contact Us">
+    <PageWrapper title={t('contactUs')}>
       <div className="max-w-xl space-y-6">
         <p className="text-base text-muted">
-          There is no live chat. Send the team an email or message the Nutrition Fellowship on one of its channels.
+          {t('chatUnavailable')}
         </p>
         <a href={`mailto:${EMAIL}`} className={linkClass}>
           <Mail className="h-5 w-5 text-green flex-shrink-0" aria-hidden="true" />
