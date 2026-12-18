@@ -29,7 +29,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
     return (
         <div className="year-map">
             <nav aria-label="Open month">
-                <span>At a glance</span>
+                <span className="font-serif">{nepali ? digits(bs(first).year) : first.slice(0, 4)}</span>
                 <div>
                     {names.map((label, i) => {
                         const current = now.slice(0, 4) === first.slice(0, 4) && !nepali
@@ -57,11 +57,17 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
                                 const following = entries[index + 1];
                                 const alignRight = i === 11 || (i > 0 && following && month(following.start) === i + 1);
                                 const column = alignRight ? i : i + 1;
+                                // Place the dot and the date span to scale inside the two month box.
+                                const at = (iso) => {
+                                    const date = nepali ? bs(iso).date : Number(iso.slice(8));
+                                    const x = month(iso) - (column - 1) + (date - 1) / 31;
+                                    return Math.min(Math.max(x, 0), 2) * 50 + '%';
+                                };
                                 return (
                                     <li key={e.id} style={{ gridColumn: column + ' / span 2' }}>
                                         <button onClick={() => jump(start)} className={e.tentative ? 'pending' : ''}
                                             data-next={e === next || undefined}>
-                                            <span style={{ '--dot': alignRight ? '75%' : '25%' }}>
+                                            <span style={{ '--dot': at(start), '--to': at(e.end) }}>
                                                 {dates(e)} {e.tentative && <b>TBC</b>} {e === next && <b>Next</b>}
                                             </span>
                                             <strong>{e.title}</strong>

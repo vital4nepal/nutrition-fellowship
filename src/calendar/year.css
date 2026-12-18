@@ -4,7 +4,10 @@
 }
 .year-map nav, .year-map section {
     display: grid;
-    grid-template-columns: 17% 1fr;
+    grid-template-columns: 15% 1fr;
+}
+.year-map nav span {
+    font-size: 22px;
 }
 .year-map nav {
     color: #FCFBF8;
@@ -40,7 +43,7 @@
     line-height: 1.12;
 }
 .year-map ul {
-    background: linear-gradient(90deg, #183A1B14 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
+    background: linear-gradient(90deg, #183A1B0A 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
     padding: 14px 0;
     row-gap: 12px;
 }
@@ -60,8 +63,8 @@
     display: block;
     font-weight: 600;
     font-size: 13px;
-    border-top: 1px solid;
-    padding-top: 7px;
+    border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    padding-top: 8px;
     position: relative;
 }
 .year-map ul li span::before {
@@ -73,6 +76,19 @@
     border-radius: 50%;
     top: -6px;
     left: calc(var(--dot) - 5px);
+    z-index: 1;
+}
+.year-map ul li span::after {
+    content: '';
+    position: absolute;
+    background: currentColor;
+    height: 4px;
+    top: -3px;
+    left: var(--dot);
+    width: calc(var(--to) - var(--dot));
+}
+.year-map ul li button.pending span::after {
+    opacity: 0.35;
 }
 .year-map strong, .year-map small {
     display: block;
@@ -122,6 +138,9 @@
     .year-map ul li span::before {
         left: -32px;
         top: 4px;
+    }
+    .year-map ul li span::after {
+        display: none;
     }
     .year-map ul li button {
         font-size: 16px;
