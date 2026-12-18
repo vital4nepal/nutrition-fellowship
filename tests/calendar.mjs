@@ -22,6 +22,7 @@ test('BS month boundaries and holiday anchors', () => {
             }
         }
 });
+
 test('feed handles Nepal midnight, all-day ranges, UTF-8 and injected lines', async () => {
     const text = await feed(
         [
@@ -42,7 +43,8 @@ test('feed handles Nepal midnight, all-day ranges, UTF-8 and injected lines', as
     assert(!text.includes('\nATTENDEE:'));
     assert(text.split('\r\n').every((s) => Buffer.byteLength(s) <= 75));
 });
-test('OTP, private review, revisions and cancellation', async (t) => {
+
+test('Clerk auth, private review, revisions and cancellation', async (t) => {
     const sql = new DatabaseSync(':memory:');
     sql.exec(readFileSync('migrations/0001_calendar.sql', 'utf8'));
     const DB = {
@@ -61,53 +63,77 @@ test('OTP, private review, revisions and cancellation', async (t) => {
         },
         batch: (queries) => queries.map((q) => q.run()),
     };
+    const clerkHost = 'clerk.example.test';
     const env = {
         DB,
-        OTP_SECRET: 'x'.repeat(32),
-        TURNSTILE_SECRET: 'secret',
-        RESEND_API_KEY: 'test',
-        MAIL_FROM: 'example',
-        ACCESS_AUD: 'aud',
-        ACCESS_ISSUER: 'https://example.cloudflareaccess.com',
+        CLERK_PUBLISHABLE_KEY: 'pk_test_' + btoa(clerkHost + '$'),
+        CLERK_SECRET_KEY: 'sk_test_mock',
+        ADMIN_EMAILS: 'admin@example.org',
     };
     const { privateKey, publicKey } = await generateKeyPair('RS256');
-    const jwt = await new SignJWT({ email: 'admin@example.org' })
-        .setProtectedHeader({ alg: 'RS256', kid: '1' })
-        .setIssuer(env.ACCESS_ISSUER)
-        .setAudience('aud')
-        .setExpirationTime('1h')
-        .sign(privateKey);
-    let code;
-    t.mock.method(globalThis, 'fetch', async (url, opts) => {
-        if (String(url).includes('/certs'))
-            return Response.json({ keys: [{ ...(await exportJWK(publicKey)), kid: '1' }] });
-        if (String(url).includes('turnstile'))
-            return Response.json({
-                success: opts.body.get('response') === 'ok',
-                action: 'organizer',
-                hostname: 'example.org',
-            });
-        code = JSON.parse(opts.body).text.match(/\d{6}/)[0];
-        return Response.json({});
-    });
+    const issuer = 'https://' + clerkHost;
     const origin = 'https://example.org';
+
+    const makeJwt = (sub) =>
+        new SignJWT({ azp: origin })
+            .setProtectedHeader({ alg: 'RS256', kid: '1' })
+            .setSubject(sub)
+            .setIssuer(issuer)
+            .setExpirationTime('1h')
+            .sign(privateKey);
+
+    const ownerJwt = await makeJwt('user_owner');
+    const adminJwt = await makeJwt('user_admin');
+
+    t.mock.method(globalThis, 'fetch', async (url) => {
+        const u = String(url);
+        if (u.includes('/.well-known/jwks.json')) {
+            return Response.json({ keys: [{ ...(await exportJWK(publicKey)), kid: '1' }] });
+        }
+        if (u.endsWith('/v1/users/user_owner')) {
+            return Response.json({
+                primary_email_address_id: 'em_1',
+                email_addresses: [
+                    {
+                        id: 'em_1',
+                        email_address: 'owner@example.org',
+                        verification: { status: 'verified' },
+                    },
+                ],
+                public_metadata: {},
+            });
+        }
+        if (u.endsWith('/v1/users/user_admin')) {
+            return Response.json({
+                primary_email_address_id: 'em_2',
+                email_addresses: [
+                    {
+                        id: 'em_2',
+                        email_address: 'admin@example.org',
+                        verification: { status: 'verified' },
+                    },
+                ],
+                public_metadata: {},
+            });
+        }
+        throw new Error('Unexpected fetch: ' + u);
+    });
+
     function call(fn, body, headers = {}, path = '/') {
         return fn({
             env,
             request: new Request(origin + path, {
                 method: body ? 'POST' : 'GET',
                 headers: { origin, 'Content-Type': 'application/json', ...headers },
-                body: JSON.stringify(body),
+                body: body ? JSON.stringify(body) : undefined,
             }),
         });
     }
-    const send = { action: 'send', email: 'owner@example.org', token: 'ok' };
-    assert.equal((await call(organizer, { ...send, token: 'bad' })).status, 403);
-    const { id } = await (await call(organizer, send)).json();
-    assert.equal((await call(organizer, send)).status, 429);
-    const verify = { action: 'verify', id, code };
-    const cookie = (await call(organizer, verify)).headers.get('set-cookie').split(';')[0];
-    assert.equal((await call(organizer, verify)).status, 401);
+
+    // Unauthenticated GET /api/organizer returns publishableKey
+    const cfg = await (await call(organizer)).json();
+    assert.equal(cfg.publishableKey, env.CLERK_PUBLISHABLE_KEY);
+
     const event = {
         start: today(),
         end: today(),
@@ -116,45 +142,61 @@ test('OTP, private review, revisions and cancellation', async (t) => {
         organization: 'Fellowship',
     };
     const submit = { action: 'submit', event };
+
+    // Unauthenticated submit fails 401; wrong origin fails 403
     assert.equal((await call(organizer, submit)).status, 401);
+    const ownerAuth = { Authorization: 'Bearer ' + ownerJwt };
     assert.equal(
-        (await call(organizer, submit, { cookie, origin: 'https://evil.example' })).status,
+        (await call(organizer, submit, { ...ownerAuth, origin: 'https://evil.example' })).status,
         403,
     );
+
     const {
         items: [row],
-    } = await (await call(organizer, submit, { cookie })).json();
+    } = await (await call(organizer, submit, ownerAuth)).json();
     const approve = { action: 'approved', id: row.id, revision: 1 };
-    assert.equal((await call(admin, approve, { cookie })).status, 403);
+
+    // Non-admin cannot approve
+    assert.equal((await call(admin, approve, ownerAuth)).status, 403);
     assert.deepEqual(await (await call(calendar)).json(), []);
-    const access = { 'Cf-Access-Jwt-Assertion': jwt };
-    assert.equal((await call(admin, approve, access)).status, 200);
-    assert.equal((await call(admin, approve, access)).status, 409);
+
+    // Admin approves
+    const adminAuth = { Authorization: 'Bearer ' + adminJwt };
+    assert.equal((await call(admin, approve, adminAuth)).status, 200);
+    assert.equal((await call(admin, approve, adminAuth)).status, 409);
+
     const visible = async () => (await call(calendar)).json();
     assert.equal((await visible())[0].email, undefined);
+
+    // Owner submits a revision; previous approved version stays public until approved
     assert.equal(
         (
             await call(
                 organizer,
                 { ...submit, id: row.id, revision: 2, event: { ...event, title: 'New draft' } },
-                { cookie },
+                ownerAuth,
             )
         ).status,
         200,
     );
     assert.equal((await visible())[0].title, event.title);
+
+    // Admin rejects revision with note
     assert.equal(
-        (await call(admin, { ...approve, revision: 3, action: 'rejected', note: 'Fix date' }, access))
+        (await call(admin, { ...approve, revision: 3, action: 'rejected', note: 'Fix date' }, adminAuth))
             .status,
         200,
     );
     assert.equal((await visible())[0].title, event.title);
+
+    // Admin cancels published event
     assert.equal(
-        (await call(admin, { ...approve, revision: 4, action: 'cancelled' }, access)).status,
+        (await call(admin, { ...approve, revision: 4, action: 'cancelled' }, adminAuth)).status,
         200,
     );
     assert.deepEqual(await visible(), []);
+
     const ics = await (await call(calendar, undefined, {}, '/?feed=events')).text();
     assert.match(ics, /STATUS:CANCELLED/);
-    assert(!ics.includes('New draft') && !ics.includes(send.email));
+    assert(!ics.includes('New draft') && !ics.includes('owner@example.org'));
 });

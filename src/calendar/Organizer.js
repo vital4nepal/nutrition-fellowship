@@ -1,133 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ClerkProvider, SignIn, useAuth, useUser } from '@clerk/clerk-react';
 import { SectionTitle, useDocumentTitle } from '../components/ui';
 import { Program, button, dangerButton, input, link, secondaryButton } from './Calendar';
 import { bs, ad, length, months, digits, today } from './dates';
-
-let challengeScript;
-function loadChallenge() {
-    if (!challengeScript)
-        challengeScript = new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-        });
-    return challengeScript;
-}
-function Challenge({ siteKey, onToken }) {
-    const target = useRef(null);
-    const [failed, fail] = useState(false);
-    useEffect(() => {
-        let widget,
-            active = true;
-        const render = () => {
-            if (!active) return;
-            widget = window.turnstile.render(target.current, {
-                sitekey: siteKey,
-                action: 'organizer',
-                callback: onToken,
-                'expired-callback': () => onToken(''),
-                'error-callback': () => {
-                    onToken('');
-                    fail(true);
-                },
-            });
-        };
-        loadChallenge()
-            .then(render)
-            .catch(() => {
-                if (active) fail(true);
-            });
-        return () => {
-            active = false;
-            if (widget !== undefined) window.turnstile.remove(widget);
-        };
-    }, [siteKey, onToken]);
-    return (
-        <>
-            <div className="my-4" ref={target} />
-            {failed ? 'Reload to retry the security check.' : null}
-        </>
-    );
-}
-function Login({ siteKey, run, busy }) {
-    const [email, setEmail] = useState('');
-    const [token, setToken] = useState('');
-    const [id, setId] = useState('');
-    const [attempt, retry] = useState(0);
-    if (!siteKey) return <p>Organizer sign-in is currently unavailable.</p>;
-    return (
-        <form
-            className="max-w-form space-y-4"
-            onSubmit={async (e) => {
-                e.preventDefault();
-                if (id) await run({ action: 'verify', id, code: e.target.elements.code.value });
-                else {
-                    const result = await run({ action: 'send', email, token });
-                    setToken('');
-                    if (result) setId(result.id);
-                    else retry((n) => n + 1);
-                }
-            }}
-        >
-            {id ? (
-                <>
-                    <label className="block">
-                        Enter the six-digit code sent to {email}. It expires in ten minutes.
-                        <input
-                            className={input}
-                            name="code"
-                            required
-                            autoComplete="one-time-code"
-                            inputMode="numeric"
-                            pattern="[0-9]{6}"
-                        />
-                    </label>
-                    <div className="flex flex-wrap gap-3">
-                        <button className={button} disabled={busy}>
-                            Sign in
-                        </button>
-                        <button
-                            type="button"
-                            className={secondaryButton}
-                            disabled={busy}
-                            onClick={() => setId('')}
-                        >
-                            Start again
-                        </button>
-                    </div>
-                </>
-            ) : (
-                <>
-                    <p>
-                        Sign in to submit programs and track their review. Only approved details appear
-                        publicly. Your sign-in address stays private.
-                    </p>
-                    <label className="block">
-                        Email
-                        <input
-                            className={input}
-                            type="email"
-                            required
-                            autoComplete="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </label>
-                    <Challenge siteKey={siteKey} key={attempt} onToken={setToken} />
-                    <button disabled={!token || busy} className={button}>
-                        Email me a code
-                    </button>
-                    <p className="text-meta text-muted">
-                        Cloudflare handles security checks and Resend delivers your code.
-                    </p>
-                </>
-            )}
-        </form>
-    );
-}
 
 function DatePicker({ title, value, change }) {
     const { year, month, date } = bs(value);
@@ -179,6 +55,7 @@ function DatePicker({ title, value, change }) {
         </fieldset>
     );
 }
+
 function Submission({ row, run, busy, close }) {
     const data = row?.event || {};
     const [start, setStart] = useState(data.start || today());
@@ -270,86 +147,123 @@ const statusText = {
     cancelled: 'cancelled',
 };
 
-export default function Organizer({ admin = false }) {
-    const title = admin ? 'Review programs' : 'Submit an event';
-    useDocumentTitle(title, 'Nutrition Fellowship program submissions');
-    const [data, set] = useState(null),
-        [busy, work] = useState(false),
-        [error, warn] = useState(''),
-        [row, edit] = useState(null);
+function Workspace({ admin }) {
+    const { isLoaded, isSignedIn, getToken, signOut } = useAuth();
+    const { user } = useUser();
+    const [data, set] = useState(null);
+    const [busy, work] = useState(false);
+    const [error, warn] = useState('');
+    const [row, edit] = useState(null);
     const [message, notify] = useState('');
-    async function run(body) {
-        work(true);
-        warn('');
-        notify('');
-        try {
-            const r = await fetch(
-                admin ? '/api/admin/calendar' : '/api/organizer',
-                body
-                    ? {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify(body),
-                      }
-                    : {},
-            );
-            const result = await r.json();
-            if (!r.ok) throw Error(result.error);
-            if (!body && !(admin ? Array.isArray(result) : result && typeof result === 'object'))
-                throw Error('Unexpected response.');
-            if (['verify', 'logout'].includes(body?.action)) return await run();
-            if (body?.action !== 'send') set(result);
-            if (body?.action === 'submit')
-                notify('Submitted for review. Check back here for the decision.');
-            return result;
-        } catch (e) {
-            document.getElementById('main')?.scrollIntoView();
-            warn(e instanceof SyntaxError ? 'Sign-in service unavailable. Please reload.' : e.message);
-        } finally {
-            work(false);
-        }
-    }
+
+    const run = useCallback(
+        async (body) => {
+            work(true);
+            warn('');
+            notify('');
+            try {
+                const token = await getToken();
+                if (!token) throw Error('Session expired. Please sign in again.');
+                const headers = { Authorization: 'Bearer ' + token };
+                if (body) headers['Content-Type'] = 'application/json';
+                const r = await fetch(
+                    admin ? '/api/admin/calendar' : '/api/organizer',
+                    body
+                        ? { method: 'POST', headers, body: JSON.stringify(body) }
+                        : { headers },
+                );
+                const result = await r.json();
+                if (!r.ok) throw Error(result.error);
+                if (!body && !(admin ? Array.isArray(result) : result && typeof result === 'object'))
+                    throw Error('Unexpected response.');
+                set(result);
+                if (body?.action === 'submit')
+                    notify('Submitted for review. Check back here for the decision.');
+                return result;
+            } catch (e) {
+                document.getElementById('main')?.scrollIntoView();
+                warn(
+                    e instanceof SyntaxError
+                        ? 'Calendar service unavailable. Please reload.'
+                        : e.message,
+                );
+            } finally {
+                work(false);
+            }
+        },
+        [admin, getToken],
+    );
+
     useEffect(() => {
-        run();
-    }, [admin]);
+        if (isLoaded && isSignedIn) {
+            run();
+        } else if (isLoaded && !isSignedIn) {
+            set(null);
+            warn('');
+            notify('');
+            edit(null);
+        }
+    }, [isLoaded, isSignedIn, run]);
+
+    if (!isLoaded) return <p>Loading…</p>;
+
+    if (!isSignedIn) {
+        return (
+            <div className="space-y-6">
+                <p className="max-w-form">
+                    {admin
+                        ? 'Sign in with a reviewer account to approve or reject submitted programs.'
+                        : 'Sign in to submit programs and track their review. Only approved details appear publicly. Your email address stays private.'}
+                </p>
+                <SignIn
+                    routing="virtual"
+                    appearance={{
+                        variables: {
+                            colorPrimary: '#1f4e3d',
+                            borderRadius: '0px',
+                        },
+                    }}
+                />
+            </div>
+        );
+    }
+
+    const email = data?.email || user?.primaryEmailAddress?.emailAddress || '';
     const items = admin ? data : data?.items;
+
     return (
         <>
-            <Link className={link} to="/calendar">
-                ← Nepali calendar
-            </Link>
-            <SectionTitle as="h1" className="my-6">
-                {title}
-            </SectionTitle>
             {message && (
                 <p role="status" className="mb-5 text-green">
                     {message}
                 </p>
             )}
             {error && (
-                <p role="alert" className="sticky top-4 bg-surface text-danger p-3 border border-danger">
+                <p
+                    role="alert"
+                    className="mb-5 sticky top-4 bg-surface text-danger p-3 border border-danger"
+                >
                     {error}
                 </p>
             )}
+            <div className="mb-6 flex flex-wrap justify-between items-center gap-3 max-w-3xl">
+                <span className="text-meta text-muted">Signed in as {email}</span>
+                <button
+                    className={secondaryButton}
+                    onClick={() => {
+                        edit(null);
+                        signOut();
+                    }}
+                    disabled={busy}
+                >
+                    Sign out
+                </button>
+            </div>
             {!data && busy && <p>Loading…</p>}
-            {data && !admin && !data.email && <Login {...{ run, busy, siteKey: data.siteKey }} />}
             {items && (
                 <div className={'grid gap-10 ' + (admin ? 'max-w-3xl' : 'lg:grid-cols-2')}>
                     {!admin && (
                         <div>
-                            <div className="mb-4 flex flex-wrap justify-between items-center">
-                                {data.email}
-                                <button
-                                    className={secondaryButton}
-                                    onClick={() => {
-                                        edit(null);
-                                        run({ action: 'logout' });
-                                    }}
-                                    disabled={busy}
-                                >
-                                    Sign out
-                                </button>
-                            </div>
                             <Submission
                                 key={row?.id || items.length}
                                 {...{ run, busy, row }}
@@ -456,6 +370,49 @@ export default function Organizer({ admin = false }) {
                         ))}
                     </div>
                 </div>
+            )}
+        </>
+    );
+}
+
+export default function Organizer({ admin = false }) {
+    const title = admin ? 'Review programs' : 'Submit an event';
+    useDocumentTitle(title, 'Nutrition Fellowship program submissions');
+    const [publishableKey, setKey] = useState(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || null);
+    const [error, warn] = useState('');
+
+    useEffect(() => {
+        if (publishableKey) return;
+        fetch('/api/organizer')
+            .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+            .then(({ ok, d }) => {
+                if (!ok) throw Error(d.error || 'Calendar service unavailable.');
+                setKey(d.publishableKey || '');
+            })
+            .catch((e) => warn(e.message || 'Calendar service unavailable.'));
+    }, [publishableKey]);
+
+    return (
+        <>
+            <Link className={link} to="/calendar">
+                ← Nepali calendar
+            </Link>
+            <SectionTitle as="h1" className="my-6">
+                {title}
+            </SectionTitle>
+            {error && (
+                <p role="alert" className="bg-surface text-danger p-3 border border-danger">
+                    {error}
+                </p>
+            )}
+            {!error && publishableKey === null && <p>Loading…</p>}
+            {!error && publishableKey === '' && (
+                <p>Sign-in is not configured yet. Please check back soon.</p>
+            )}
+            {publishableKey && (
+                <ClerkProvider publishableKey={publishableKey}>
+                    <Workspace admin={admin} />
+                </ClerkProvider>
             )}
         </>
     );

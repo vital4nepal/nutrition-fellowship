@@ -2,29 +2,24 @@
 
 The homepage lists up to three upcoming published programs. The calendar at
 `/calendar` uses Nepal time and includes selected holidays. Existing recap URLs stay intact.
-Organizers sign in at `/calendar/submit`. They can edit their own submissions and see feedback.
-Reviewers open `/admin/calendar` directly through Cloudflare Access.
+Organizers sign in at `/calendar/submit` via Clerk to submit programs and track their review.
+Reviewers sign in at `/admin/calendar` with an allowlisted Clerk account.
 
 ## Deployment
 
 1. Create a Cloudflare D1 database and apply [the initial schema](../migrations/0001_calendar.sql)
    once, for example with `npx wrangler d1 execute NAME --remote --file migrations/0001_calendar.sql`.
-   Bind it to Pages Functions as `DB`. Use separate data and credentials for previews.
-2. Create a managed Turnstile widget restricted to the site hostname. Set the Pages runtime
-   variable `TURNSTILE_SITE_KEY` and encrypted secret `TURNSTILE_SECRET`.
-3. Verify a sending domain in Resend. Set `MAIL_FROM` to an address on that domain and
-   store a sending-only key as the secret `RESEND_API_KEY`. Generate a separate random
-   `OTP_SECRET` with `openssl rand -hex 32` and store it as a secret. Rotating it signs everyone out.
-4. Create a Cloudflare Access self-hosted application covering both `/admin/calendar`
-   and `/api/admin/calendar` including trailing slashes. Use the same application audience
-   for both paths. Allow only designated reviewers. Set `ACCESS_ISSUER` to the team
-   origin such as `https://your-team.cloudflareaccess.com` without a trailing slash
-   and `ACCESS_AUD` to the application audience tag. Missing or invalid JWTs fail closed.
-   See [Cloudflare token validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/).
-5. Deploy the Pages build and functions together. Keep the public calendar API accessible
+   Bind it to Pages Functions as `DB`.
+2. Create a Clerk application (enable Email verification code, and optionally Google sign-in).
+   Set these Pages environment variables:
+   - `CLERK_PUBLISHABLE_KEY` (plain text)
+   - `CLERK_SECRET_KEY` (encrypted secret)
+   - `ADMIN_EMAILS` (comma-separated reviewer email addresses, e.g. `you@example.org,sir@example.org`)
+   Alternatively, set `{"role": "admin"}` in a user's Clerk `public_metadata`.
+3. Deploy the Pages build and functions together. Keep the public calendar API accessible
    without login or browser challenges. Do not cache organizer or admin responses.
-   Test a real delivery, submit a test program, and check it stays private until approved.
-   Check cancellation and signed-out access from a second browser before sharing the feed.
+   Submit a test program, verify it stays private until approved at `/admin/calendar`, and check
+   cancellation before sharing the site.
 
 ## Review
 

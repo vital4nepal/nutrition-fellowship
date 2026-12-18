@@ -1,17 +1,9 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { handler, json, check, privateRow } from '../../_calendar.js';
+import { verifyClerkUser } from '../../_clerk.js';
 
-export const onRequest = handler(async (request, { DB, ACCESS_ISSUER, ACCESS_AUD }, body, now) => {
-    const token = request.headers.get('Cf-Access-Jwt-Assertion');
-    check(token && ACCESS_ISSUER && ACCESS_AUD, 'Administrator access required.', 403);
-    const keys = createRemoteJWKSet(new URL('/cdn-cgi/access/certs', ACCESS_ISSUER));
-    const auth = await jwtVerify(token, keys, {
-        issuer: ACCESS_ISSUER,
-        audience: ACCESS_AUD,
-        algorithms: ['RS256'],
-        requiredClaims: ['exp', 'email'],
-    }).catch(() => null);
-    check(auth?.payload.email, 'Administrator access required.', 403);
+export const onRequest = handler(async (request, env, body, now) => {
+    const { DB } = env;
+    const { email } = await verifyClerkUser(request, env, { requireAdmin: true });
     if (request.method === 'POST') {
         const { id, revision, action, note = '' } = body;
         check(
@@ -30,7 +22,7 @@ export const onRequest = handler(async (request, { DB, ACCESS_ISSUER, ACCESS_AUD
         )
             .bind(
                 action,
-                auth.payload.email,
+                email,
                 note,
                 now,
                 action,
