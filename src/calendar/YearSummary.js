@@ -27,7 +27,7 @@ export default function YearSummary({ events, names, nepali, first, jump, filter
     }
 
     return (
-        <div className={'year-map look-' + (new URLSearchParams(window.location.search).get('look') || 'base')}>
+        <div className="year-map look-c">
             <nav aria-label="Open month">
                 <span className="font-serif">{nepali ? digits(bs(first).year) : first.slice(0, 4)}</span>
                 <div>
