@@ -2,7 +2,7 @@ import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Select from '@radix-ui/react-select';
-import { Check, ChevronDown, ExternalLink, X } from 'lucide-react';
+import { Building2, Calendar as CalendarIcon, Check, ChevronDown, Clock, ExternalLink, MapPin, X } from 'lucide-react';
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
@@ -64,6 +64,18 @@ const addDays = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toISOString
 const weekday = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
 const enLabel = (iso) =>
     Number(iso.slice(8)) + ' ' + enMonths[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4);
+const enRange = (e) => {
+    if (e.start === e.end) return enLabel(e.start);
+    const sameYear = e.start.slice(0, 4) === e.end.slice(0, 4);
+    const sameMonth = sameYear && e.start.slice(5, 7) === e.end.slice(5, 7);
+    const startPart = sameMonth
+        ? String(Number(e.start.slice(8)))
+        : sameYear
+          ? Number(e.start.slice(8)) + ' ' + enMonths[Number(e.start.slice(5, 7)) - 1]
+          : enLabel(e.start);
+    return startPart + t('dateRangeTo') + enLabel(e.end);
+};
+const bsRange = (e) => (e.start === e.end ? label(e.start) : label(e.start) + t('dateRangeTo') + label(e.end));
 
 // One compact row in the calendar page list: the day on the left (BS or AD by mode), the details on the right.
 function EventRow({ event: e, mode = 'bs' }) {
@@ -82,7 +94,7 @@ function EventRow({ event: e, mode = 'bs' }) {
         .concat([e.organization, e.location])
         .filter(Boolean);
     return (
-        <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-3 break-inside-avoid break-words">
+        <li className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-4 break-inside-avoid break-words">
             <div className={'text-center ' + tone}>
                 <div className="text-2xl font-semibold leading-tight">
                     {e.tentative ? t('tbc') : mode === 'ad' ? Number(e.start.slice(8)) : digits(date)}
@@ -92,12 +104,16 @@ function EventRow({ event: e, mode = 'bs' }) {
                 </div>
             </div>
             <div className="min-w-0">
-                <h3 className={'font-semibold ' + tone}>{e.title}</h3>
-                <p className="text-meta text-muted">{meta.join(' · ')}</p>
-                {e.description && <p className="text-meta mt-1 whitespace-pre-line">{e.description}</p>}
+                <h3 className={'font-semibold text-body leading-snug ' + tone}>{e.title}</h3>
+                <p className="text-meta text-muted mt-1">{meta.join(' · ')}</p>
+                {e.description && (
+                    <p className="text-meta mt-2 leading-relaxed text-ink/90 whitespace-pre-line">
+                        {e.description}
+                    </p>
+                )}
                 {e.url && (
                     <a
-                        className={button + ' gap-2 mt-3 text-meta'}
+                        className={button + ' gap-2 mt-3.5 text-meta'}
                         href={e.url}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
@@ -110,44 +126,159 @@ function EventRow({ event: e, mode = 'bs' }) {
         </li>
     );
 }
-// Full details for one day, opened by clicking a day that has events. Native <dialog> handles focus and Esc.
-function DayDialog({ iso, events, mode, onClose }) {
+// Event details block inside the dialog, without repeating the day column.
+function DialogEvent({ event: e, mode, standalone }) {
+    const tone = e.holiday ? 'text-danger' : 'text-green';
+    const primaryDate = e.tentative
+        ? e.timeframe
+        : mode === 'ad'
+          ? enRange(e)
+          : bsRange(e);
+    const secondaryDate = e.tentative
+        ? null
+        : mode === 'ad'
+          ? bsRange(e)
+          : enRange(e);
+    const extraLinks = (e.links || []).filter((l) => l.href !== e.url);
+    return (
+        <article className={standalone ? '' : 'border-t border-line pt-5 mt-5 first:border-t-0 first:pt-0 first:mt-0'}>
+            {standalone ? (
+                <div className="mb-4">
+                    <p className={'inline-flex items-center gap-1.5 text-meta font-semibold ' + tone}>
+                        <CalendarIcon size={15} aria-hidden="true" className="shrink-0" />
+                        <span>{primaryDate}</span>
+                    </p>
+                    {secondaryDate && (
+                        <p className="text-meta text-muted mt-0.5 pl-[21px]">{secondaryDate}</p>
+                    )}
+                </div>
+            ) : (
+                <h3 className={'font-serif text-sub leading-snug ' + tone}>{e.title}</h3>
+            )}
+            {(e.location || e.organization || e.from || e.status) && (
+                <dl className="mt-4 space-y-2 text-meta text-ink/90">
+                    {e.location && (
+                        <div className="flex items-start gap-2.5">
+                            <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
+                            <dd>{e.location}</dd>
+                        </div>
+                    )}
+                    {e.organization && (
+                        <div className="flex items-start gap-2.5">
+                            <Building2 size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
+                            <dd>{e.organization}</dd>
+                        </div>
+                    )}
+                    {e.from && (
+                        <div className="flex items-start gap-2.5">
+                            <Clock size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
+                            <dd>
+                                {e.from}–{e.to} NPT
+                            </dd>
+                        </div>
+                    )}
+                    {e.status && <dd className="text-muted">{e.status}</dd>}
+                </dl>
+            )}
+            {e.logos?.length > 0 && (
+                <div className="flex flex-wrap items-center gap-5 mt-5">
+                    {e.logos.map((l) => (
+                        <img key={l.src} src={l.src} alt={l.alt} className="h-8 w-auto" />
+                    ))}
+                </div>
+            )}
+            {e.description && (
+                <p className="mt-5 text-body leading-relaxed text-ink whitespace-pre-line">
+                    {e.description}
+                </p>
+            )}
+            {(e.url || extraLinks.length > 0) && (
+                <div className="mt-6 pt-5 border-t border-line flex flex-wrap items-center gap-3">
+                    {e.url && (
+                        <a
+                            className={button + ' gap-2 text-meta'}
+                            href={e.url}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                        >
+                            {t('officialWebsite')}
+                            <ExternalLink size={16} aria-hidden="true" />
+                        </a>
+                    )}
+                    {extraLinks.map((l) => (
+                        <a
+                            key={l.href}
+                            className={secondaryButton + ' gap-2 text-meta'}
+                            href={l.href}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                        >
+                            {l.label}
+                            <ExternalLink size={16} aria-hidden="true" />
+                        </a>
+                    ))}
+                </div>
+            )}
+        </article>
+    );
+}
+// Full details for one event (from the summary) or one day (from the calendar grid).
+function DayDialog({ iso, events, single, mode, onClose }) {
     const ref = useRef(null);
     useEffect(() => {
         const dialog = ref.current;
         if (iso && !dialog.open) dialog.showModal();
         if (!iso && dialog.open) dialog.close();
     }, [iso]);
+    const tone = single?.holiday ? 'text-danger' : 'text-green';
     return (
         <dialog
             ref={ref}
             onClose={onClose}
             onClick={(e) => e.target === ref.current && ref.current.close()}
             aria-labelledby="day-dialog-title"
-            className="w-[min(36rem,calc(100vw-2rem))] max-h-[85vh] border-2 border-green bg-surface p-0 text-ink backdrop:bg-black/50"
+            className="w-[min(36rem,calc(100vw-2rem))] max-h-[85vh] border border-line-strong border-t-4 border-t-green bg-surface p-0 text-ink shadow-xl backdrop:bg-black/50"
         >
             {iso && (
-                <div className="p-5 sm:p-6">
+                <div className="p-6 sm:p-8">
                     <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h2 id="day-dialog-title" className="font-serif text-title-sm text-green">
-                                {mode === 'ad' ? enLabel(iso) : label(iso)}
-                            </h2>
-                            <p className="text-meta text-muted">{mode === 'ad' ? label(iso) : iso}</p>
+                        <div className="min-w-0">
+                            {single ? (
+                                <h2
+                                    id="day-dialog-title"
+                                    className={'font-serif text-title-sm leading-snug ' + tone}
+                                >
+                                    {single.title}
+                                </h2>
+                            ) : (
+                                <>
+                                    <h2
+                                        id="day-dialog-title"
+                                        className="font-serif text-title-sm text-green leading-snug"
+                                    >
+                                        {mode === 'ad' ? enLabel(iso) : label(iso)}
+                                    </h2>
+                                    <p className="text-meta text-muted mt-1">
+                                        {mode === 'ad' ? label(iso) : iso}
+                                    </p>
+                                </>
+                            )}
                         </div>
                         <button
                             aria-label={t('close')}
                             onClick={() => ref.current.close()}
-                            className="inline-flex shrink-0 items-center justify-center min-h-11 min-w-11 border border-line text-green hover:border-green"
+                            className="inline-flex shrink-0 items-center justify-center min-h-11 min-w-11 border border-line text-muted transition-colors hover:border-green hover:text-green"
                         >
                             <X size={18} aria-hidden="true" />
                         </button>
                     </div>
-                    <ul className="mt-4">
-                        {events.map((e) => (
-                            <EventRow key={e.id} event={e} mode={mode} />
-                        ))}
-                    </ul>
+                    <div className={single ? 'mt-3' : 'mt-5 border-t border-line pt-5'}>
+                        {single ? (
+                            <DialogEvent event={single} mode={mode} standalone />
+                        ) : (
+                            events.map((e) => <DialogEvent key={e.id} event={e} mode={mode} />)
+                        )}
+                    </div>
                 </div>
             )}
         </dialog>
@@ -657,6 +788,7 @@ export default function Calendar() {
             <DayDialog
                 iso={single ? single.start : opened}
                 events={single ? [single] : opened ? onDay(opened) : []}
+                single={single}
                 mode={mode}
                 onClose={() => {
                     open('');
