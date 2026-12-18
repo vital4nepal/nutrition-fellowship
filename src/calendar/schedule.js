@@ -1,5 +1,6 @@
 // Events with exact dates appear on the calendar grid, homepage upcoming list, and .ics feeds.
 // Events with approximate or TBD dates appear in the tentative schedule section on /calendar.
+// `logos` are files in public/partners; `links` open in a new tab unless they start with '/'.
 export const scheduledPrograms = [];
 
 export const tentativePrograms = [
@@ -7,19 +8,37 @@ export const tentativePrograms = [
         id: 'tentative-2027-05-rome-nutrition-week',
         timeframe: 'Last Week of May 2027',
         title: 'Rome Nutrition Week',
-        organization: 'World Food Programme (WFP) and Food and Agriculture Organization (FAO)',
-        location: 'Rome, Italy',
-        status: 'Open Call',
+        organization: 'FAO, IFAD, WFP and UN-Nutrition',
+        location: 'FAO headquarters, Rome, Italy',
+        status: 'TBD',
         description:
-            'Organized by WFP and FAO; call for proposals open for thematic sessions.',
+            'A yearly week of nutrition sessions at FAO headquarters. Organizations can propose thematic sessions; the 2026 call opened in March. The 2026 edition ran 25 to 28 May.',
+        logos: [
+            { src: '/partners/fao.svg', alt: 'FAO' },
+            { src: '/partners/ifad.svg', alt: 'IFAD' },
+            { src: '/partners/wfp.svg', alt: 'WFP' },
+        ],
+        links: [
+            { label: 'Rome Nutrition Week 2026', href: 'https://www.unnutrition.org/events/rome-nutrition-week-2026' },
+            { label: 'Past highlights (FAO)', href: 'https://www.fao.org/nutrition/rome-nutrition-week-highlights/en/' },
+        ],
     },
     {
         id: 'tentative-2027-12-d4n-conference',
         timeframe: 'First Week of December 2027',
         title: 'Delivering for Nutrition (D4N) Conference',
-        organization: 'Delivering for Nutrition partners',
+        organization: 'IFPRI, CGIAR and co-hosts',
         location: 'Kathmandu, Nepal',
         status: 'TBD',
-        description: 'D4N Conference in Kathmandu; exact dates TBD.',
+        description:
+            'The yearly South Asia conference on how nutrition programs reach people. D4N 2025 met in Kathmandu with over 500 participants. At D4N 2026 in Colombo, the Nutrition Fellowship ran a Learning Lab.',
+        logos: [
+            { src: '/partners/ifpri.png', alt: 'IFPRI' },
+            { src: '/partners/cgiar.svg', alt: 'CGIAR' },
+        ],
+        links: [
+            { label: 'D4N website', href: 'https://southasia.ifpri.info/' },
+            { label: 'Our D4N 2026 Learning Lab', href: '/events/d4n-2026-learning-lab' },
+        ],
     },
 ];

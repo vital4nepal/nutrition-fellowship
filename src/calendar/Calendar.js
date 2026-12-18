@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Select from '@radix-ui/react-select';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { Check, ChevronDown, ExternalLink, X } from 'lucide-react';
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
@@ -458,22 +458,53 @@ export default function Calendar() {
                         <h2 className="font-serif text-title-sm mb-4">
                             Upcoming (dates to be confirmed)
                         </h2>
-                        <ul className="lg:columns-2 gap-x-12">
+                        <ul className="grid gap-6 lg:grid-cols-2">
                             {tentativePrograms.map((e) => (
                                 <li
                                     key={e.id}
-                                    className="border-t border-line py-3 break-inside-avoid break-words"
+                                    className="flex flex-col border-2 border-line bg-surface p-5 sm:p-6 break-words"
                                 >
+                                    {e.logos?.length > 0 && (
+                                        <div className="flex flex-wrap items-center gap-4 mb-4">
+                                            {e.logos.map((l) => (
+                                                <img key={l.src} src={l.src} alt={l.alt} className="h-10 w-auto" />
+                                            ))}
+                                        </div>
+                                    )}
                                     <p className="text-meta font-semibold text-green">
                                         {e.timeframe}
                                         {e.status ? ' · ' + e.status : ''}
                                     </p>
-                                    <h3 className="font-semibold text-ink mt-0.5">{e.title}</h3>
-                                    <p className="text-meta text-muted">
+                                    <h3 className="font-serif text-sub text-ink mt-1">{e.title}</h3>
+                                    <p className="text-meta text-muted mt-1">
                                         {[e.organization, e.location].filter(Boolean).join(' · ')}
                                     </p>
-                                    {e.description && (
-                                        <p className="text-meta mt-1 whitespace-pre-line">{e.description}</p>
+                                    {e.description && <p className="text-meta mt-3">{e.description}</p>}
+                                    {e.links?.length > 0 && (
+                                        <p className="flex flex-wrap gap-x-6 gap-y-2 mt-auto pt-4">
+                                            {e.links.map((l) =>
+                                                l.href.startsWith('/') ? (
+                                                    <Link
+                                                        key={l.href}
+                                                        to={l.href}
+                                                        className="text-meta font-semibold text-green underline underline-offset-4"
+                                                    >
+                                                        {l.label} →
+                                                    </Link>
+                                                ) : (
+                                                    <a
+                                                        key={l.href}
+                                                        href={l.href}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="inline-flex items-center gap-1 text-meta font-semibold text-green underline underline-offset-4"
+                                                    >
+                                                        {l.label}
+                                                        <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
+                                                    </a>
+                                                ),
+                                            )}
+                                        </p>
                                     )}
                                 </li>
                             ))}
