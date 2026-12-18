@@ -177,7 +177,8 @@ export default function Calendar() {
     const now = today();
     // anchor is any AD date inside the month on screen; both views read their month from it.
     const [anchor, setAnchor] = useState(now);
-    const [mode, setMode] = useState(() => (localStorage.getItem('calendar-mode') === 'ad' ? 'ad' : 'bs'));
+    // English is the default. नेपाली only when the visitor picked it before.
+    const [mode, setMode] = useState(() => (localStorage.getItem('calendar-mode') === 'bs' ? 'bs' : 'ad'));
     const [day, select] = useState('');
     const [filter, change] = useState('All');
     const [opened, open] = useState('');
