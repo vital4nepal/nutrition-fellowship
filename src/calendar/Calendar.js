@@ -8,6 +8,7 @@ import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
 import { scheduledPrograms, tentativePrograms } from './schedule';
 
+import { AddEvent, Subscribe } from './CalendarActions';
 import YearSummary from './YearSummary';
 import { useLanguage } from '../components/language';
 
@@ -38,7 +39,7 @@ export const dangerButton =
     'inline-flex items-center justify-center px-4 min-h-11 border border-danger text-danger font-semibold transition-colors hover:bg-danger hover:text-surface disabled:opacity-50';
 export const link = 'inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
 export const input = 'block w-full min-h-11 border border-line-strong bg-surface p-2 mt-1 text-ink';
-export function Program({ event: e }) {
+export function Program({ event: e, publicEvent = false }) {
     return (
         <article className="border-t border-line py-4 break-words">
             <h3 className={'font-semibold text-body ' + (e.holiday ? 'text-danger' : 'text-green')}>
@@ -55,6 +56,7 @@ export function Program({ event: e }) {
                     {t('registrationAndDetails')}
                 </a>
             )}
+            {publicEvent && <AddEvent event={e} />}
         </article>
     );
 }
@@ -122,6 +124,7 @@ function EventRow({ event: e, mode = 'bs' }) {
                         <ExternalLink size={16} aria-hidden="true" />
                     </a>
                 )}
+                <AddEvent event={e} />
             </div>
         </li>
     );
@@ -229,6 +232,7 @@ function DialogEvent({ event: e, mode, standalone }) {
                     )}
                 </div>
             )}
+            <AddEvent event={e} />
         </article>
     );
 }
@@ -326,7 +330,7 @@ export function Upcoming() {
             <Status items={items} />
             {items && !upcoming.length && <p>{t('noUpcomingProgramsAnnouncedYet')}</p>}
             {upcoming.map((e) => (
-                <Program key={e.id} event={e} />
+                <Program key={e.id} event={e} publicEvent />
             ))}
             <div className="flex flex-wrap gap-3 mt-3">
                 <Link className={button} to="/calendar">
@@ -431,6 +435,7 @@ export default function Calendar() {
                     {t('submitOrManageEvents')}
                 </Link>
             </div>
+            <Subscribe />
             <div className="mt-8">
                 <div className="min-w-0">
                     {/* One row: view switch and the year or month on the left, filter, calendar type and paging on the right. */}
