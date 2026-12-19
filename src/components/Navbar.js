@@ -1,7 +1,9 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { navLinks as links } from '../data/site';
+import { LanguageSwitch } from './language';
 
 const sectionOf = (href) => href.split('#')[1];
 
@@ -11,6 +13,7 @@ const navIdOf = (element) => (element.dataset.section === 'updates' ? 'events' :
 const desktopLink =
     'whitespace-nowrap text-ui font-medium text-ink underline-offset-[6px] hover:text-green ' +
     'hover:underline aria-[current=location]:text-green aria-[current=location]:underline ' +
+    'aria-[current=page]:text-green aria-[current=page]:underline ' +
     'transition-colors';
 
 /** One link inside a nav menu. It is current on its own page. */
@@ -199,9 +202,9 @@ const Navbar = () => {
     return (
         <nav
             data-section="nav"
-            aria-label="Main"
+            aria-label={t('main')}
             onBlur={closeWhenFocusLeaves}
-            className="ml-auto lg:flex lg:flex-1 lg:justify-end"
+            className="ml-auto flex items-center lg:flex-1 lg:justify-end"
         >
             <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
                 {links.map((link) => (
@@ -212,7 +215,14 @@ const Navbar = () => {
                             <a
                                 href={link.href}
                                 aria-current={
-                                    sectionOf(link.href) === active ? 'location' : undefined
+                                    link.href !== '/' &&
+                                    !sectionOf(link.href) &&
+                                    (pathname === link.href ||
+                                        pathname.startsWith(`${link.href}/`))
+                                        ? 'page'
+                                        : sectionOf(link.href) === active
+                                          ? 'location'
+                                          : undefined
                                 }
                                 className={
                                     `flex h-11 min-w-11 items-center justify-center ${desktopLink}`
@@ -225,13 +235,15 @@ const Navbar = () => {
                 ))}
             </ul>
 
+            <LanguageSwitch className="ml-5 xl:ml-7 max-lg:ml-0 max-lg:mr-2" />
+
             <button
                 ref={toggleRef}
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-expanded={isOpen}
                 aria-controls="main-menu"
-                aria-label="Menu"
+                aria-label={t('menu')}
                 className="lg:hidden flex h-11 w-11 items-center justify-center text-ink"
             >
                 {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -274,12 +286,21 @@ const Navbar = () => {
                                 href={link.href}
                                 onClick={() => setIsOpen(false)}
                                 aria-current={
-                                    sectionOf(link.href) === active ? 'location' : undefined
+                                    link.href !== '/' &&
+                                    !sectionOf(link.href) &&
+                                    (pathname === link.href ||
+                                        pathname.startsWith(`${link.href}/`))
+                                        ? 'page'
+                                        : sectionOf(link.href) === active
+                                          ? 'location'
+                                          : undefined
                                 }
                                 className={
                                     'flex h-12 items-center text-body text-ink hover:text-green ' +
                                     'aria-[current=location]:font-semibold ' +
-                                    'aria-[current=location]:text-green transition-colors'
+                                    'aria-[current=location]:text-green ' +
+                                    'aria-[current=page]:font-semibold ' +
+                                    'aria-[current=page]:text-green transition-colors'
                                 }
                             >
                                 {link.label}

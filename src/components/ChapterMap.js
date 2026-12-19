@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -100,7 +101,7 @@ export default function ChapterMap({ id, label }) {
         <div
             ref={frame}
             role="region"
-            aria-label={`Map of ${label}. A pin marks ${capital}, the capital.`}
+            aria-label={t('mapDescription').replace('{country}', label).replace('{capital}', capital)}
             className="isolate h-full w-full"
         />
     );

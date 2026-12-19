@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
@@ -186,7 +187,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     </span>
                     <button
                         type="button"
-                        aria-label={stopped ? 'Play slideshow' : 'Pause slideshow'}
+                        aria-label={stopped ? t('playSlideshow') : t('pauseSlideshow')}
                         onClick={() => setStopped(!stopped)}
                         className={control}
                     >
@@ -198,7 +199,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     </button>
                     <button
                         type="button"
-                        aria-label="Previous photo"
+                        aria-label={t('previousPhoto')}
                         onClick={() => step(-1)}
                         className={control}
                     >
@@ -206,7 +207,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     </button>
                     <button
                         type="button"
-                        aria-label="Next photo"
+                        aria-label={t('nextPhoto')}
                         onClick={() => step(1)}
                         className={control}
                     >

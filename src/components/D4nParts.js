@@ -1,20 +1,21 @@
+import { t } from '../i18n/index.js';
 import { CalendarDays, Clock, MapPin } from 'lucide-react';
 import { parts, partners, schedule } from '../data/d4n';
 import { d4n } from '../data/site';
 
 // The blocks of the D4N section on the home page. The D4N event page shows some of them too.
 
-const facts = [
+const facts = () => [
     { icon: CalendarDays, text: d4n.labDate },
     { icon: Clock, text: d4n.labTime },
-    { icon: MapPin, text: `Hybrid, ${d4n.venue}` },
+    { icon: MapPin, text: `${t('hybrid')}, ${d4n.venue}` },
 ];
 
 /** The date, the time and the place. */
 export function LabFacts({ size = 'text-body' }) {
     return (
         <ul className={`mt-6 space-y-2 ${size}`}>
-            {facts.map(({ icon: Icon, text }) => (
+            {facts().map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-3">
                     <Icon size={20} aria-hidden="true" className="shrink-0 text-green" />
                     {text}
@@ -62,7 +63,7 @@ export function SessionPlan() {
                                 'ml-auto whitespace-nowrap text-meta tabular-nums text-muted'
                             }
                         >
-                            {minutes} min
+                            {minutes} {t('min')}
                         </span>
                     </li>
                 ))}

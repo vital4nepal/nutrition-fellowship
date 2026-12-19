@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Check, MessageCircle, Maximize2, Minimize2, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
@@ -5,10 +6,10 @@ import { charts, NDHS_URL } from '../data/ndhs';
 import { prefersReducedMotion, textLink } from './ui';
 
 // One on growth, one on anemia, one on policy. The follow-ups offer more after each answer.
-const STARTERS = [
-    'How has child stunting changed since 1996?',
-    'What are the stages of child anemia in Nepal?',
-    'Which policies address child anemia?',
+const starters = () => [
+    t('howHasChildStuntingChangedSince1996'),
+    t('whatAreTheStagesOfChildAnemia'),
+    t('whichPoliciesAddressChildAnemia'),
 ];
 
 /** A bar chart of one split. The longest bar is orange. Numbers are on the bars. */
@@ -51,7 +52,7 @@ function ChatChart({ id }) {
     );
 }
 
-const GREETING = 'Hello. Ask me about the Fellowship, or about child growth and anemia in Nepal.';
+const greeting = () => t('helloAskMeAboutTheFellowshipOr');
 
 const MAX_CHARS = 600;
 
@@ -141,7 +142,7 @@ function Followups({ questions, onAsk }) {
     }
     return (
         <ul
-            aria-label="Ask next"
+            aria-label={t('askNext')}
             className="flex animate-pop flex-col gap-2 self-stretch sm:items-start [&>li:nth-child(3)]:hidden sm:[&>li:nth-child(3)]:block"
         >
             {questions.map((question) => (
@@ -159,13 +160,13 @@ function Followups({ questions, onAsk }) {
     );
 }
 
-const failure = (
+const failure = () => (
     <>
-        The chat is not available now. Please use the{' '}
+        {t('theChatIsNotAvailableNowPlease')}{' '}
         <a href="/contact" className={`underline ${textLink}`}>
-            contact page
+            {t('contactPage')}
         </a>{' '}
-        or email{' '}
+        {t('orEmail')}{' '}
         <a href={emailHref} className={`underline ${textLink}`}>
             {email}
         </a>
@@ -174,7 +175,7 @@ const failure = (
 );
 
 // The free Groq key allows only a few answers a minute for all visitors together.
-const busyText = 'Many people are asking right now. Please try again in a minute.';
+const busyText = () => t('manyPeopleAreAskingRightNowPlease');
 
 /** The chat button and panel. The function in functions/api/chat.js holds the API key. */
 function Chatbot() {
@@ -308,7 +309,7 @@ function Chatbot() {
         <>
             {open && (
                 <section
-                    aria-label="Chat with Nutrition Fellowship"
+                    aria-label={t('chatWithNutritionFellowship')}
                     onKeyDown={(event) => {
                         if (event.key === 'Escape') {
                             // Esc leaves full screen first, then closes the chat.
@@ -328,13 +329,13 @@ function Chatbot() {
                         className={`flex items-center justify-between bg-green px-4 text-paper ${column}`}
                     >
                         <h2 className="py-3 font-serif text-body font-semibold">
-                            Ask Nutrition Fellowship
+                            {t('askNutritionFellowship')}
                         </h2>
                         <div className="flex">
                             <button
                                 type="button"
                                 onClick={() => setFull(!full)}
-                                aria-label={full ? 'Exit full screen' : 'Full screen'}
+                                aria-label={full ? t('exitFullScreen') : t('fullScreen')}
                                 aria-pressed={full}
                                 className="grid h-11 w-11 place-items-center hover:bg-deep"
                             >
@@ -347,7 +348,7 @@ function Chatbot() {
                             <button
                                 type="button"
                                 onClick={close}
-                                aria-label="Close chat"
+                                aria-label={t('closeChat')}
                                 className="grid h-11 w-11 place-items-center hover:bg-deep"
                             >
                                 <X size={20} aria-hidden="true" />
@@ -361,11 +362,11 @@ function Chatbot() {
                         className={`flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-ui ${column}`}
                     >
                         <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
-                            {GREETING}
+                            {greeting()}
                         </p>
                         {messages.length === 0 && (
                             <ul className="flex flex-col items-start gap-2">
-                                {STARTERS.map((question) => (
+                                {starters().map((question) => (
                                     <li key={question}>
                                         <button
                                             type="button"
@@ -405,10 +406,10 @@ function Chatbot() {
                                 onAsk={ask}
                             />
                         )}
-                        {sending && <Steps steps={steps.length ? steps : ['Thinking']} />}
+                        {sending && <Steps steps={steps.length ? steps : [t('thinking')]} />}
                         {failed && (
                             <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
-                                {failed === 'busy' ? busyText : failure}
+                                {failed === 'busy' ? busyText() : failure()}
                             </p>
                         )}
                         <div ref={endRef} />
@@ -424,7 +425,7 @@ function Chatbot() {
                         }
                     >
                         <label htmlFor="chat-input" className="sr-only">
-                            Your question
+                            {t('yourQuestion')}
                         </label>
                         <input
                             id="chat-input"
@@ -432,13 +433,13 @@ function Chatbot() {
                             type="text"
                             maxLength={MAX_CHARS}
                             autoComplete="off"
-                            placeholder="Type your question"
+                            placeholder={t('typeYourQuestion')}
                             className="h-12 min-w-0 flex-1 appearance-none rounded-none bg-surface px-3 text-body focus:outline-green focus:outline-offset-[-3px]"
                         />
                         <button
                             type="submit"
                             aria-disabled={sending}
-                            aria-label="Send"
+                            aria-label={t('send')}
                             className="grid h-12 w-12 place-items-center bg-green text-paper hover:bg-deep aria-disabled:opacity-60"
                         >
                             <SendHorizontal size={20} aria-hidden="true" />
@@ -452,7 +453,7 @@ function Chatbot() {
                 type="button"
                 onClick={() => (open ? close() : setOpen(true))}
                 aria-expanded={open}
-                aria-label={open ? 'Close chat' : 'Open chat'}
+                aria-label={open ? t('closeChat') : t('openChat')}
                 className={
                     'fixed bottom-4 right-4 z-40 grid h-14 w-14 place-items-center ' +
                     '[border-radius:9999px] bg-accent text-paper ' +

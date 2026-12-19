@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React, { useState } from 'react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -172,7 +173,7 @@ const Disclosure = ({ title, open, onToggle, children }) => (
 );
 
 const N4GDashboard = () => {
-  usePageTitle('Tracking Nutrition for Growth (N4G) commitments of Nepal');
+  usePageTitle(t('trackingNutritionForGrowthN4G'));
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [expandedSections, setExpandedSections] = useState({
@@ -263,7 +264,7 @@ const N4GDashboard = () => {
           </div>
           <Button onClick={handlePrintPDF} variant="outline" className="shrink-0">
             <Download className="h-4 w-4" aria-hidden="true" />
-            Print in PDF
+            {t('printInPDF')}
           </Button>
         </div>
 
@@ -272,27 +273,27 @@ const N4GDashboard = () => {
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="PDF Document"
+              aria-label={t('pdfDocument')}
               tabIndex={-1}
               ref={(node) => node?.focus()}
               onKeyDown={(event) => event.key === 'Escape' && setShowPdfViewer(false)}
               className="flex h-full max-h-[90vh] w-full max-w-5xl flex-col border border-line bg-surface outline-none"
             >
               <div className="flex items-center justify-between border-b border-line pl-4">
-                <h3 className="font-sans text-base font-medium">PDF Document</h3>
-                <Button variant="ghost" size="icon" onClick={() => setShowPdfViewer(false)} aria-label="Close">
+                <h3 className="font-sans text-base font-medium">{t('pdfDocument')}</h3>
+                <Button variant="ghost" size="icon" onClick={() => setShowPdfViewer(false)} aria-label={t('close')}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
               <div className="flex-1 overflow-hidden">
-                <iframe src={pdfUrl} className="h-full w-full" title="PDF Viewer" />
+                <iframe src={pdfUrl} className="h-full w-full" title={t('pdfViewer')} />
               </div>
               <div className="flex justify-between gap-3 border-t border-line p-3">
                 <Button variant="outline" onClick={() => setShowPdfViewer(false)}>
-                  Close
+                  {t('close')}
                 </Button>
                 <Button variant="outline" onClick={() => window.open(pdfUrl, '_blank')}>
-                  Open in new tab <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  {t('openInNewTab')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -300,14 +301,14 @@ const N4GDashboard = () => {
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList aria-label="N4G sections">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="themes">Commitment Themes</TabsTrigger>
-            <TabsTrigger value="resources">Resources</TabsTrigger>
+          <TabsList aria-label={t('n4gSections')}>
+            <TabsTrigger value="overview">{t('overview')}</TabsTrigger>
+            <TabsTrigger value="themes">{t('commitmentThemes')}</TabsTrigger>
+            <TabsTrigger value="resources">{t('resources')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
-            <Disclosure title="1. Introduction" open={expandedSections.introduction} onToggle={() => toggleSection('introduction')}>
+            <Disclosure title={t('number1Introduction')} open={expandedSections.introduction} onToggle={() => toggleSection('introduction')}>
               <p>
                 The Government of Nepal has committed to the Nutrition for Growth (N4G) Summit 2021,
                 Tokyo, pledges to combat prevailing malnutrition in all its forms in Nepal through the
@@ -333,7 +334,7 @@ const N4GDashboard = () => {
               <p>
                 Nepal has aligned its N4G commitments with the World Health Assembly (WHA) global nutrition targets for 2025 and the Sustainable Development Goals (SDGs) for 2030. These international frameworks provide benchmarks for measuring progress and ensuring alignment with global nutrition priorities.
               </p>
-              <h3 className="font-sans text-base font-semibold">WHA Targets (by 2025):</h3>
+              <h3 className="font-sans text-base font-semibold">{t('whaTargets2025')}</h3>
               <ul className="list-disc space-y-1 pl-5 marker:text-green">
                 <li>40% reduction in the number of children under 5 who are stunted</li>
                 <li>50% reduction of anemia in women of reproductive age</li>
@@ -342,7 +343,7 @@ const N4GDashboard = () => {
                 <li>Increase the rate of exclusive breastfeeding in the first 6 months to at least 50%</li>
                 <li>Reduce and maintain childhood wasting to less than 5%</li>
               </ul>
-              <h3 className="font-sans text-base font-semibold">SDG Targets (by 2030):</h3>
+              <h3 className="font-sans text-base font-semibold">{t('sdgTargets2030')}</h3>
               <ul className="list-disc space-y-1 pl-5 marker:text-green">
                 <li>SDG 2.1: End hunger and ensure access to safe, nutritious and sufficient food</li>
                 <li>SDG 2.2: End all forms of malnutrition, including stunting and wasting in children under 5</li>
@@ -358,22 +359,22 @@ const N4GDashboard = () => {
                 rel="noopener noreferrer"
                 className={`inline-flex min-h-11 items-center gap-1 ${linkClass}`}
               >
-                Visit NPC website <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                {t('visitNPCWebsite')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </Disclosure>
 
-            <Disclosure title="3. Review Process" open={expandedSections.reviewProcess} onToggle={() => toggleSection('reviewProcess')}>
+            <Disclosure title={t('number3ReviewProcess')} open={expandedSections.reviewProcess} onToggle={() => toggleSection('reviewProcess')}>
               <p>
                 The review process for N4G commitments follows a structured approach to ensure accuracy, transparency, and accountability in tracking progress. The process involves multiple stakeholders and occurs on a quarterly and annual basis.
               </p>
-              <h3 className="font-sans text-base font-semibold">Quarterly Review Process:</h3>
+              <h3 className="font-sans text-base font-semibold">{t('quarterlyReview')}</h3>
               <ol className="list-decimal space-y-2 pl-5 marker:text-green">
                 <li><span className="font-medium">Data Collection:</span> Implementing ministries and partners submit progress reports using standardized templates</li>
                 <li><span className="font-medium">Data Verification:</span> Technical committee validates submitted data against established indicators</li>
                 <li><span className="font-medium">Progress Assessment:</span> Status of each commitment is evaluated as "Met," "On Track," or "Not Met"</li>
                 <li><span className="font-medium">Dashboard Update:</span> Verified data is uploaded to this dashboard for public access</li>
               </ol>
-              <h3 className="font-sans text-base font-semibold">Annual Review Process:</h3>
+              <h3 className="font-sans text-base font-semibold">{t('annualReview')}</h3>
               <ol className="list-decimal space-y-2 pl-5 marker:text-green">
                 <li><span className="font-medium">Comprehensive Analysis:</span> In-depth review of all commitments and their impact</li>
                 <li><span className="font-medium">Stakeholder Consultation:</span> Multi-sectoral meeting to discuss challenges and solutions</li>
@@ -386,17 +387,17 @@ const N4GDashboard = () => {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Button variant="outline">
                   <FileText className="h-4 w-4" aria-hidden="true" />
-                  Download Review Guidelines
+                  {t('downloadReviewGuidelines')}
                 </Button>
                 <p className="text-sm text-muted">
-                  Useful links: <a href="https://www.npc.gov.np" className={linkClass}>www.npc.gov.np</a>
+                  {t('usefulLinksAlt')} <a href="https://www.npc.gov.np" className={linkClass}>www.npc.gov.np</a>
                 </p>
               </div>
             </Disclosure>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <Card className="p-5 lg:p-6">
-                <h2 className="mb-5 text-xl text-ink">Status of the Commitments</h2>
+                <h2 className="mb-5 text-xl text-ink">{t('statusOfTheCommitments')}</h2>
                 <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between">
                   <div className="w-full sm:w-3/5">
                     <ul className="mb-4 space-y-2">
@@ -428,7 +429,7 @@ const N4GDashboard = () => {
               </Card>
 
               <Card className="p-5 lg:p-6">
-                <h2 className="mb-5 text-xl text-ink">Commitment Themes</h2>
+                <h2 className="mb-5 text-xl text-ink">{t('commitmentThemes')}</h2>
                 <div className="h-[380px] w-full">
                   <ResponsiveContainer width="100%" height="100%" minWidth={280} minHeight={300}>
                     <BarChart
@@ -480,29 +481,29 @@ const N4GDashboard = () => {
                 <div className="mb-5 flex flex-wrap items-center gap-3">
                   <Button variant="outline" onClick={() => setSelectedTheme(null)}>
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    Back
+                    {t('back')}
                   </Button>
-                  <h2 className="text-xl text-ink">Theme Details: <span className="text-green">{selectedTheme}</span></h2>
+                  <h2 className="text-xl text-ink">{t('themeDetails')} <span className="text-green">{selectedTheme}</span></h2>
                 </div>
 
                 {commitmentData.themes.filter(t => t.name === selectedTheme).map((theme) => (
                   <div key={theme.name} className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="border border-line bg-paper p-4">
-                      <h3 className="mb-3 border-b border-line pb-2 font-sans text-base font-semibold">Summary</h3>
+                      <h3 className="mb-3 border-b border-line pb-2 font-sans text-base font-semibold">{t('summary')}</h3>
                       <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-                        <dt className="font-medium text-muted">Total:</dt>
-                        <dd className="text-right">{theme.commitments} commitments</dd>
-                        <dt className="font-medium text-muted">Status:</dt>
+                        <dt className="font-medium text-muted">{t('total')}</dt>
+                        <dd className="text-right">{theme.commitments} {t('commitments')}</dd>
+                        <dt className="font-medium text-muted">{t('status')}</dt>
                         <dd className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                          <span className="inline-flex items-center gap-1"><Swatch status="Met" />{theme.met} met</span>
-                          <span className="inline-flex items-center gap-1"><Swatch status="On Track" />{theme.onTrack} on track</span>
-                          <span className="inline-flex items-center gap-1"><Swatch status="Not Met" />{theme.notMet} not met</span>
+                          <span className="inline-flex items-center gap-1"><Swatch status="Met" />{theme.met} {t('met')}</span>
+                          <span className="inline-flex items-center gap-1"><Swatch status="On Track" />{theme.onTrack} {t('onTrackAlt')}</span>
+                          <span className="inline-flex items-center gap-1"><Swatch status="Not Met" />{theme.notMet} {t('notMet')}</span>
                         </dd>
                       </dl>
 
                       {theme.name === 'Political and Governance' && (
                         <p className="mb-4 border-t border-line pt-3">
-                          <span className="font-medium text-muted">Goal: </span>
+                          <span className="font-medium text-muted">{t('goal')} </span>
                           Strengthen the mechanism for improved nutrition governance and accountability from 2022 to 2030
                         </p>
                       )}
@@ -513,7 +514,7 @@ const N4GDashboard = () => {
                     </div>
 
                     <div className="flex flex-col border border-line bg-paper p-4">
-                      <h3 className="mb-3 border-b border-line pb-2 font-sans text-base font-semibold">Status Breakdown</h3>
+                      <h3 className="mb-3 border-b border-line pb-2 font-sans text-base font-semibold">{t('statusBreakdown')}</h3>
                       <div className="flex flex-1 items-center justify-center py-3">
                         <PieChart
                           data={[
@@ -547,7 +548,7 @@ const N4GDashboard = () => {
               </Card>
             ) : (
               <Card className="p-5 lg:p-6">
-                <h2 className="mb-5 text-xl text-ink">Commitment Themes</h2>
+                <h2 className="mb-5 text-xl text-ink">{t('commitmentThemes')}</h2>
                 <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {commitmentData.themes.map((theme, index) => {
                     const progress = progressPercent(theme);
@@ -564,18 +565,18 @@ const N4GDashboard = () => {
                           </span>
                           {theme.name === 'Political and Governance' && (
                             <span className="mt-1 text-muted">
-                              <span className="font-medium">Goal:</span> Strengthen the mechanism for improved nutrition governance and accountability from 2022 to 2030
+                              <span className="font-medium">{t('goal')}</span> Strengthen the mechanism for improved nutrition governance and accountability from 2022 to 2030
                             </span>
                           )}
                           <span className="mt-3 flex justify-between text-sm text-muted">
-                            <span>Progress</span>
+                            <span>{t('progress')}</span>
                             <span>{progress}%</span>
                           </span>
                           <span className="mt-1 flex h-3 w-full border border-line bg-paper">
                             <span className="h-full" style={{ width: `${(theme.met / theme.commitments) * 100}%`, backgroundColor: STATUS_COLORS.Met }} />
                             <span className="h-full" style={{ width: `${(theme.onTrack / theme.commitments) * 100}%`, backgroundColor: STATUS_COLORS['On Track'] }} />
                           </span>
-                          <span className="mt-3 font-medium text-green underline underline-offset-2">View details</span>
+                          <span className="mt-3 font-medium text-green underline underline-offset-2">{t('viewDetails')}</span>
                         </button>
                       </li>
                     );
@@ -587,10 +588,10 @@ const N4GDashboard = () => {
 
           <TabsContent value="resources">
             <Card className="p-5 lg:p-6">
-              <h2 className="mb-5 text-xl text-ink">Useful Resources</h2>
+              <h2 className="mb-5 text-xl text-ink">{t('usefulResources')}</h2>
               <div className="space-y-6">
                 <div>
-                  <h3 className="mb-2 font-sans text-base font-semibold">Documents:</h3>
+                  <h3 className="mb-2 font-sans text-base font-semibold">{t('documentsAlt')}</h3>
                   <ul>
                     <li className="flex items-center gap-2">
                       <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -599,26 +600,26 @@ const N4GDashboard = () => {
                         onClick={() => handleOpenPdf('http://localhost:8080/docs/n4g-introduction.pdf')}
                         className={`min-h-11 text-left ${linkClass}`}
                       >
-                        Introduction
+                        {t('introduction')}
                       </button>
                     </li>
                     <li className="flex items-center gap-2">
                       <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                       <a href="#" className={`flex min-h-11 items-center ${linkClass}`}>
-                        Technical Specifications
+                        {t('technicalSpecifications')}
                       </a>
                     </li>
                     <li className="flex items-center gap-2">
                       <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                       <a href="#" className={`flex min-h-11 items-center ${linkClass}`}>
-                        Methodology Guide
+                        {t('methodologyGuide')}
                       </a>
                     </li>
                   </ul>
                 </div>
 
                 <div>
-                  <h3 className="mb-2 font-sans text-base font-semibold">Government Resources:</h3>
+                  <h3 className="mb-2 font-sans text-base font-semibold">{t('governmentResources')}</h3>
                   <ul>
                     <li>
                       <a
@@ -627,7 +628,7 @@ const N4GDashboard = () => {
                         rel="noopener noreferrer"
                         className={`flex min-h-11 items-center ${linkClass}`}
                       >
-                        National Planning Commission
+                        {t('nationalPlanningCommission')}
                       </a>
                     </li>
                     <li>
@@ -637,13 +638,13 @@ const N4GDashboard = () => {
                         rel="noopener noreferrer"
                         className={`flex min-h-11 items-center ${linkClass}`}
                       >
-                        Ministry of Health and Population
+                        {t('ministryOfHealthAndPopulation')}
                       </a>
                     </li>
                   </ul>
                 </div>
                 <div>
-                  <h3 className="mb-2 font-sans text-base font-semibold">International Standards & Targets:</h3>
+                  <h3 className="mb-2 font-sans text-base font-semibold">{t('internationalStandardsTargets')}</h3>
                   <ul>
                     <li>
                       <a
@@ -652,7 +653,7 @@ const N4GDashboard = () => {
                         rel="noopener noreferrer"
                         className={`flex min-h-11 items-center ${linkClass}`}
                       >
-                        World Health Assembly & SDG targets on Nutrition
+                        {t('worldHealthAssemblySDGTargetsOnNutrition')}
                       </a>
                     </li>
                     <li>
@@ -662,15 +663,15 @@ const N4GDashboard = () => {
                         rel="noopener noreferrer"
                         className={`flex min-h-11 items-center ${linkClass}`}
                       >
-                        Nutrition for Growth (N4G) Summit
+                        {t('nutritionForGrowthN4GSummit')}
                       </a>
                     </li>
                   </ul>
                 </div>
                 <div>
-                  <h3 className="mb-2 font-sans text-base font-semibold">Contact Information:</h3>
+                  <h3 className="mb-2 font-sans text-base font-semibold">{t('contactInformation')}</h3>
                   <p>
-                    For more information, please contact: <a href="mailto:nutrifellowship@nutrifellowship.com" className={linkClass}>nutrifellowship@nutrifellowship.com</a>
+                    {t('forMoreInformationPleaseContact')} <a href="mailto:nutrifellowship@nutrifellowship.com" className={linkClass}>nutrifellowship@nutrifellowship.com</a>
                   </p>
                 </div>
               </div>

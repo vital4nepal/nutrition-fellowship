@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React, { useState } from 'react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -19,10 +20,10 @@ import { whaTargetsInfo, indicatorDetailsInfo } from '../data/infoContent';
 const START_YEAR = historicalData.stunting[0].year;
 
 const tabs = [
-  { value: 'stunting', label: 'Stunting' },
-  { value: 'wasting', label: 'Wasting' },
-  { value: 'anemia', label: 'Anemia' },
-  { value: 'breastfeeding', label: 'Breastfeeding' },
+  { value: 'stunting', get label() { return t('stunting'); } },
+  { value: 'wasting', get label() { return t('wasting'); } },
+  { value: 'anemia', get label() { return t('anemia'); } },
+  { value: 'breastfeeding', get label() { return t('breastfeeding'); } },
 ];
 
 // Share of the distance from the start value to the target that is covered.
@@ -46,8 +47,8 @@ const ProgressBar = ({ start, current, target }) => {
       </div>
       <div className="flex flex-wrap justify-between gap-x-4 text-sm text-muted">
         <span>{START_YEAR}: {start}%</span>
-        <span className="font-medium text-ink">Now: {current}%</span>
-        <span>Target 2030: {target}%</span>
+        <span className="font-medium text-ink">{t('now')} {current}%</span>
+        <span>{t('target2030')} {target}%</span>
       </div>
     </div>
   );
@@ -64,7 +65,7 @@ const Panel = ({ title, label, info, children }) => (
 );
 
 const Impact = () => {
-  usePageTitle('Impact Analysis');
+  usePageTitle(t('impactAnalysis'));
   const [activeTab, setActiveTab] = useState('stunting');
 
   const getProgressData = (tab) => {
@@ -77,18 +78,18 @@ const Impact = () => {
   const onTrack = whaTargets.filter((t) => t.status === 'On Track');
 
   return (
-    <PageWrapper title="Impact Analysis">
+    <PageWrapper title={t('impactAnalysis')}>
       <div className="space-y-8">
-        <Panel title="WHA Targets on Nutrition" label="WHA targets" info={whaTargetsInfo}>
+        <Panel title={t('whaTargetsOnNutrition')} label={t('whaTargets')} info={whaTargetsInfo}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Indicator</TableHead>
-                <TableHead className="text-right">Target 2030</TableHead>
-                <TableHead className="text-right">Current</TableHead>
-                <TableHead className="text-right">Annual Rate of Reduction</TableHead>
-                <TableHead className="text-right">Required Rate</TableHead>
-                <TableHead className="text-right">Status</TableHead>
+                <TableHead>{t('indicator')}</TableHead>
+                <TableHead className="text-right">{t('target2030Alt')}</TableHead>
+                <TableHead className="text-right">{t('current')}</TableHead>
+                <TableHead className="text-right">{t('annualRateOfReduction')}</TableHead>
+                <TableHead className="text-right">{t('requiredRate')}</TableHead>
+                <TableHead className="text-right">{t('statusAlt')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -110,9 +111,9 @@ const Impact = () => {
           </Table>
         </Panel>
 
-        <Panel title="Indicator Details" label="indicator details" info={indicatorDetailsInfo}>
+        <Panel title={t('indicatorDetails')} label={t('indicatorDetailsAlt')} info={indicatorDetailsInfo}>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList aria-label="Indicator">
+            <TabsList aria-label={t('indicator')}>
               {tabs.map((tab) => (
                 <TabsTrigger key={tab.value} value={tab.value}>
                   {tab.label}
@@ -124,14 +125,14 @@ const Impact = () => {
               <TabsContent key={tab.value} value={tab.value}>
                 <div className="flex w-full flex-col gap-6 md:flex-row">
                   <div className="flex min-w-0 flex-1 flex-col border border-line bg-paper p-5">
-                    <h3 className="mb-6 text-lg text-ink">Current Progress</h3>
+                    <h3 className="mb-6 text-lg text-ink">{t('currentProgress')}</h3>
                     {/* The bar sits in the middle of the card, level with the trend chart beside it. */}
                     <div className="flex flex-1 flex-col justify-center">
                       <ProgressBar {...getProgressData(tab.value)} />
                     </div>
                   </div>
                   <div className="min-w-0 flex-1 border border-line bg-paper p-5">
-                    <h3 className="mb-4 text-lg text-ink">Historical Trend</h3>
+                    <h3 className="mb-4 text-lg text-ink">{t('historicalTrend')}</h3>
                     <div className="h-[280px]">
                       <OutputChart
                         data={historicalData[tab.value]}
@@ -149,7 +150,7 @@ const Impact = () => {
           </Tabs>
         </Panel>
 
-        <Panel title="Remarks">
+        <Panel title={t('remarks')}>
           <ul className="list-disc space-y-2 pl-5 text-muted marker:text-green">
             <li>All four indicators have moved toward their 2030 targets since {START_YEAR}</li>
             <li>On Track: {onTrack.map((t) => t.indicator).join(', ')}</li>
