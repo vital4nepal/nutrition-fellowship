@@ -10,8 +10,20 @@ const src = fs.readFileSync(APP, 'utf8');
 // Route paths: <Route path="/x"> and the `path:` entries of the innerPages list.
 const routes = new Set([...src.matchAll(/path="(\/[^"*]*)"/g)].map((m) => m[1]));
 // A section with its own pages, such as path="/nutrition-dashboard/*", gets its base and a splat.
-const sections = [...src.matchAll(/path="(\/[^"*]+)\/\*"/g)].map((m) => m[1]);
-sections.forEach((base) => routes.add(base));
+// A section listed in SECTION_FILES gets one line for each of its real pages instead of a splat,
+// so an unknown address inside it reaches the 404 page and returns status 404.
+const SECTION_FILES = { '/nutrition-dashboard': 'src/dashboard/index.js' };
+const allSections = [...src.matchAll(/path="(\/[^"*]+)\/\*"/g)].map((m) => m[1]);
+allSections.forEach((base) => routes.add(base));
+for (const [base, file] of Object.entries(SECTION_FILES)) {
+    if (!allSections.includes(base)) continue;
+    const children = [...fs.readFileSync(file, 'utf8').matchAll(/<Route\s+path="([^"*/][^"*]*)"/g)].map((m) => m[1]);
+    if (children.length < 3) {
+        throw new Error(`gen-redirects: found only ${children.length} pages in ${file}`);
+    }
+    children.forEach((child) => routes.add(`${base}/${child}`));
+}
+const sections = allSections.filter((base) => !(base in SECTION_FILES));
 const inner = src.match(/const innerPages = \[([\s\S]*?)\];/);
 if (inner) {
     for (const m of inner[1].matchAll(/path:\s*'(\/[^']*)'/g)) routes.add(m[1]);
@@ -34,5 +46,25 @@ const lines = [
     ...sections.map((base) => `${base}/* / 200`),
 ];
 fs.writeFileSync(`${BUILD}/_redirects`, `${lines.join('\n')}\n`);
+
+// Per-page SEO tags: functions/_middleware.js serves the paths in functions/_pageMeta.data.mjs with their own
+// title, description and canonical link. The meta file and public/sitemap.xml must list the same pages.
+const { default: meta } = await import('../functions/_pageMeta.data.mjs');
+const sitemap = [...fs.readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/nutfellowship\.com([^<]*)<\/loc>/g)]
+    .map((m) => m[1] || '/')
+    .filter((p) => p !== '/');
+const missing = sitemap.filter((p) => !meta[p]);
+const stale = Object.keys(meta).filter((p) => !sitemap.includes(p));
+if (missing.length || stale.length) {
+    throw new Error(
+        `gen-redirects: _pageMeta.data.mjs and sitemap.xml differ. Missing meta: ${missing.join(', ') || 'none'}. Not in sitemap: ${stale.join(', ') || 'none'}.`
+    );
+}
+// Only these paths and /api/* run Functions. Every other request stays a plain static response.
+const functionRoutes = ['/api/*', ...Object.keys(meta).flatMap((p) => [p, `${p}/`])];
+fs.writeFileSync(
+    `${BUILD}/_routes.json`,
+    `${JSON.stringify({ version: 1, include: functionRoutes, exclude: [] }, null, 2)}\n`
+);
 fs.copyFileSync(`${BUILD}/index.html`, `${BUILD}/404.html`);
 console.log(`gen-redirects: ${pages.length} routes, ${BUILD}/404.html written`);

@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { applyConsent, readConsent, saveConsent, watchConsent } from '../data/consent';
+import { container, outlineButton, textLink } from './ui';
+
+export const COOKIE_SETTINGS_EVENT = 'nf-cookie-settings';
+
+/** Opens the banner again, so a visitor can change the choice. The footer link calls it. */
+export const openCookieSettings = () => window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
+
+/**
+ * Asks before Google Analytics loads. Accept and Decline look the same, so neither one is pushed.
+ * A stored "granted" starts analytics at once, and a stored "denied" keeps it off.
+ */
+export default function CookieBanner() {
+    const [open, setOpen] = useState(() => readConsent() === null);
+
+    useEffect(() => {
+        applyConsent(readConsent());
+        const reopen = () => setOpen(true);
+        window.addEventListener(COOKIE_SETTINGS_EVENT, reopen);
+        // Another tab can withdraw consent, and a choice can expire while this tab stays open.
+        const stopWatching = watchConsent((value) => {
+            applyConsent(value);
+            if (value === null) {
+                setOpen(true);
+            }
+        });
+        return () => {
+            window.removeEventListener(COOKIE_SETTINGS_EVENT, reopen);
+            stopWatching();
+        };
+    }, []);
+
+    if (!open) {
+        return null;
+    }
+
+    const choose = (value) => {
+        saveConsent(value);
+        applyConsent(value);
+        setOpen(false);
+    };
+
+    return (
+        <section
+            aria-label="Cookie notice"
+            data-section="cookie-banner"
+            className="fixed inset-x-0 bottom-0 z-50 border-t border-line-strong bg-paper"
+        >
+            <div className={`${container} flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between md:gap-8`}>
+                <p className="max-w-2xl text-meta text-ink">
+                    We use Google Analytics to see which pages visitors read. It starts only if you accept.{' '}
+                    <Link to="/privacy" className={`font-semibold text-green ${textLink}`}>
+                        Privacy Policy
+                    </Link>
+                </p>
+                <div className="flex shrink-0 gap-3">
+                    <button type="button" onClick={() => choose('denied')} className={`${outlineButton} justify-center`}>
+                        Decline
+                    </button>
+                    <button type="button" onClick={() => choose('granted')} className={`${outlineButton} justify-center`}>
+                        Accept
+                    </button>
+                </div>
+            </div>
+        </section>
+    );
+}

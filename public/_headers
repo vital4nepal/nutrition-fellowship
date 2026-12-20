@@ -1,6 +1,6 @@
 # Cloudflare Pages joins a header that two matching rules both set, so each Cache-Control path below matches one rule only.
 # Report-Only CSP: promote to Content-Security-Policy after the Report-Only run shows no violations on the live site.
-# Pages Functions do not receive this file. The only function is /api/chat, which sets its own headers.
+# Pages Functions do not receive this file.
 
 /*
   Strict-Transport-Security: max-age=31536000
@@ -9,7 +9,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /
   Cache-Control: no-cache
