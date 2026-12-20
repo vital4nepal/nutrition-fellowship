@@ -1,7 +1,8 @@
 import { t } from '../i18n/index.js';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { applyConsent, readConsent, saveConsent } from '../data/consent';
-import { container, outlineButton } from './ui';
+import { container, outlineButton, textLink } from './ui';
 
 export const COOKIE_SETTINGS_EVENT = 'nf-cookie-settings';
 
@@ -39,7 +40,12 @@ export default function CookieBanner() {
             className="fixed inset-x-0 bottom-0 z-50 border-t border-line-strong bg-paper"
         >
             <div className={`${container} flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between md:gap-8`}>
-                <p className="max-w-2xl text-meta text-ink">{t('cookieNotice')}</p>
+                <p className="max-w-2xl text-meta text-ink">
+                    {t('cookieNotice')}{' '}
+                    <Link to="/privacy" className={`font-semibold text-green ${textLink}`}>
+                        {t('cookiePolicyLink')}
+                    </Link>
+                </p>
                 <div className="flex shrink-0 gap-3">
                     <button type="button" onClick={() => choose('denied')} className={`${outlineButton} justify-center`}>
                         {t('cookieDecline')}
