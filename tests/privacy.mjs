@@ -25,7 +25,7 @@ const services = [
     ['api.web3forms.com', 'Web3Forms'],
     ['api.groq.com', 'Groq'],
     ['tile.openstreetmap.org', 'OpenStreetMap'],
-    ['calendar.google.com', 'Google Calendar'],
+    ['mail.google.com', 'Gmail'],
     ['@clerk/react', 'Clerk'],
     ['googletagmanager.com', 'Google Analytics'],
 ];
