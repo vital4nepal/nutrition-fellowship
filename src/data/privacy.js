@@ -13,7 +13,7 @@ export const privacySections = [
     {
         title: 'You do not need an account',
         paragraphs: [
-            'You can read every page without an account. Only people who submit programs to the calendar sign in.',
+            'You can read every page without an account. Only organizers and reviewers sign in, on the organizer pages of the calendar.',
         ],
     },
     {
@@ -30,14 +30,17 @@ export const privacySections = [
     },
     {
         title: 'Calendar organizers',
-        paragraphs: ['An organizer signs in to submit a program. Clerk, a sign-in service, handles the sign-in.'],
+        paragraphs: [
+            'An organizer signs in to submit a program, and a reviewer signs in to approve it. Clerk, a sign-in service, handles both sign-ins.',
+            'Clerk loads when someone opens the organizer pages. It does not load on the other pages.',
+        ],
         items: [
             'We keep the organizer email address and the program details: title, organization, location, dates, times, description and web address.',
-            'We keep the review status of each program, the time of each change, the email address of the reviewer and the reviewer note.',
-            'A reviewer must approve a program before it appears on the site.',
-            'The site and the calendar feeds show the approved program details only. They never show the organizer email address.',
+            'For each program we keep the review status, the time of the last change, the email address of the last reviewer and the reviewer note. A new review replaces the earlier values.',
+            'A reviewer must approve a program that an organizer submits before it appears on the site. Programs that we add ourselves do not go through this step.',
+            'The site and the calendar feeds show the program details only. They never show the organizer email address.',
             'A cancelled program can stay in the calendar feeds, marked as cancelled, so that subscribers see the change.',
-            'Clerk sets the cookies that keep an organizer signed in. Its privacy policy applies to the data it handles.',
+            'Clerk sets the cookies that keep a signed-in person signed in. Its privacy policy applies to the data it handles.',
         ],
     },
     {
@@ -51,10 +54,10 @@ export const privacySections = [
     {
         title: 'Analytics and cookies',
         paragraphs: [
-            'We use Google Analytics only if you press Accept in the cookie banner. If you press Decline, nothing loads from Google and no analytics cookie is set.',
+            'We use Google Analytics only if you press Accept in the cookie banner. If you press Decline, no Google Analytics script loads and no analytics cookie is set.',
             'After you accept, Google Analytics records which pages you open, your device and browser type, your approximate location and the site that sent you. It sets the cookies _ga and _ga_ followed by an identifier.',
             'We turned off Google signals and ad personalization. We use the data only to see which pages visitors read.',
-            'You can change your choice at any time with Cookie settings in the page footer. Declining removes the Google Analytics cookies from your browser.',
+            'You can change your choice at any time with Cookie settings in the page footer. Declining stops Google Analytics and deletes its cookies where your browser allows it.',
             'The site asks again after one year.',
         ],
     },
@@ -63,15 +66,15 @@ export const privacySections = [
         paragraphs: ['The site saves these items in your browser. They never leave your device.'],
         items: [
             'Your language choice and calendar choice (English or Nepali, AD or BS).',
+            'Your calendar view (summary or calendar).',
             'Your cookie choice and the time you made it.',
         ],
     },
     {
-        title: 'Calendar tools',
-        items: [
-            'Add to Google Calendar opens Google with the event details in the link, only when you press it. Google handles the data from that point.',
-            'The download option gives you a calendar file. The file goes to your device only.',
-            'When you subscribe, your calendar app asks our server for the calendar feed on a regular schedule. Our server sees the usual request details, such as your IP address.',
+        title: 'Email buttons in the dashboard',
+        paragraphs: [
+            'The Profile page of the NutriPulse Nepal dashboard has a Contact Authority button. It opens Gmail in a new tab with a prepared message about the region you chose.',
+            'Google receives that message when the tab opens, whatever your cookie choice. The message is addressed to {email}. We receive it only if you send it.',
         ],
     },
     {
