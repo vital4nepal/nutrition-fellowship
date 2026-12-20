@@ -1,7 +1,7 @@
 import { t } from '../i18n/index.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { applyConsent, readConsent, saveConsent } from '../data/consent';
+import { applyConsent, readConsent, saveConsent, watchConsent } from '../data/consent';
 import { container, outlineButton, textLink } from './ui';
 
 export const COOKIE_SETTINGS_EVENT = 'nf-cookie-settings';
@@ -20,7 +20,17 @@ export default function CookieBanner() {
         applyConsent(readConsent());
         const reopen = () => setOpen(true);
         window.addEventListener(COOKIE_SETTINGS_EVENT, reopen);
-        return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, reopen);
+        // Another tab can withdraw consent, and a choice can expire while this tab stays open.
+        const stopWatching = watchConsent((value) => {
+            applyConsent(value);
+            if (value === null) {
+                setOpen(true);
+            }
+        });
+        return () => {
+            window.removeEventListener(COOKIE_SETTINGS_EVENT, reopen);
+            stopWatching();
+        };
     }, []);
 
     if (!open) {

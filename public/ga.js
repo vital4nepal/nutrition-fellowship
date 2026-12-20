@@ -6,15 +6,24 @@
   var HOSTS = ['nutfellowship.com', 'www.nutfellowship.com'];
   var started = false;
 
+  // Deletes the Google Analytics cookies the browser lets this page reach: the host and its parent
+  // domain, at the root path and at every folder of the current path.
   function cleanCookies() {
     var domains = [window.location.hostname, '.' + window.location.hostname.replace(/^www\./, '')];
+    var paths = ['/'];
+    window.location.pathname.split('/').filter(Boolean).forEach(function (part) {
+      paths.push(paths[paths.length - 1].replace(/\/$/, '') + '/' + part);
+    });
     document.cookie.split(';').forEach(function (cookie) {
       var name = cookie.split('=')[0].trim();
       if (name === '_ga' || name.indexOf('_ga_') === 0 || name === '_gid') {
-        domains.forEach(function (domain) {
-          document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + domain;
+        paths.forEach(function (path) {
+          var expired = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=' + path;
+          document.cookie = expired;
+          domains.forEach(function (domain) {
+            document.cookie = expired + '; domain=' + domain;
+          });
         });
-        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
       }
     });
   }
