@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import PageWrapper from "../components/layout/PageWrapper";
-import { usePageTitle } from "../hooks/usePageTitle";
+import { useDocumentTitle } from "../../components/ui";
 import { dashboardPath } from "../lib/paths";
 
 const NotFound = () => {
-  usePageTitle("Page not found");
+  // No description here: a description also sets a canonical link, and a missing page needs none.
+  useDocumentTitle("Page not found | NutriPulse Nepal");
 
   return (
     <PageWrapper title="Page not found">
