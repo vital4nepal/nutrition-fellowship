@@ -34,5 +34,25 @@ const lines = [
     ...sections.map((base) => `${base}/* / 200`),
 ];
 fs.writeFileSync(`${BUILD}/_redirects`, `${lines.join('\n')}\n`);
+
+// Per-page SEO tags: functions/_middleware.js serves the paths in functions/_pageMeta.json with their own
+// title, description and canonical link. The meta file and public/sitemap.xml must list the same pages.
+const meta = JSON.parse(fs.readFileSync('functions/_pageMeta.json', 'utf8'));
+const sitemap = [...fs.readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/nutfellowship\.com([^<]*)<\/loc>/g)]
+    .map((m) => m[1] || '/')
+    .filter((p) => p !== '/');
+const missing = sitemap.filter((p) => !meta[p]);
+const stale = Object.keys(meta).filter((p) => !sitemap.includes(p));
+if (missing.length || stale.length) {
+    throw new Error(
+        `gen-redirects: _pageMeta.json and sitemap.xml differ. Missing meta: ${missing.join(', ') || 'none'}. Not in sitemap: ${stale.join(', ') || 'none'}.`
+    );
+}
+// Only these paths and /api/* run Functions. Every other request stays a plain static response.
+const functionRoutes = ['/api/*', ...Object.keys(meta).flatMap((p) => [p, `${p}/`])];
+fs.writeFileSync(
+    `${BUILD}/_routes.json`,
+    `${JSON.stringify({ version: 1, include: functionRoutes, exclude: [] }, null, 2)}\n`
+);
 fs.copyFileSync(`${BUILD}/index.html`, `${BUILD}/404.html`);
 console.log(`gen-redirects: ${pages.length} routes, ${BUILD}/404.html written`);

@@ -672,4 +672,5 @@ export default {
     annualReview: "वार्षिक समीक्षा प्रक्रिया:",
     whaTargets2025: "WHA का लक्ष्यहरू (सन् २०२५ सम्ममा):",
     sdgTargets2030: "दिगो विकास लक्ष्यहरू (सन् २०३० सम्ममा):",
+    dashboardPageDescription: "NutriPulse Nepal मा {page}: Nutrition Fellowship को नेपालको पोषण तथ्याङ्क ड्यासबोर्ड।",
 };

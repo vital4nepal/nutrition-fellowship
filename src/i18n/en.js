@@ -669,4 +669,5 @@ export default {
     annualReview: "Annual Review Process:",
     whaTargets2025: "WHA Targets (by 2025):",
     sdgTargets2030: "SDG Targets (by 2030):",
+    dashboardPageDescription: "{page} in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal.",
 };
