@@ -8,9 +8,10 @@ export async function onRequest({ request, env, next }) {
     if (!entry || (request.method !== 'GET' && request.method !== 'HEAD')) {
         return next();
     }
-    const shell = await env.ASSETS.fetch(new Request(new URL('/', url), { headers: request.headers }));
-    if (!shell.ok) {
-        return shell;
+    // No visitor headers go along: a Range or If-None-Match header would return a part or a 304, not the whole page.
+    const shell = await env.ASSETS.fetch(new Request(new URL('/', url)));
+    if (shell.status !== 200) {
+        return next();
     }
     const html = withPageMeta(await shell.text(), url.pathname, entry);
     const headers = new Headers(shell.headers);

@@ -60,3 +60,20 @@ test('the middleware serves the shell with the page tags, and passes other reque
     assert.equal(await (await get('/events/unknown')).text(), 'next');
     assert.equal(await (await get('/calendar', 'HEAD')).text(), '');
 });
+
+test('the middleware asks for the whole shell without the visitor headers, and never rewrites a part or a 304', async () => {
+    const sent = [];
+    const answer = (status) => ({ ASSETS: { fetch: async (request) => {
+        sent.push(request.headers.get('range') ?? request.headers.get('if-none-match'));
+        return new Response(status === 304 ? null : shell.slice(0, 40), { status });
+    } } });
+    const next = async () => new Response('next');
+    for (const status of [206, 304]) {
+        const request = new Request('https://nutfellowship.com/calendar', {
+            headers: { range: 'bytes=0-9', 'if-none-match': '"x"' },
+        });
+        const response = await onRequest({ request, env: answer(status), next });
+        assert.equal(await response.text(), 'next', `status ${status}`);
+    }
+    assert.deepEqual(sent, [null, null]);
+});
