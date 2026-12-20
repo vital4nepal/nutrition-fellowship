@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import About from './components/About';
+import CookieBanner, { openCookieSettings } from './components/CookieBanner';
 import { Flyer, LabFacts, LabParts, PartnerLogos, SessionPlan } from './components/D4nParts';
 import Navbar from './components/Navbar';
 import Slideshow from './components/Slideshow';
@@ -924,6 +925,7 @@ function App() {
             <Suspense fallback={null}>
                 <Chatbot />
             </Suspense>
+            <CookieBanner />
 
             <footer
                 data-section="footer"
@@ -1013,11 +1015,20 @@ function App() {
                                 {email}
                             </a>
                         </p>
-                        <p>
-                            {t('copyright')} {new Date().getFullYear()} SidArt Foundation.
-                            <br />
-                            {t('allRightsReserved')}
-                        </p>
+                        <div className="flex flex-col gap-2 md:items-end md:text-right">
+                            <button
+                                type="button"
+                                onClick={openCookieSettings}
+                                className={`flex min-h-11 items-center ${underlineLink}`}
+                            >
+                                {t('cookieSettings')}
+                            </button>
+                            <p>
+                                {t('copyright')} {new Date().getFullYear()} SidArt Foundation.
+                                <br />
+                                {t('allRightsReserved')}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </footer>
