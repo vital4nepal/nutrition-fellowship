@@ -1,4 +1,4 @@
-import pages from './_pageMeta.json' with { type: 'json' };
+import pages from './_pageMeta.data.mjs';
 
 const SITE = 'https://nutfellowship.com';
 

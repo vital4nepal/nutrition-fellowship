@@ -1,4 +1,7 @@
-{
+// The title and description of each public page, as the page sets them once React runs.
+// functions/_middleware.js puts them in the HTML before scripts run. public/sitemap.xml must list the same paths.
+// A .mjs module, not JSON: the esbuild in Cloudflare Pages rejects the JSON import attribute that Node needs.
+export default {
   "/contact": { "title": "Contact Us | Nutrition Fellowship", "description": "Send a question or feedback to the Nutrition Fellowship for Nepal team." },
   "/join": { "title": "Join Us | Nutrition Fellowship", "description": "Join the Nutrition Fellowship for Nepal. Tell us about yourself." },
   "/calendar": { "title": "Event Calendar | Nutrition Fellowship", "description": "Upcoming programs and major holidays in Nepal." },
@@ -36,4 +39,4 @@
   "/aiinnutrition": { "title": "Research on AI in nutrition | Nutrition Fellowship", "description": "Research on AI in nutrition: coming soon on the Nutrition Fellowship site." },
   "/nfn2ndmeetblog": { "title": "2nd Nutrition Fellowship for Nepal Meet blog | Nutrition Fellowship", "description": "2nd Nutrition Fellowship for Nepal Meet blog: coming soon on the Nutrition Fellowship site." },
   "/nrcinternblog": { "title": "Internship at Nutrition Rehabilitation Center | Nutrition Fellowship", "description": "Internship at Nutrition Rehabilitation Center: coming soon on the Nutrition Fellowship site." }
-}
+};

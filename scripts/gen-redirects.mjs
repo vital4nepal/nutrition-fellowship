@@ -35,9 +35,9 @@ const lines = [
 ];
 fs.writeFileSync(`${BUILD}/_redirects`, `${lines.join('\n')}\n`);
 
-// Per-page SEO tags: functions/_middleware.js serves the paths in functions/_pageMeta.json with their own
+// Per-page SEO tags: functions/_middleware.js serves the paths in functions/_pageMeta.data.mjs with their own
 // title, description and canonical link. The meta file and public/sitemap.xml must list the same pages.
-const meta = JSON.parse(fs.readFileSync('functions/_pageMeta.json', 'utf8'));
+const { default: meta } = await import('../functions/_pageMeta.data.mjs');
 const sitemap = [...fs.readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/nutfellowship\.com([^<]*)<\/loc>/g)]
     .map((m) => m[1] || '/')
     .filter((p) => p !== '/');
@@ -45,7 +45,7 @@ const missing = sitemap.filter((p) => !meta[p]);
 const stale = Object.keys(meta).filter((p) => !sitemap.includes(p));
 if (missing.length || stale.length) {
     throw new Error(
-        `gen-redirects: _pageMeta.json and sitemap.xml differ. Missing meta: ${missing.join(', ') || 'none'}. Not in sitemap: ${stale.join(', ') || 'none'}.`
+        `gen-redirects: _pageMeta.data.mjs and sitemap.xml differ. Missing meta: ${missing.join(', ') || 'none'}. Not in sitemap: ${stale.join(', ') || 'none'}.`
     );
 }
 // Only these paths and /api/* run Functions. Every other request stays a plain static response.
