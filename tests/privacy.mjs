@@ -54,6 +54,10 @@ test('the policy states every storage key and cookie the code uses', () => {
     assert.ok(/localStorage\.setItem\(KEY/.test(code));
 });
 
+test('no placeholder address ships in the code', () => {
+    assert.ok(!/@example\.(com|org|net)/.test(code), 'A placeholder email address is in the code.');
+});
+
 test('the policy carries no empty section and no duplicate text', () => {
     const texts = privacySections.flatMap(({ paragraphs = [], items = [] }) => [...paragraphs, ...items]);
     assert.equal(new Set(texts).size, texts.length);

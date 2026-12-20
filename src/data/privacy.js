@@ -74,7 +74,7 @@ export const privacySections = [
         title: 'Email buttons in the dashboard',
         paragraphs: [
             'The Profile page of the NutriPulse Nepal dashboard has a Contact Authority button. It opens Gmail in a new tab with a prepared message about the region you chose.',
-            'Google receives that message when the tab opens, whatever your cookie choice. We do not receive it.',
+            'Google receives that message when the tab opens, whatever your cookie choice. The message is addressed to {email}. We receive it only if you send it.',
         ],
     },
     {
