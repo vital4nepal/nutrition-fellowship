@@ -162,17 +162,8 @@ function Collage({ tiles, wanted, onSettle }) {
         }
     }, [complete, onSettle]);
 
-    // The big photo, darkened to the slide colour, sits behind the tiles. It makes slide 0 full size,
-    // so Chrome does not count each later slide as a new, later Largest Contentful Paint.
-    const backdrop = wanted
-        ? `linear-gradient(rgb(29 36 32 / 0.97), rgb(29 36 32 / 0.97)), url(/hero/${tiles[0].name}.webp)`
-        : undefined;
-
     return (
-        <div
-            style={{ backgroundImage: backdrop }}
-            className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink bg-cover bg-center"
-        >
+        <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink">
             {tiles.map(({ name, focus, area, sizes }, index) => {
                 const done = () =>
                     setLoaded((set) => (set.has(index) ? set : new Set(set).add(index)));

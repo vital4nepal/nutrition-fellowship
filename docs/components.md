@@ -71,9 +71,10 @@ The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.
 
 - Below lg the caption and the buttons sit in a bar under the photos. From lg they sit over the photo.
 - The first slide loads first. After it shows, only the slide on screen and the next one load.
-- Autoplay starts after every slide loads. It stops on hover, on Pause and on a Previous or Next click.
+- Below lg the caption bar keeps the height of the tallest caption, so the page does not move between slides.
+- Autoplay starts after the first slide loads. It stops on Pause and on a Previous or Next click. It waits while the link of a slide has the focus, and while the slideshow is off the screen.
 - A slide can have `action` (`label` and `href`): the caption bar shows it as a button that opens another page of the site, and the photo gets a deeper shade. `duration` sets its own time in ms. The first home slide uses both for the D4N 2026 "See highlights" link.
-- In the collage the big tile loads first and shows at once. The small tiles load after it and fade in. The big photo, darkened, sits behind the tiles so the slide counts as full size for Largest Contentful Paint.
+- In the collage the big tile loads first and shows at once. The small tiles load after it and fade in.
 - `vite.config.js` preloads the two Latin text fonts.
-- A clip slide is a muted video with a poster. It plays from the start each time its slide shows. A visitor who asks for reduced motion sees the poster until they press Play.
+- A clip slide is a muted video with a poster. It plays from the start each time its slide shows. Pause stops the clip too. A visitor who asks for reduced motion sees the poster until they press Play.
 - A visitor who asks for reduced motion starts with the slideshow stopped.
