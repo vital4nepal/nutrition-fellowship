@@ -381,8 +381,8 @@ function App() {
                 className="sticky top-0 z-50 h-16 lg:h-[72px] bg-paper border-b border-line"
             >
                 <div className={`${container} flex h-full items-center gap-4`}>
-                    <a
-                        href="/"
+                    <Link
+                        to="/"
                         className="group flex min-h-11 min-w-11 shrink-0 items-center gap-3"
                     >
                         <img

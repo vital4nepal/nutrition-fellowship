@@ -36,8 +36,9 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 
 - `ScrollToHash` lands a hash link such as `/#d4n` on its section after render. It saves the scroll position
   for Back and Forward.
-- `Navbar` marks the current section with an `IntersectionObserver`. The Country Chapters item is a dropdown. Its route
-  links use `Link`, so they open without a reload.
+- `Navbar` marks the current section with an `IntersectionObserver`. The Country Chapters item is a dropdown.
+- The header links use `Link`, so a page opens without a reload and the chat keeps its messages. On the home page a
+  section link is a plain anchor, because the browser then fires `hashchange`.
 
 ## Page head
 

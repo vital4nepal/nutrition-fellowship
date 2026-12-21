@@ -13,6 +13,15 @@ const desktopLink =
     'hover:underline aria-[current=location]:text-green aria-[current=location]:underline ' +
     'transition-colors';
 
+/**
+ * A top level link. It opens without a reload, so the chat keeps its messages. On the home page a
+ * section link stays a plain anchor, because the browser then fires the `hashchange` event below.
+ */
+function TopLink({ href, ...props }) {
+    const { pathname } = useLocation();
+    return pathname === '/' && sectionOf(href) ? <a href={href} {...props} /> : <Link to={href} {...props} />;
+}
+
 /** One link inside a nav menu. It is current on its own page. */
 function ChildLink({ child, className, onClick }) {
     const { pathname } = useLocation();
@@ -190,8 +199,9 @@ const Navbar = () => {
         };
     }, [isOpen]);
 
-    const closeWhenFocusLeaves = (event) => {
-        if (isOpen && !event.currentTarget.contains(event.relatedTarget)) {
+    // A tap on plain text in the menu moves the focus to nothing. That is not a way out of the menu.
+    const closeWhenFocusLeaves = ({ currentTarget, relatedTarget }) => {
+        if (isOpen && relatedTarget && !currentTarget.contains(relatedTarget)) {
             setIsOpen(false);
         }
     };
@@ -209,7 +219,7 @@ const Navbar = () => {
                         {link.children ? (
                             <MenuItem link={link} />
                         ) : (
-                            <a
+                            <TopLink
                                 href={link.href}
                                 aria-current={
                                     sectionOf(link.href) === active ? 'location' : undefined
@@ -219,7 +229,7 @@ const Navbar = () => {
                                 }
                             >
                                 {link.label}
-                            </a>
+                            </TopLink>
                         )}
                     </li>
                 ))}
@@ -270,7 +280,7 @@ const Navbar = () => {
                                 </ul>
                             </>
                         ) : (
-                            <a
+                            <TopLink
                                 href={link.href}
                                 onClick={() => setIsOpen(false)}
                                 aria-current={
@@ -283,7 +293,7 @@ const Navbar = () => {
                                 }
                             >
                                 {link.label}
-                            </a>
+                            </TopLink>
                         )}
                     </li>
                 ))}
