@@ -8,13 +8,14 @@ const rate = (chartId, name) => {
 
 /** The health rates come from the 2022 survey in src/data/ndhs.js, so every page shows one figure. */
 export const regions = [
-  { name: "Province 1", stats: { population: "4.5M", districts: "14", facilities: "156" } },
-  { name: "Province 2", stats: { population: "5.1M", districts: "8", facilities: "120" } },
-  { name: "Bagmati", stats: { population: "5.4M", districts: "13", facilities: "200" } },
-  { name: "Gandaki", stats: { population: "2.4M", districts: "11", facilities: "140" } },
-  { name: "Lumbini", stats: { population: "4.5M", districts: "12", facilities: "170" } },
+  // Populations: 2021 census, the same source as the national total on the Profile page.
+  { name: "Province 1", stats: { population: "5.0M", districts: "14", facilities: "156" } },
+  { name: "Province 2", stats: { population: "6.1M", districts: "8", facilities: "120" } },
+  { name: "Bagmati", stats: { population: "6.1M", districts: "13", facilities: "200" } },
+  { name: "Gandaki", stats: { population: "2.5M", districts: "11", facilities: "140" } },
+  { name: "Lumbini", stats: { population: "5.1M", districts: "12", facilities: "170" } },
   { name: "Karnali", stats: { population: "1.7M", districts: "10", facilities: "90" } },
-  { name: "Sudurpashchim", stats: { population: "2.5M", districts: "9", facilities: "110" } },
+  { name: "Sudurpashchim", stats: { population: "2.7M", districts: "9", facilities: "110" } },
 ].map(({ name, stats }) => ({
   name,
   stats: {
