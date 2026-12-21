@@ -8,6 +8,7 @@ import { Card } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { generateReport } from "../lib/reportGenerator";
+import { useData } from "../context/DataContext";
 import { regions } from '../data/regionsData';
 import { authorityEmails } from '../data/authorities';
 import { whaTargets } from '../data/whaTargets';
@@ -175,6 +176,7 @@ const WhaTargetProfile = ({ indicator }) => {
 
 const Profile = () => {
   usePageTitle("Profile");
+  const data = useData();
   const [selectedRegion, setSelectedRegion] = useState(regions[0]);
   const [activeWhaTab, setActiveWhaTab] = useState("stunting");
 
@@ -191,15 +193,7 @@ const Profile = () => {
     window.open(gmailComposeUrl, "_blank");
   };
 
-  const handleDownloadReport = () => {
-    // Placeholder for future data pipeline implementation
-    const placeholderData = {
-      outputData: [],
-      inputMetrics: [],
-      impactMetrics: [],
-    };
-    generateReport(placeholderData);
-  };
+  const handleDownloadReport = () => generateReport(data);
 
   return (
     <PageWrapper title="Profile">
