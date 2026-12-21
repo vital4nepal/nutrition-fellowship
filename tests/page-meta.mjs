@@ -31,6 +31,12 @@ test('the meta file and the sitemap list the same pages, and no two pages share 
     assert.equal(new Set(titles).size, titles.length);
 });
 
+test('the description the site sets on the way home is the one in index.html', () => {
+    // site.js reads import.meta.env, which Node does not have, so the text is read from the file.
+    const [, home] = readFileSync('src/data/site.js', 'utf8').match(/homeDescription =\s*'([^']*)'/);
+    assert.equal(tag(shell, /<meta\s+name="description"\s+content="([^"]*)"/), home);
+});
+
 test('a trailing slash shares the entry, and an unknown path keeps the home tags', () => {
     assert.equal(withPageMeta(shell, '/contact/'), withPageMeta(shell, '/contact'));
     assert.equal(withPageMeta(shell, '/not-a-page'), shell);
