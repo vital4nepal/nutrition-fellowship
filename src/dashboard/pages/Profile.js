@@ -14,7 +14,7 @@ import { regions } from '../data/regionsData';
 import { authorityEmails } from '../data/authorities';
 import { whaTargets } from '../data/whaTargets';
 import { historicalData } from '../data/historicalData';
-import { NDHS_URL, charts } from '../../data/ndhs';
+import { NDHS_URL } from '../../data/ndhs';
 import MetricCard from "../components/charts/MetricCard";
 import OutputChart from "../components/charts/OutputChart";
 import MapLegend from "../components/maps/MapLegend";
@@ -80,12 +80,6 @@ const RegionVisualization = ({ region }) => {
       <MapLegend />
     </div>
   );
-};
-
-// The survey calls Province 2 by its new name, Madhesh.
-const provinceRate = (chartId, name) => {
-  const label = name === 'Province 2' ? 'Madhesh' : name;
-  return `${charts[chartId].rows.find((row) => row.label === label).value.toFixed(1)}%`;
 };
 
 // WHA Target Profile
@@ -154,12 +148,12 @@ const WhaTargetProfile = ({ indicator }) => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {regions.map(({ name }) => (
+            {regions.map(({ name, stats }) => (
               <TableRow key={name}>
                 <TableCell className="font-medium">{name}</TableCell>
-                <TableCell className="text-right">{provinceRate('stunting_province', name)}</TableCell>
-                <TableCell className="text-right">{provinceRate('wasting_province', name)}</TableCell>
-                <TableCell className="text-right">{provinceRate('women_anemia_province', name)}</TableCell>
+                <TableCell className="text-right">{stats.stunting}</TableCell>
+                <TableCell className="text-right">{stats.wasting}</TableCell>
+                <TableCell className="text-right">{stats.womenAnemia}</TableCell>
               </TableRow>
             ))}
           </TableBody>
