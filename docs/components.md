@@ -45,6 +45,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `PhotoCarousel.js` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |
 | `ComingSoon.js` | Placeholder for a page with no content yet |
 | `NotFound.js` | The 404 page, with links to the most visited sections |
+| `ErrorBoundary.js` | Shows "This page did not load" with a reload button when a page fails, and keeps the header and footer. The usual cause is a page script that a new deploy removed |
 
 ## Nutrition Dashboard (`src/dashboard/`)
 

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import About from './components/About';
 import CookieBanner, { openCookieSettings } from './components/CookieBanner';
 import { Flyer, LabFacts, LabParts, PartnerLogos, SessionPlan } from './components/D4nParts';
+import ErrorBoundary from './components/ErrorBoundary';
 import Navbar from './components/Navbar';
 import Slideshow from './components/Slideshow';
 import SurveyCards from './components/SurveyCards';
@@ -406,6 +407,7 @@ function App() {
                 </div>
             </header>
 
+            <ErrorBoundary>
             <Suspense fallback={pageFallback}>
             <Routes>
                 <Route
@@ -948,10 +950,13 @@ function App() {
                 />
             </Routes>
             </Suspense>
+            </ErrorBoundary>
             <RouteFocus />
-            <Suspense fallback={null}>
-                <Chatbot />
-            </Suspense>
+            <ErrorBoundary fallback={null}>
+                <Suspense fallback={null}>
+                    <Chatbot />
+                </Suspense>
+            </ErrorBoundary>
             <CookieBanner />
 
             <footer
