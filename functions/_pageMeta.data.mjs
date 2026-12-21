@@ -3,6 +3,7 @@
 // A .mjs module, not JSON: the esbuild in Cloudflare Pages rejects the JSON import attribute that Node needs.
 export default {
   "/contact": { "title": "Contact Us | Nutrition Fellowship", "description": "Send a question or feedback to the Nutrition Fellowship for Nepal team." },
+  "/join": { "title": "Join Us | Nutrition Fellowship", "description": "Join the Nutrition Fellowship for Nepal. Tell us about yourself." },
   "/privacy": { "title": "Privacy Policy | Nutrition Fellowship", "description": "What data the Nutrition Fellowship website collects, why, who receives it and how you control it." },
   "/d4n-speakers": { "title": "Learning Lab Guest Speakers and Teams | Nutrition Fellowship", "description": "The guest speakers and the team of the D4N 2026 Learning Lab." },
   "/resources": { "title": "Resources | Nutrition Fellowship", "description": "Documents and photos from our meetings and programs." },
