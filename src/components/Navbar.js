@@ -241,7 +241,7 @@ const Navbar = () => {
             <ul
                 id="main-menu"
                 className={
-                    `${isOpen ? 'block' : 'hidden'} lg:hidden fixed inset-x-0 bottom-0 ` +
+                    `${isOpen ? 'block' : 'hidden'} lg:hidden fixed inset-x-0 bottom-[var(--nf-cookie-h,0px)] ` +
                     'top-[var(--nf-header-h)] overflow-y-auto bg-paper px-4 pb-8'
                 }
             >

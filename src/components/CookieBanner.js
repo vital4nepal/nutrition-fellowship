@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { applyConsent, readConsent, saveConsent, watchConsent } from '../data/consent';
 import { container, outlineButton, textLink } from './ui';
@@ -13,18 +13,34 @@ export const openCookieSettings = () => window.dispatchEvent(new Event(COOKIE_SE
  * A stored "granted" starts analytics at once, and a stored "denied" keeps it off.
  */
 export default function CookieBanner() {
-    const [open, setOpen] = useState(() => readConsent() === null);
+    // 'ask' when there is no choice yet, 'settings' when the visitor opened it, or false.
+    const [open, setOpen] = useState(() => (readConsent() === null ? 'ask' : false));
+    const banner = useRef(null);
+
+    // The chat button, the chat panel and the phone menu read this height and stay above the banner.
+    useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+        const { style } = document.documentElement;
+        const observer = new ResizeObserver(() =>
+            style.setProperty('--nf-cookie-h', `${banner.current.offsetHeight}px`)
+        );
+        observer.observe(banner.current);
+        return () => {
+            observer.disconnect();
+            style.removeProperty('--nf-cookie-h');
+        };
+    }, [open]);
 
     useEffect(() => {
         applyConsent(readConsent());
-        const reopen = () => setOpen(true);
+        const reopen = () => setOpen('settings');
         window.addEventListener(COOKIE_SETTINGS_EVENT, reopen);
-        // Another tab can withdraw consent, and a choice can expire while this tab stays open.
+        // Another tab can answer or withdraw, and a choice can expire while this tab stays open.
         const stopWatching = watchConsent((value) => {
             applyConsent(value);
-            if (value === null) {
-                setOpen(true);
-            }
+            setOpen((why) => (value === null ? 'ask' : why === 'ask' ? false : why));
         });
         return () => {
             window.removeEventListener(COOKIE_SETTINGS_EVENT, reopen);
@@ -44,6 +60,7 @@ export default function CookieBanner() {
 
     return (
         <section
+            ref={banner}
             aria-label="Cookie notice"
             data-section="cookie-banner"
             className="fixed inset-x-0 bottom-0 z-50 border-t border-line-strong bg-paper"
