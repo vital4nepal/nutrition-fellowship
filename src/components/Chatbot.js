@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { Check, MessageCircle, Maximize2, Minimize2, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { charts, NDHS_URL } from '../data/ndhs';
@@ -176,9 +178,9 @@ function Followups({ questions, onAsk }) {
 const failure = (
     <>
         The chat is not available now. Please use the{' '}
-        <a href="/contact" className={`underline ${textLink}`}>
+        <Link to="/contact" className={`underline ${textLink}`}>
             contact page
-        </a>{' '}
+        </Link>{' '}
         or email{' '}
         <a href={emailHref} className={`underline ${textLink}`}>
             {email}
@@ -212,6 +214,20 @@ function Chatbot() {
         }
     }, [open]);
 
+    // Full screen covers the page, so Tab and a screen reader must not reach what is behind it.
+    // setAttribute, because React 18 does not know `inert`.
+    useEffect(() => {
+        if (!full) {
+            return undefined;
+        }
+        const panel = panelRef.current;
+        const behind = [...panel.parentElement.children].filter(
+            (element) => element !== panel && !element.hasAttribute('inert'),
+        );
+        behind.forEach((element) => element.setAttribute('inert', ''));
+        return () => behind.forEach((element) => element.removeAttribute('inert'));
+    }, [full]);
+
     // A new answer scrolls to its first line, so the reader starts at the text, not the charts.
     useEffect(() => {
         const last = messages[messages.length - 1];
@@ -226,10 +242,13 @@ function Chatbot() {
     const column = full ? 'lg:px-[max(1rem,calc((100%-52rem)/2))]' : '';
 
     const close = () => {
-        setOpen(false);
-        setFull(false);
-        // An answer types out once, not again each time the panel opens.
-        setMessages((list) => list.map((message) => ({ ...message, fresh: false })));
+        // Now, not at the next render: the button cannot take the focus while it is still inert.
+        flushSync(() => {
+            setOpen(false);
+            setFull(false);
+            // An answer types out once, not again each time the panel opens.
+            setMessages((list) => list.map((message) => ({ ...message, fresh: false })));
+        });
         buttonRef.current?.focus();
     };
 
