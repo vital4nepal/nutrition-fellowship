@@ -95,8 +95,8 @@ function clean(raw, ids) {
             }
             return '';
         })
-        // The site text has no Unicode dashes.
-        .replace(/(\d)\s*[‐-―]\s*(\d)/g, '$1 to $2')
+        // The site text has no Unicode dashes. A dash with spaces separates a label from its value.
+        .replace(/(\d)[‐-―](\d)/g, '$1 to $2')
         .replace(/[‐-―]/g, '-')
         // The panel shows plain text, so strip markdown.
         .replace(/\*\*(.+?)\*\*/g, '$1')
@@ -115,8 +115,9 @@ const numbersIn = (text) => text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\
 
 /** The numbers of a reply that are not in the allowed text. */
 function unverified(reply, allowedText) {
-    const allowed = new Set(numbersIn(allowedText));
-    return [...new Set(numbersIn(reply))].filter((n) => !allowed.has(n));
+    // Compared as numbers, so "31%" matches the 31.0% in the facts.
+    const allowed = new Set(numbersIn(allowedText).map(Number));
+    return [...new Set(numbersIn(reply))].filter((n) => !allowed.has(Number(n)));
 }
 
 /** The reply without the lines that hold an unverified number. */
@@ -185,7 +186,10 @@ export async function onRequestPost({ request, env }) {
                     }
                     if (bad.length) {
                         // Still wrong: keep only the lines with no unverified number.
-                        reply = dropLines(reply, bad) || UNCHECKED;
+                        const kept = dropLines(reply, bad);
+                        // A source line alone is not an answer.
+                        const answer = kept.replace(/^Source:.*$/gim, '').replace(/https?:\/\/\S+/g, '');
+                        reply = answer.trim() ? kept : UNCHECKED;
                     }
                 }
                 const asked = messages.filter((m) => m.role === 'user').map((m) => m.content);
