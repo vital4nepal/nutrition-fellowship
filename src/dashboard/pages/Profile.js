@@ -12,6 +12,7 @@ import { regions } from '../data/regionsData';
 import { authorityEmails } from '../data/authorities';
 import { whaTargets } from '../data/whaTargets';
 import { historicalData } from '../data/historicalData';
+import { NDHS_URL, charts } from '../../data/ndhs';
 import MetricCard from "../components/charts/MetricCard";
 import OutputChart from "../components/charts/OutputChart";
 import MapLegend from "../components/maps/MapLegend";
@@ -79,6 +80,12 @@ const RegionVisualization = ({ region }) => {
   );
 };
 
+// The survey calls Province 2 by its new name, Madhesh.
+const provinceRate = (chartId, name) => {
+  const label = name === 'Province 2' ? 'Madhesh' : name;
+  return `${charts[chartId].rows.find((row) => row.label === label).value.toFixed(1)}%`;
+};
+
 // WHA Target Profile
 const WhaTargetProfile = ({ indicator }) => {
   const targetData = whaTargets.find(target => target.indicator.toLowerCase() === indicator.toLowerCase());
@@ -141,33 +148,26 @@ const WhaTargetProfile = ({ indicator }) => {
               <TableHead>Province</TableHead>
               <TableHead className="text-right">Stunting</TableHead>
               <TableHead className="text-right">Wasting</TableHead>
-              <TableHead className="text-right">Anemia</TableHead>
-              <TableHead className="text-right">Breastfeeding</TableHead>
-              <TableHead className="text-right">Status</TableHead>
+              <TableHead className="text-right">Anemia in women</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {regions.map((region) => {
-              const getIndicatorValue = (baseValue, variance) => (baseValue + (Math.random() * variance - variance/2)).toFixed(1);
-              const onTrack = Math.random() > 0.5;
-
-              return (
-                <TableRow key={region.name}>
-                  <TableCell className="font-medium">{region.name}</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[0].current, 4)}%</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[1].current, 3)}%</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[2].current, 5)}%</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[3].current, 6)}%</TableCell>
-                  <TableCell className="text-right">
-                    <span className={onTrack ? "font-medium text-green" : "font-medium text-chart-neg-strong"}>
-                      {onTrack ? "On Track" : "Needs Attention"}
-                    </span>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
+            {regions.map(({ name }) => (
+              <TableRow key={name}>
+                <TableCell className="font-medium">{name}</TableCell>
+                <TableCell className="text-right">{provinceRate('stunting_province', name)}</TableCell>
+                <TableCell className="text-right">{provinceRate('wasting_province', name)}</TableCell>
+                <TableCell className="text-right">{provinceRate('women_anemia_province', name)}</TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
+        <p className="mt-4 text-sm text-muted">
+          Source:{' '}
+          <a href={NDHS_URL} target="_blank" rel="noopener noreferrer" className="text-green underline underline-offset-2 hover:text-deep">
+            Nepal Demographic and Health Survey 2022
+          </a>
+        </p>
       </Card>
     </div>
   );
