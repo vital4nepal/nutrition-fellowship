@@ -94,6 +94,7 @@ const WhaTargetProfile = ({ indicator }) => {
   // Move from the current value by the annual rate for each year after 2022.
   // The rate is a drop, except for an indicator whose target is above its current value.
   const direction = targetData.target2030 < targetData.current ? -1 : 1;
+  const changeName = direction === 1 ? 'Increase' : 'Reduction';
   const projectionData = [2022, 2024, 2026, 2028, 2030].map((year) => ({
     name: String(year),
     value: Number((targetData.current + direction * targetData.annualReduction * (year - 2022)).toFixed(1)),
@@ -104,8 +105,8 @@ const WhaTargetProfile = ({ indicator }) => {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard title="Current Rate" value={`${targetData.current}%`} subtitle="Latest measurement" />
         <MetricCard title="Target 2030" value={`${targetData.target2030}%`} subtitle="WHO target" />
-        <MetricCard title="Annual Reduction" value={`${targetData.annualReduction}%`} subtitle="Current rate" />
-        <MetricCard title="Required Reduction" value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
+        <MetricCard title={`Annual ${changeName}`} value={`${targetData.annualReduction}%`} subtitle="Current rate" />
+        <MetricCard title={`Required ${changeName}`} value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -122,12 +123,11 @@ const WhaTargetProfile = ({ indicator }) => {
         </Card>
 
         <Card className="p-5">
-          <h3 className="mb-4 text-lg text-ink">Projection to 2030</h3>
+          <h3 className="mb-4 text-lg text-ink">Projection to 2030 (target: {targetData.target2030}%)</h3>
           <div className="h-72">
             <OutputChart
               data={projectionData}
               referenceValue={targetData.target2030}
-              referenceLabel="2030 target"
               title="Projected Data"
               xAxisLabel="Year"
               yAxisLabel="Value (%)"

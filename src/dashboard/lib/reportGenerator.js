@@ -71,7 +71,7 @@ export const buildReport = ({ series, inputMetrics }, now = new Date()) => {
 
   heading('WHA Targets on Nutrition');
   table(
-    ['Indicator', 'Target 2030', 'Current', 'Annual Reduction', 'Required Rate', 'Status'],
+    ['Indicator', 'Target 2030', 'Current', 'Annual Change', 'Required Change', 'Status'],
     whaTargets.map((target) => [
       target.indicator,
       `${target.target2030}%`,

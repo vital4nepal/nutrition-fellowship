@@ -111,7 +111,7 @@ const Output = () => {
         <Panel title="Cumulative Values" label="cumulative values" info={cumulativeValuesInfo}>
           <div className="h-[360px] lg:h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={cumulativeData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+              <LineChart accessibilityLayer title="Cumulative Values" data={cumulativeData}margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke={chartColors.grid} />
                 <XAxis
                   dataKey="month"
@@ -126,7 +126,7 @@ const Output = () => {
                   tick={axisTick}
                   tickLine={false}
                   axisLine={false}
-                  width={isMobile ? 64 : 80}
+                  width={80}
                   tickFormatter={(value) => value.toLocaleString()}
                   tickCount={isMobile ? 4 : 5}
                   label={{ value: 'Cumulative value', angle: -90, position: 'insideLeft', offset: 8, style: { textAnchor: 'middle' }, ...axisLabel }}

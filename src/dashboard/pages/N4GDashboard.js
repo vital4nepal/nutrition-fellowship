@@ -125,19 +125,19 @@ const themeSummaries = {
   'Political and Governance': (theme) => (
     <>
       <p>This theme focuses on establishing effective governance structures for nutrition interventions in Nepal. It includes commitments related to high-level coordination mechanisms, policy development, and provincial implementation frameworks.</p>
-      <p className="mt-3">Major achievements include the creation of the National Nutrition Council and development of a multi-sector nutrition plan, leading to <span className="font-medium">{progressPercent(theme)}%</span> overall progress.</p>
+      <p className="mt-3">Major achievements include the creation of the National Nutrition Council and development of a multi-sector nutrition plan, with <span className="font-medium">{progressPercent(theme)}%</span> of commitments met or on track.</p>
     </>
   ),
   Financial: (theme) => (
     <>
       <p>This theme addresses the financial aspects of nutrition programming in Nepal. It includes commitments related to budget allocation, nutrition-specific funding codes, and sustainable financing mechanisms.</p>
-      <p className="mt-3">Key progress includes a 35% increase in nutrition budget allocation and establishment of dedicated budget codes, resulting in <span className="font-medium">{progressPercent(theme)}%</span> overall progress.</p>
+      <p className="mt-3">Key progress includes a 35% increase in nutrition budget allocation and establishment of dedicated budget codes, with <span className="font-medium">{progressPercent(theme)}%</span> of commitments met or on track.</p>
     </>
   ),
   Policy: (theme) => (
     <>
       <p>This theme covers the policy framework necessary for effective nutrition interventions. It includes commitments on food security policy, fortification standards, and regulatory frameworks for nutrition.</p>
-      <p className="mt-3">Significant achievements include the National Food Security Policy approval, though challenges remain in implementation. Overall progress stands at <span className="font-medium">{progressPercent(theme)}%</span>.</p>
+      <p className="mt-3">Significant achievements include the National Food Security Policy approval, though challenges remain in implementation. <span className="font-medium">{progressPercent(theme)}%</span> of commitments are met or on track.</p>
     </>
   ),
 };
@@ -145,7 +145,7 @@ const themeSummaries = {
 const defaultSummary = (theme) => (
   <>
     <p>This theme focuses on {theme.name.toLowerCase()} aspects of nutrition interventions in Nepal. It includes various commitments to improve nutritional outcomes through targeted approaches.</p>
-    <p className="mt-3">Overall progress stands at <span className="font-medium">{progressPercent(theme)}%</span> with {theme.met} commitments fully met.</p>
+    <p className="mt-3"><span className="font-medium">{progressPercent(theme)}%</span> of commitments are met or on track, and {theme.met} are fully met.</p>
   </>
 );
 
@@ -236,7 +236,7 @@ const N4GDashboard = () => {
       ]);
 
       autoTable(doc, {
-        head: [['Theme', 'Total', 'Met', 'On Track', 'Not Met', 'Progress']],
+        head: [['Theme', 'Total', 'Met', 'On Track', 'Not Met', 'Met or On Track']],
         body: tableData,
         startY: 60
       });
@@ -413,7 +413,7 @@ const N4GDashboard = () => {
                       />
                       <Tooltip
                         {...tooltipStyle}
-                        formatter={(value) => [`${value} commitments`, '']}
+                        formatter={(value, status) => [value, status]}
                         labelFormatter={(label) => {
                           const theme = themesBarData.find(t => t.name === label);
                           return theme ? theme.fullName : label;
@@ -524,7 +524,7 @@ const N4GDashboard = () => {
                             </span>
                           )}
                           <span className="mt-3 flex justify-between text-sm text-muted">
-                            <span>Progress</span>
+                            <span>Met or on track</span>
                             <span>{progress}%</span>
                           </span>
                           <span className="mt-1 flex h-3 w-full border border-line bg-paper">
@@ -587,7 +587,7 @@ const N4GDashboard = () => {
                   <ul>
                     <li>
                       <a
-                        href="https://www.who.int/initiatives/nutrition-for-growth"
+                        href="https://www.who.int/teams/nutrition-and-food-safety/global-targets-2030"
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`flex min-h-11 items-center ${linkClass}`}

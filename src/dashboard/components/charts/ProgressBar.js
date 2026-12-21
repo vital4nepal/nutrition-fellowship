@@ -56,7 +56,7 @@ const ProgressBar = ({
         Goal: {isReduction ? 'Reduce' : 'Increase'} {label.toLowerCase()} from {current}% to {target}%
         {isReduction ? ' or lower' : ' or higher'}
         <span className={`font-medium ${isOnTrack ? 'text-green' : 'text-chart-neg-strong'}`}>
-          {isOnTrack ? ' (On Track)' : ' (Needs Attention)'}
+          {isOnTrack ? ' (Target met)' : ' (Target not met)'}
         </span>
       </p>
     </div>

@@ -86,7 +86,7 @@ const Impact = () => {
                 <TableHead>Indicator</TableHead>
                 <TableHead className="text-right">Target 2030</TableHead>
                 <TableHead className="text-right">Current</TableHead>
-                <TableHead className="text-right">Annual Rate of Reduction</TableHead>
+                <TableHead className="text-right">Annual Rate of Change</TableHead>
                 <TableHead className="text-right">Required Rate</TableHead>
                 <TableHead className="text-right">Status</TableHead>
               </TableRow>

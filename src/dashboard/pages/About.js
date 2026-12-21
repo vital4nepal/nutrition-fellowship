@@ -2,6 +2,7 @@ import React from 'react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Mail, MapPin } from 'lucide-react';
+import { email } from '../../data/site';
 
 const whatWeDo = [
   {
@@ -57,7 +58,7 @@ const About = () => {
               <Mail className="h-5 w-5 text-green" aria-hidden="true" />
               <div>
                 <h3 className="font-sans text-base font-semibold text-ink">Email</h3>
-                <p className="text-muted">nutfellowship@gmail.com</p>
+                <p className="text-muted">{email}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
