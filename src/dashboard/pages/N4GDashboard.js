@@ -8,8 +8,8 @@ import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Download, ExternalLink, ChevronDown, ChevronUp, FileText, ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { useToast } from '../hooks/use-toast';
+import { downloadFailed } from '../lib/downloadFailed';
 import { BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, ResponsiveContainer } from 'recharts';
 import { axisLabel, axisTick, chartColors, tooltipStyle } from '../lib/chartColors';
 
@@ -176,6 +176,7 @@ const Disclosure = ({ title, open, onToggle, children }) => (
 
 const N4GDashboard = () => {
   usePageTitle('Tracking Nutrition for Growth (N4G) commitments of Nepal');
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [expandedSections, setExpandedSections] = useState({
@@ -210,8 +211,9 @@ const N4GDashboard = () => {
     'Not Met': theme.notMet
   }));
 
-  const handlePrintPDF = () => {
+  const handlePrintPDF = async () => {
     try {
+      const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
       const doc = new jsPDF();
 
       doc.setFontSize(18);
@@ -240,8 +242,8 @@ const N4GDashboard = () => {
       });
 
       doc.save('N4G_Commitments_Nepal.pdf');
-    } catch (error) {
-      console.error('Error generating PDF:', error);
+    } catch {
+      toast(downloadFailed);
     }
   };
 

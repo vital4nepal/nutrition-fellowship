@@ -16,9 +16,8 @@ import {
 } from '../components/ui/table';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Check, X, AlertCircle, Download, Upload } from 'lucide-react';
-import { processExcelFile, generateTemplate } from '../lib/excelProcessor';
 import { useData } from '../context/DataContext';
-import { downloadTestData } from '../lib/testDataGenerator';
+import { downloadFailed } from '../lib/downloadFailed';
 
 const DataImport = () => {
   usePageTitle('Data Import');
@@ -72,6 +71,7 @@ const DataImport = () => {
     setValidationErrors([]);
     
     try {
+      const { processExcelFile } = await import('../lib/excelProcessor');
       const result = await processExcelFile(file);
       
       if (result.isValid) {
@@ -141,16 +141,29 @@ const DataImport = () => {
     }
   };
 
-  const handleDownloadTemplate = () => {
-    const templateBlob = generateTemplate();
-    const url = URL.createObjectURL(templateBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'NutritionDataTemplate.xlsx';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const handleDownloadTemplate = async () => {
+    try {
+      const { generateTemplate } = await import('../lib/excelProcessor');
+      const url = URL.createObjectURL(generateTemplate());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'NutritionDataTemplate.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast(downloadFailed);
+    }
+  };
+
+  const handleDownloadTestData = async () => {
+    try {
+      const { downloadTestData } = await import('../lib/testDataGenerator');
+      downloadTestData();
+    } catch {
+      toast(downloadFailed);
+    }
   };
 
   const handleApproveAll = () => {
@@ -299,7 +312,7 @@ const DataImport = () => {
                 </Button>
                 <Button 
                   variant="outline"
-                  onClick={downloadTestData}
+                  onClick={handleDownloadTestData}
                   className="whitespace-nowrap"
                 >
                   <Download className="mr-2 h-4 w-4" />
