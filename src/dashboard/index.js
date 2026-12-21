@@ -19,7 +19,7 @@ const TechnicalSpecs = lazy(() => import('./pages/TechnicalSpecs'));
 const N4GDashboard = lazy(() => import('./pages/N4GDashboard'));
 
 // One screen tall, so the footer stays below the fold while a page loads.
-const pageFallback = <main id="main" tabIndex={-1} className="min-h-screen outline-none" />;
+const pageFallback = <div className="min-h-screen" />;
 
 /**
  * The whole Nutrition Dashboard. App.js loads it with React.lazy for /nutrition-dashboard/*.
