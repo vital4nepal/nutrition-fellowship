@@ -1,5 +1,5 @@
 // Facts the chat may quote. Not a route. Numbers come from src/data/ndhs.js: add one only after you read it there.
-import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs';
+import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs.js';
 
 const HEADLINES = `
 SOURCE A: Nepal Demographic and Health Survey 2022, Key Indicators Report. ${NDHS_URL}
