@@ -10,6 +10,10 @@ export const maternalOutputData = [
   { name: 'Weight Monitoring', value: 50 }
 ];
 
+// The names are the keys of `series` in DataContext.
+export const childIndicators = ['Weight & Height Measured', 'Treated for Malnutrition', 'Counseling Sessions'];
+export const maternalIndicators = ['IFA During ANC', 'Nutrition Counseling', 'Weight Monitoring'];
+
 export const inputMetrics = [
   { title: 'Districts/Facilities Reporting', value: '45', total: '77', percentage: '58%' },
   { title: 'Facilities with IFA Supply', value: '42', total: '77', percentage: '55%' },

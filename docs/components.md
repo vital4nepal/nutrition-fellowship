@@ -62,7 +62,7 @@ The code is plain JavaScript. Imports are relative, with no alias.
 | `context/DataContext.js` | `DataProvider` and `useData`: the chart data and the spreadsheet import |
 | `data/` | Sample indicator data. `monthlyIndicators.js` reads `sample_nutrition_data.csv` in the same folder |
 | `hooks/` | `usePageTitle`, `use-mobile`, `use-toast` |
-| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`), `chartColors.js`, `excelProcessor` (xlsx import and template), `reportGenerator` (PDF report), `testDataGenerator` |
+| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`), `chartColors.js`, `excelProcessor` (xlsx import and template), `importData` (the row checks, and which indicator goes to which chart), `reportGenerator` (PDF report), `testDataGenerator` |
 | `styles/` | `dashboard.css`: the scoped base rules |
 
 The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.config.js`. It copies the site tokens. `lib/chartColors.js` holds the same colors as strings for Recharts.

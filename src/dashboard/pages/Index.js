@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import IndicatorChart from '../components/charts/IndicatorChart';
-import { getMonthlySeries } from '../data/monthlyIndicators';
+import { childIndicators, maternalIndicators } from '../data/outputData';
 import MetricCard from '../components/charts/MetricCard';
 import ProgressBar from '../components/charts/ProgressBar';
 import InfoTip from '../components/ui/info-tip';
@@ -37,7 +37,7 @@ const SectionHeading = ({ children, label, info }) => (
 
 const Index = () => {
   usePageTitle('Dashboard Home');
-  const { inputMetrics, impactMetrics } = useData();
+  const { series, inputMetrics, impactMetrics } = useData();
 
   return (
     <PageWrapper>
@@ -62,9 +62,9 @@ const Index = () => {
             Child Nutrition Indicators
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <IndicatorChart title="Weight & Height Measured" data={getMonthlySeries('Weight & Height Measured')} />
-            <IndicatorChart title="Treated for Malnutrition" data={getMonthlySeries('Treated for Malnutrition')} />
-            <IndicatorChart title="Counseling Sessions" data={getMonthlySeries('Counseling Sessions')} />
+            {childIndicators.map((name) => (
+              <IndicatorChart key={name} title={name} data={series[name]} />
+            ))}
           </div>
         </section>
 
@@ -74,9 +74,9 @@ const Index = () => {
               Maternal Nutrition Indicators
             </SectionHeading>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <IndicatorChart title="IFA During ANC" data={getMonthlySeries('IFA During ANC')} />
-              <IndicatorChart title="Nutrition Counseling" data={getMonthlySeries('Nutrition Counseling')} />
-              <IndicatorChart title="Weight Monitoring" data={getMonthlySeries('Weight Monitoring')} />
+              {maternalIndicators.map((name) => (
+                <IndicatorChart key={name} title={name} data={series[name]} />
+              ))}
             </div>
           </section>
 
