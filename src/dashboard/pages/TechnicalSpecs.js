@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
@@ -147,10 +147,6 @@ const SpecTable = ({ columns, rows }) => {
 
 const TechnicalSpecs = () => {
   usePageTitle('Technical Specifications');
-  useEffect(() => {
-    // Scroll to top smoothly when component mounts
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
 
   return (
     <PageWrapper title="Technical Specifications">
