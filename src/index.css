@@ -35,8 +35,11 @@
     /* Overscroll bounce shows the canvas: header color on top, footer color at the bottom. */
     html {
         background: linear-gradient(theme('colors.paper') 50%, theme('colors.deep') 50%);
+        /* CookieBanner.js sets this height while it is open, so a focused control scrolls clear of it. */
+        scroll-padding-bottom: var(--nf-cookie-h, 0px);
     }
     body {
+        padding-bottom: var(--nf-cookie-h, 0px);
         @apply bg-paper text-ink font-sans text-base leading-relaxed antialiased;
     }
     /* Short pages still end with the footer at the bottom of the screen. */
@@ -75,10 +78,11 @@
             scroll-behavior: smooth;
         }
     }
-    /* Sections below the hero fade in. The fade moves nothing, so section links land correctly. */
+    /* Sections below the hero fade in. The fade moves nothing, so section links land correctly.
+       The cookie banner is fixed inside the scroll padding, so it would never count as entered. */
     @supports (animation-timeline: view()) {
         @media screen and (prefers-reduced-motion: no-preference) {
-            section[data-section]:not([data-section="hero"]) {
+            section[data-section]:not([data-section="hero"], [data-section="cookie-banner"]) {
                 animation-name: nf-rise;
                 animation-timing-function: linear;
                 animation-fill-mode: both;
