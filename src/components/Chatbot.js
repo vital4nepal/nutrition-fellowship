@@ -12,26 +12,30 @@ const STARTERS = [
 ];
 
 /** A bar chart of one split. The longest bar is orange. Numbers are on the bars. */
-function ChatChart({ id }) {
+function ChatChart({ id, waiting }) {
     const chart = charts[id];
     if (!chart) {
         return null;
     }
     const max = Math.max(...chart.rows.map((row) => row.value));
     return (
-        <figure className="max-w-full animate-pop border border-line bg-surface p-3">
+        <figure
+            className={`max-w-full border border-line bg-surface p-3 ${waiting ? 'invisible' : 'animate-pop'}`}
+        >
             <figcaption className="text-ui font-semibold text-ink">{chart.title}</figcaption>
             <ul className="mt-2 space-y-1.5">
                 {chart.rows.map(({ label, value }) => (
                     <li key={label} className="grid grid-cols-[8.75rem_1fr] items-center gap-2">
                         <span className="text-meta text-muted">{label}</span>
                         <span className="flex items-center gap-2">
-                            <span
-                                aria-hidden="true"
-                                style={{ width: `${(value / max) * 100}%` }}
-                                className={`h-4 ${value === max ? 'bg-chart-neg-strong' : 'bg-green'}`}
-                            />
-                            <span className="text-meta font-semibold text-ink">{value}%</span>
+                            {/* The track keeps the bars to scale. Without it a long bar shrinks to fit its number. */}
+                            <span aria-hidden="true" className="min-w-0 flex-1">
+                                <span
+                                    style={{ width: `${(value / max) * 100}%` }}
+                                    className={`block h-4 ${value === max ? 'bg-chart-neg-strong' : 'bg-green'}`}
+                                />
+                            </span>
+                            <span className="w-12 shrink-0 text-meta font-semibold text-ink">{value}%</span>
                         </span>
                     </li>
                 ))}
@@ -78,7 +82,10 @@ const TYPE_MS = 16;
 // The longest answer takes about 1.6 seconds to type.
 const TYPE_STEPS = 100;
 
-/** One answer. A new one types out, then its charts appear. Reduced motion shows it at once. */
+/**
+ * One answer. A new one types out, then its charts appear. Reduced motion shows it at once.
+ * The untyped text and the charts hold their space, so the scroll to the first line stays right.
+ */
 function Answer({ content, charts: chartIds, fresh, innerRef }) {
     const animate = fresh && !prefersReducedMotion();
     const [shown, setShown] = useState(animate ? 0 : content.length);
@@ -92,17 +99,24 @@ function Answer({ content, charts: chartIds, fresh, innerRef }) {
         return () => clearTimeout(timer);
     }, [shown, content]);
 
+    const typing = shown < content.length;
+
     return (
         <>
             <p
                 ref={innerRef}
-                className="max-w-[90%] animate-pop self-start whitespace-pre-wrap border border-line bg-paper px-3 py-2 text-ink"
+                className="max-w-[90%] scroll-mt-4 animate-pop self-start whitespace-pre-wrap border border-line bg-paper px-3 py-2 text-ink"
             >
-                {/* The typed part is for the eye. A screen reader gets the whole answer once. */}
-                <span aria-hidden="true">{withLinks(content.slice(0, shown))}</span>
-                <span className="sr-only">{content}</span>
+                {/* A screen reader hears the whole answer once, then reads the typed text with its links. */}
+                <span aria-hidden={typing || undefined} aria-live={animate ? 'off' : undefined}>
+                    {withLinks(content.slice(0, shown))}
+                    {typing && <span className="invisible">{content.slice(shown)}</span>}
+                </span>
+                {typing && <span className="sr-only">{content}</span>}
             </p>
-            {shown >= content.length && chartIds.map((id) => <ChatChart key={id} id={id} />)}
+            {chartIds.map((id) => (
+                <ChatChart key={id} id={id} waiting={typing} />
+            ))}
         </>
     );
 }
@@ -186,6 +200,7 @@ function Chatbot() {
     const [sending, setSending] = useState(false);
     // The steps of the answer being made, as the function reports them.
     const [steps, setSteps] = useState([]);
+    const panelRef = useRef(null);
     const inputRef = useRef(null);
     const buttonRef = useRef(null);
     const endRef = useRef(null);
@@ -205,7 +220,7 @@ function Chatbot() {
         } else {
             endRef.current?.scrollIntoView({ block: 'end' });
         }
-    }, [messages, failed, open]);
+    }, [messages, failed, open, steps]);
 
     // The text column in full screen: 52rem wide, centered.
     const column = full ? 'lg:px-[max(1rem,calc((100%-52rem)/2))]' : '';
@@ -213,6 +228,8 @@ function Chatbot() {
     const close = () => {
         setOpen(false);
         setFull(false);
+        // An answer types out once, not again each time the panel opens.
+        setMessages((list) => list.map((message) => ({ ...message, fresh: false })));
         buttonRef.current?.focus();
     };
 
@@ -225,11 +242,17 @@ function Chatbot() {
         }
     };
 
-    const ask = async (text) => {
+    // A clicked question leaves the page, so the panel takes the focus and Escape keeps working.
+    const askFromButton = (text, history) => {
+        panelRef.current.focus();
+        ask(text, history);
+    };
+
+    const ask = async (text, history = messages) => {
         if (sending) {
             return;
         }
-        const next = [...messages, { role: 'user', content: text }];
+        const next = [...history, { role: 'user', content: text }];
         setMessages(next);
         setFailed(false);
         setSteps([]);
@@ -308,6 +331,8 @@ function Chatbot() {
         <>
             {open && (
                 <section
+                    ref={panelRef}
+                    tabIndex={-1}
                     aria-label="Chat with Nutrition Fellowship"
                     onKeyDown={(event) => {
                         if (event.key === 'Escape') {
@@ -317,9 +342,10 @@ function Chatbot() {
                     }}
                     className={
                         (full
-                            ? 'fixed inset-0 z-50 flex origin-center animate-chat flex-col bg-surface '
-                            : 'fixed bottom-24 right-4 z-40 flex h-[min(32rem,calc(100dvh-8rem))] ' +
-                              'origin-bottom-right animate-chat ' +
+                            ? 'fixed inset-0 z-50 flex origin-center animate-chat flex-col bg-surface outline-none '
+                            : 'fixed bottom-[calc(6rem+var(--nf-cookie-h,0px))] right-4 z-40 flex ' +
+                              'h-[min(32rem,calc(100dvh-8rem-var(--nf-cookie-h,0px)))] ' +
+                              'origin-bottom-right animate-chat outline-none ' +
                               'w-[min(26rem,calc(100vw-2rem))] flex-col border border-line-strong ' +
                               'bg-surface lg:right-8')
                     }
@@ -369,7 +395,7 @@ function Chatbot() {
                                     <li key={question}>
                                         <button
                                             type="button"
-                                            onClick={() => ask(question)}
+                                            onClick={() => askFromButton(question)}
                                             aria-disabled={sending}
                                             className="border border-green px-3 py-2 text-left text-ui font-semibold text-green transition-colors hover:bg-green hover:text-paper"
                                         >
@@ -386,7 +412,7 @@ function Chatbot() {
                                     key={index}
                                     content={content}
                                     charts={chartIds}
-                                    fresh={fresh}
+                                    fresh={last && fresh}
                                     innerRef={last ? answerRef : null}
                                 />
                             ) : (
@@ -402,14 +428,28 @@ function Chatbot() {
                         {!sending && !failed && (
                             <Followups
                                 questions={messages[messages.length - 1]?.followups ?? []}
-                                onAsk={ask}
+                                onAsk={askFromButton}
                             />
                         )}
                         {sending && <Steps steps={steps.length ? steps : ['Thinking']} />}
                         {failed && (
-                            <p className="max-w-[85%] animate-pop self-start border border-line bg-paper px-3 py-2 text-ink">
-                                {failed === 'busy' ? busyText : failure}
-                            </p>
+                            <div className="flex animate-pop flex-col items-start gap-2">
+                                <p className="max-w-[85%] border border-line bg-paper px-3 py-2 text-ink">
+                                    {failed === 'busy' ? busyText : failure}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        askFromButton(
+                                            messages[messages.length - 1].content,
+                                            messages.slice(0, -1),
+                                        )
+                                    }
+                                    className="min-h-11 border border-green px-3 py-2 text-ui font-semibold text-green transition-colors hover:bg-green hover:text-paper"
+                                >
+                                    Try again
+                                </button>
+                            </div>
                         )}
                         <div ref={endRef} />
                     </div>
@@ -454,7 +494,7 @@ function Chatbot() {
                 aria-expanded={open}
                 aria-label={open ? 'Close chat' : 'Open chat'}
                 className={
-                    'fixed bottom-4 right-4 z-40 grid h-14 w-14 place-items-center ' +
+                    'fixed bottom-[calc(1rem+var(--nf-cookie-h,0px))] right-4 z-40 grid h-14 w-14 place-items-center ' +
                     '[border-radius:9999px] bg-accent text-paper ' +
                     'shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-transform ' +
                     'hover:scale-105 lg:right-8'
