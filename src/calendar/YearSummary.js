@@ -35,6 +35,27 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
         const suffix = month(e.start) === month(e.end) ? '' : ' ' + name(month(e.start));
         return day(e.start) + suffix + t('dateRangeTo') + end;
     }
+    function days(e) {
+        if (e.start === e.end) return day(e.start);
+        const end = day(e.end) + (month(e.start) === month(e.end) ? '' : ' ' + name(month(e.end)));
+        return day(e.start) + t('dateRangeTo') + end;
+    }
+    // [heading, events] pairs: single months first, then longer windows, then the whole year.
+    function byMonth(list) {
+        const groups = new Map();
+        const span = (e) => (Date.parse(e.end) - Date.parse(e.start) > 300 * 86400000 ? 12 : wide(e) && months(e) > 1 ? 3 : 1);
+        const from = (e) => month(e.start < first ? first : e.start);
+        for (const e of [...list].sort((a, b) => span(a) - span(b) || from(a) - from(b) || wide(a) - wide(b))) {
+            const i = from(e);
+            const heading = {
+                1: names[i],
+                3: names[i] + t('dateRangeTo') + names[i + months(e) - 1],
+                12: nepali ? digits(yearOf(first)) : String(yearOf(first)),
+            }[span(e)];
+            groups.set(heading, [...(groups.get(heading) || []), e]);
+        }
+        return [...groups];
+    }
 
     return (
         <div className="year-map look-c">
@@ -57,31 +78,42 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
             {lanes().map(([key, title, color, tint]) => {
                 const inLane = events.filter((e) => lane(e) === key);
                 if (!inLane.length) return null;
-                // Wide cards are short, so a full lane does not become a tower.
-                const width = inLane.length > 10 ? 4 : 2;
-                // Whole-year events have no month, so they share a strip below the timeline.
-                const wholeYear = (e) => wide(e) && Date.parse(e.end) - Date.parse(e.start) > 300 * 86400000;
-                const groups = [
-                    inLane.filter((e) => !wholeYear(e)).sort((a, b) => (months(a) > 2) - (months(b) > 2)),
-                    inLane.filter(wholeYear),
-                ].filter((group) => group.length);
+                // A full lane would become a tower of cards, so it lists its events by month instead.
+                if (inLane.length > 10)
+                    return (
+                        <section key={key} style={{ '--lane': color, backgroundColor: tint }}>
+                            <h3 className="font-serif">{title}</h3>
+                            <div className="by-month">
+                                {byMonth(inLane).map(([heading, entries]) => (
+                                    <div key={heading}>
+                                        <h4>{heading}</h4>
+                                        {entries.map((e) => (
+                                            <button key={e.id} type="button" onClick={() => details(e)}
+                                                aria-haspopup="dialog" data-next={e === next || undefined}>
+                                                <span>{wide(e) ? <b>{t('tbc')}</b> : days(e)}</span>
+                                                <strong>
+                                                    {e.title} {e.tentative && !wide(e) && <b>{t('tbc')}</b>}{' '}
+                                                    {e === next && <b>{t('next')}</b>}
+                                                </strong>
+                                            </button>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    );
                 return (
                     <section key={key} style={{ '--lane': color, backgroundColor: tint }}>
                         <h3 className="font-serif">{title}</h3>
-                        <div className="min-w-0">
-                        {groups.map((entries) => (
-                        <ul key={entries[0].id}>
-                            {entries.map((e, index) => {
+                        <ul>
+                            {inLane.map((e, index) => {
                                 const start = e.start < first ? first : e.start;
                                 const i = month(start);
-                                const following = entries[index + 1];
-                                const alignRight =
-                                    width === 2 && i > 0 && following && month(following.start) === i + 1;
-                                const span = Math.max(width, months(e));
-                                const column = alignRight && span === 2 ? i : Math.min(i + 1, 13 - span);
-                                const place = wholeYear(e) ? 'span 3' : column + ' / span ' + span;
+                                const following = inLane[index + 1];
+                                const alignRight = i === 11 || (i > 0 && following && month(following.start) === i + 1);
+                                const column = alignRight ? i : i + 1;
                                 return (
-                                    <li key={e.id} style={{ gridColumn: place }}>
+                                    <li key={e.id} style={{ gridColumn: column + ' / span 2' }}>
                                         <button type="button" onClick={() => details(e)} aria-haspopup="dialog"
                                             className={'card' + (e.tentative ? ' pending' : '')}
                                             data-next={e === next || undefined}>
@@ -95,8 +127,6 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
                                 );
                             })}
                         </ul>
-                        ))}
-                        </div>
                     </section>
                 );
             })}
