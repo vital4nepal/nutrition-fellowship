@@ -469,7 +469,8 @@ export default function Calendar() {
                                     </button>
                                 ))}
                             </div>
-                            <div role="group" aria-label={t('scope')} className="flex border border-green">
+                            {/* Below this width the summary sections have their own scope menus. */}
+                            <div role="group" aria-label={t('scope')} className="hidden min-[1001px]:flex border border-green">
                                 {['All', 'National', 'Global'].map((value) => (
                                     <button
                                         key={value}
