@@ -247,6 +247,7 @@ export default {
     calendarServiceUnavailable: "Calendar service unavailable.",
     eventCalendarAltAlt: "← Event Calendar",
     signInIsNotConfiguredYetPlease: "Sign-in is not configured yet. Please check back soon.",
+    clickACardForDetails: "Click an event card for more details.",
     conferences: "Conferences",
     globalPolicyAndAdvocacyForums: "Global policy and advocacy forums",
     planningPolicyAndAdvocacyEvents: "Planning, policy and advocacy events",

@@ -83,6 +83,7 @@ export default function YearSummary({ events: all, names, nepali, first, jump, d
 
     return (
         <div className="year-map look-c">
+            {events.some((e) => !e.holiday) && <p className="py-3 text-muted">{t('clickACardForDetails')}</p>}
             <nav aria-label={t('openMonth')}>
                 <span className="font-serif">{nepali ? digits(bs(first).year) : first.slice(0, 4)}</span>
                 <div>
