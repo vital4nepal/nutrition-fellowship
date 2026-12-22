@@ -297,8 +297,6 @@ export default {
     theSessionsOfTheDayWhoLeads: "The sessions of the day, who leads each one and the materials.",
     dataCampPresentation: "Data Camp presentation",
     theSlidesOfTheDataCamp: "The slides of the Data Camp.",
-    goalAndObjectives: "Goal and objectives",
-    theGoalAndTheObjectivesOfThe: "The goal and the objectives of the Data Camp.",
     theFellowshipBriefAndTheStuntingProfile: "The Fellowship brief and the stunting profile of Nepal.",
     inTheNutritionProfile: "In the nutrition profile",
     nepalCommittedToCutStuntingBy40: "Nepal committed to cut stunting by 40% by 2025, from 47% to 24%.",

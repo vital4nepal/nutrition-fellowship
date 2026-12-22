@@ -117,13 +117,6 @@ export const resources = [
                 kind: 'PPTX',
                 size: '5.9 MB',
             },
-            {
-                get title() { return t('goalAndObjectives'); },
-                get description() { return t('theGoalAndTheObjectivesOfThe'); },
-                file: '/resources/data-camp/docs/data-camp-goal-and-objectives.pptx',
-                kind: 'PPTX',
-                size: '0.1 MB',
-            },
         ],
         // Captions say only what the photo shows. The CAFODAT and MMIHS camps are from the Gen-N page.
         photos: [

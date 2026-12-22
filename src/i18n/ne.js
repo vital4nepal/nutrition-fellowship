@@ -297,8 +297,6 @@ export default {
     theSessionsOfTheDayWhoLeads: "दिनभरिका सत्र, सत्र सञ्चालक र सामग्री।",
     dataCampPresentation: "डेटा क्याम्पको प्रस्तुति",
     theSlidesOfTheDataCamp: "डेटा क्याम्पका स्लाइडहरू।",
-    goalAndObjectives: "लक्ष्य र उद्देश्य",
-    theGoalAndTheObjectivesOfThe: "डेटा क्याम्पको लक्ष्य र उद्देश्यहरू।",
     theFellowshipBriefAndTheStuntingProfile: "फेलोसिपको सङ्क्षिप्त परिचय र नेपालमा पुड्कोपनको अवस्था।",
     inTheNutritionProfile: "पोषण विवरणमा",
     nepalCommittedToCutStuntingBy40: "नेपालले सन् २०२५ सम्ममा पुड्कोपन ४०% ले घटाएर ४७% बाट २४% मा ल्याउने प्रतिबद्धता जनाएको थियो।",
