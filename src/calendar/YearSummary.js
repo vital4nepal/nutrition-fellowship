@@ -106,7 +106,7 @@ export default function YearSummary({ events: all, names, nepali, first, jump, d
                     </div>
                 );
                 // On the timeline a full lane becomes a tower, so its cards sit side by side under each month.
-                if (inLane.length > 10)
+                if (inLane.length > 12)
                     return (
                         <section key={key} style={{ '--lane': color, backgroundColor: tint }}>
                             {head}
