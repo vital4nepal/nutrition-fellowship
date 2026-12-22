@@ -622,6 +622,7 @@ export default {
     dashboardMission: "NutriPulse Nepal is dedicated to improving nutrition outcomes across Nepal through data-driven insights and actionable intelligence. Our mission is to empower policymakers, health workers, and stakeholders with real-time nutrition data to make informed decisions and drive positive change in community health.",
     dashboardVision: "We envision a Nepal where every child and mother has access to optimal nutrition, supported by evidence-based interventions and community-driven initiatives. Through our innovative dashboard, we aim to bridge the gap between data collection and action, fostering a healthier future for all Nepalese citizens.",
     chatUnavailable: "There is no live chat. Send the team an email or message the Nutrition Fellowship on one of its channels.",
+    demoData: "Demo Data",
     dashboardIntro: "NutriPulse Nepal is a cutting-edge online dashboard offering real-time insights into Nepal's key nutrition indicators, from impact and outcomes to outputs and interventions. By tracking performance and trends, and highlighting areas needing attention, it empowers policymakers and practitioners to drive data-informed, accountable actions for nutrition improvements.",
     provisional: " · Provisional",
     hybrid: "Hybrid",

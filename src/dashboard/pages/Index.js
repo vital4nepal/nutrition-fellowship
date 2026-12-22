@@ -44,7 +44,7 @@ const Index = () => {
     <PageWrapper>
       <div className="space-y-12">
         <section className="max-w-3xl space-y-4">
-          <h1 className="text-2xl text-green lg:text-3xl">NutriPulse Nepal</h1>
+          <h1 className="text-2xl text-green lg:text-3xl">NutriPulse Nepal ({t('demoData')})</h1>
           <p className="text-muted">
             {t('dashboardIntro')}
           </p>
