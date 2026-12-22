@@ -1,20 +1,29 @@
+import { useState } from 'react';
 import { t } from '../i18n/index.js';
 import { ad, bs, digits, today } from './dates';
 import { wide } from './schedule';
 import './year.css';
 
-const lanes = (national) => [
+const lanes = () => [
     ['conference', t('conferences'), '#08645B', '#E3F1EB'],
-    ['policy', national ? t('planningPolicyAndAdvocacyEvents') : t('globalPolicyAndAdvocacyForums'), '#235681', '#E7EFF7'],
+    ['policy', t('globalPolicyAndAdvocacyForums'), '#235681', '#E7EFF7'],
+    ['national', t('planningPolicyAndAdvocacyEvents'), '#235681', '#E7EFF7'],
     ['day', t('nutritionAndHealthDays'), '#844810', '#FAEEDB'],
     ['program', t('otherPrograms'), '#265728', '#EDF3E8'],
 ];
 
-export default function YearSummary({ events, names, nepali, first, jump, details, filter, national }) {
+export default function YearSummary({ events: all, names, nepali, first, jump, details, filter, scope, inScope }) {
+    // On a phone, a section with national and global events has its own scope menu. Without a choice it follows the page.
+    const [picked, setPicked] = useState({});
     const now = today();
+    const lane = (e) => {
+        if (e.holiday) return 'holiday';
+        return e.category === 'policy' && inScope(e, 'National') ? 'national' : e.category || 'program';
+    };
+    const scopeOf = (key) => picked[key] || scope;
+    const events = all.filter((e) => inScope(e, scopeOf(lane(e))));
     const next = events.find((e) => !e.holiday && !wide(e) && e.start >= now);
     const yearOf = (iso) => (nepali ? bs(iso).year : Number(iso.slice(0, 4)));
-    const lane = (e) => (e.holiday ? 'holiday' : e.category || 'program');
     // The number of months of this year that an undated event covers. Other events count as one.
     const months = (e) =>
         wide(e)
@@ -79,14 +88,28 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
                     })}
                 </div>
             </nav>
-            {lanes(national).map(([key, title, color, tint]) => {
+            {lanes().map(([key, title, color, tint]) => {
                 const inLane = events.filter((e) => lane(e) === key);
                 if (!inLane.length) return null;
+                const mixed = ['National', 'Global'].every((value) => all.some((e) => lane(e) === key && inScope(e, value)));
+                const head = (
+                    <div className="head">
+                        <h3 className="font-serif">{title}</h3>
+                        {mixed && (
+                            <select value={scopeOf(key)} aria-label={title + ': ' + t('scope')}
+                                onChange={(event) => setPicked({ ...picked, [key]: event.target.value })}>
+                                <option value="All">{t('all')}</option>
+                                <option value="National">{t('national')}</option>
+                                <option value="Global">{t('global')}</option>
+                            </select>
+                        )}
+                    </div>
+                );
                 // On the timeline a full lane becomes a tower, so its cards sit side by side under each month.
                 if (inLane.length > 10)
                     return (
                         <section key={key} style={{ '--lane': color, backgroundColor: tint }}>
-                            <h3 className="font-serif">{title}</h3>
+                            {head}
                             <div className="by-month">
                                 {byMonth(inLane).map(([heading, entries]) => (
                                     <div key={heading} style={{ '--span': Math.min(entries.length, 4) }}>
@@ -99,7 +122,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
                     );
                 return (
                     <section key={key} style={{ '--lane': color, backgroundColor: tint }}>
-                        <h3 className="font-serif">{title}</h3>
+                        {head}
                         <ul>
                             {inLane.map((e, index) => {
                                 const start = e.start < first ? first : e.start;
@@ -117,7 +140,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
                     </section>
                 );
             })}
-            {!events.some((e) => !e.holiday) && (
+            {!all.some((e) => !e.holiday && inScope(e, scope)) && (
                 <p className="p-5">
                     {filter === 'Holidays' ? t('holidaysShowInTheCalendarView') : t('noEventsListedForThisYear')}
                 </p>

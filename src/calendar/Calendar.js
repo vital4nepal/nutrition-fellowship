@@ -388,7 +388,7 @@ export default function Calendar() {
     const nepali = mode === 'bs';
     const year = nepali ? bs(anchor).year : Number(anchor.slice(0, 4));
     const yearStart = (y) => (nepali ? ad(y, 0) : y + '-01-01');
-    const inScope = (e) => scope === 'All' || (scope === 'National') === national(e);
+    const inScope = (e, value = scope) => value === 'All' || (value === 'National') === national(e);
     const list = [...programs, ...holidays]
         .filter(
             (e) =>
@@ -396,7 +396,7 @@ export default function Calendar() {
                     ? e.start < yearStart(year + 1) && e.end >= yearStart(year)
                     : e.start <= last && e.end >= first && !wide(e)) &&
                 (filter === 'All' || (filter === 'Holidays') === !!e.holiday) &&
-                inScope(e),
+                (summary || inScope(e)),
         )
         .sort((a, b) => a.start.localeCompare(b.start));
     const onDay = (iso) => list.filter((e) => e.start <= iso && e.end >= iso);
@@ -563,7 +563,9 @@ export default function Calendar() {
                             nepali={nepali}
                             first={yearStart(year)}
                             filter={filter}
-                            national={scope === 'National'}
+                            key={scope}
+                            scope={scope}
+                            inScope={inScope}
                             details={setSingle}
                             jump={(iso) => {
                                 show('Calendar', iso);
