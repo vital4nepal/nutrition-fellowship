@@ -638,7 +638,9 @@ export default function Calendar() {
                                                             'w-2 h-2 rounded-full ' +
                                                             (program.tentative
                                                                 ? 'border-2 border-green'
-                                                                : 'bg-green')
+                                                                : program.featured
+                                                                  ? 'bg-accent'
+                                                                  : 'bg-green')
                                                         }
                                                     />
                                                 )}
@@ -653,7 +655,9 @@ export default function Calendar() {
                                                                 ? 'border-danger bg-[#FBE3E0] text-danger'
                                                                 : e.tentative
                                                                   ? 'border border-dashed border-green bg-surface text-deep'
-                                                                  : 'border-green bg-[#E2EEDA] text-deep')
+                                                                  : e.featured
+                                                                    ? 'border-accent bg-accent text-surface'
+                                                                    : 'border-green bg-[#E2EEDA] text-deep')
                                                         }
                                                     >
                                                         {e.holiday

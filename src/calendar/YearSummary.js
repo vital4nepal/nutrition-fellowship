@@ -35,7 +35,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
     }
     const card = (e) => (
         <button key={e.id} type="button" onClick={() => details(e)} aria-haspopup="dialog"
-            className={'card' + (e.tentative ? ' pending' : '')}
+            className={'card' + (e.tentative ? ' pending' : '') + (e.featured ? ' featured' : '')}
             data-next={e === next || undefined}>
             <span>
                 {dates(e)} {e.tentative && <b>{t('tbc')}</b>} {e === next && <b>{t('next')}</b>}

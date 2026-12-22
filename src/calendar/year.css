@@ -148,6 +148,15 @@
     background: #FCFBF8;
     color: var(--lane);
 }
+/* Our own events: filled in the accent color, also on hover. */
+.year-map.look-c .card.featured {
+    --lane: #B15219;
+    background: var(--lane);
+    color: #FFFFFF;
+}
+.year-map.look-c .card.featured strong, .year-map.look-c .card.featured small {
+    color: #FFFFFF;
+}
 .year-map.look-c ul li span {
     border-top: 0;
     padding-top: 0;
