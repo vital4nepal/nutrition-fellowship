@@ -38,9 +38,8 @@ draft or download one iCalendar file. Confirm the save in your calendar app. A s
 does not follow later changes. Planning windows are labeled and exported as tentative,
 free time in iCalendar.
 
-To follow schedule changes, expand **Subscribe to the calendar** on `/calendar`.
-Choose one feed and open it in Google Calendar or a calendar app. For manual setup,
-copy the address into Google Calendar on desktop via
+The site does not link to the calendar feeds. To follow schedule changes, copy a feed address
+into Google Calendar on desktop via
 [Other calendars → From URL](https://support.google.com/calendar/answer/37100?hl=en).
 
 - `/api/calendar?feed=events` includes published programs and cancellation records.

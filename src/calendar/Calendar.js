@@ -8,7 +8,7 @@ import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
 import { scheduledPrograms, tentativePrograms, wide } from './schedule';
 
-import { AddEvent, Subscribe } from './CalendarActions';
+import { AddEvent } from './CalendarActions';
 import YearSummary from './YearSummary';
 import { useLanguage } from '../components/language';
 
@@ -437,7 +437,6 @@ export default function Calendar() {
                     {t('submitOrManageEvents')}
                 </Link>
             </div>
-            <Subscribe />
             <div className="mt-8">
                 <div className="min-w-0">
                     {/* One row: view switch and the year or month on the left, filter, calendar type and paging on the right. */}
