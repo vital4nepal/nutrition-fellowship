@@ -210,14 +210,12 @@
     .year-map .by-month > div {
         grid-column: auto;
     }
-    .year-map nav, .year-map section, .year-map ul {
+    .year-map section, .year-map ul {
         display: block;
     }
-    .year-map nav span {
+    /* The months label the timeline columns, and a phone has no timeline. */
+    .year-map nav {
         display: none;
-    }
-    .year-map nav div {
-        grid-template-columns: repeat(4, 1fr);
     }
     .year-map ul {
         background: none;
