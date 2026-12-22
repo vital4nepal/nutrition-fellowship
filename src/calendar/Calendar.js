@@ -546,7 +546,8 @@ export default function Calendar() {
                     </div>
                     {summary ? (
                         <YearSummary
-                            events={list}
+                            // All shows only the global policy row. National shows the policy events in Nepal.
+                            events={scope === 'All' ? list.filter((e) => e.category !== 'policy' || !national(e)) : list}
                             names={nepali ? months : enMonths}
                             nepali={nepali}
                             first={yearStart(year)}
