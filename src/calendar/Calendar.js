@@ -389,7 +389,6 @@ export default function Calendar() {
     const year = nepali ? bs(anchor).year : Number(anchor.slice(0, 4));
     const yearStart = (y) => (nepali ? ad(y, 0) : y + '-01-01');
     const inScope = (e) => scope === 'All' || (scope === 'National') === national(e);
-    const undated = tentativePrograms.filter(inScope);
     const list = [...programs, ...holidays]
         .filter(
             (e) =>
@@ -401,7 +400,20 @@ export default function Calendar() {
         )
         .sort((a, b) => a.start.localeCompare(b.start));
     const onDay = (iso) => list.filter((e) => e.start <= iso && e.end >= iso);
-    const agenda = day ? onDay(day) : list;
+    // Events of this month with no exact day, latest start first. Whole-year windows stay in the undated list.
+    const loose = programs
+        .filter(
+            (e) =>
+                wide(e) &&
+                Date.parse(e.end) - Date.parse(e.start) < 300 * 86400000 &&
+                e.start <= last &&
+                e.end >= first &&
+                filter !== 'Holidays' &&
+                inScope(e),
+        )
+        .sort((a, b) => b.start.localeCompare(a.start));
+    const agenda = day ? onDay(day) : [...list, ...loose];
+    const undated = tentativePrograms.filter((e) => inScope(e) && !agenda.some((shown) => shown.id === e.id));
     const move = (delta) => {
         if (delta === 0) setAnchor(now);
         else if (summary) setAnchor(yearStart(year + delta));
@@ -560,6 +572,21 @@ export default function Calendar() {
                         />
                     ) : (
                         <>
+                            {loose.length > 0 && (
+                                <div className="grid gap-2 mb-3 sm:grid-cols-2">
+                                    {loose.map((e) => (
+                                        <button
+                                            key={e.id}
+                                            type="button"
+                                            aria-haspopup="dialog"
+                                            onClick={() => setSingle(e)}
+                                            className="min-h-11 border border-dashed border-green bg-surface px-3 py-2 text-left text-meta font-semibold text-deep hover:bg-paper"
+                                        >
+                                            {t('tbc')} · {e.title}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             <div className="grid grid-cols-7 gap-px bg-line border-2 border-green">
                                 {(mode === 'bs'
                                     ? 'आइत सोम मंगल बुध बिही शुक्र शनि'
