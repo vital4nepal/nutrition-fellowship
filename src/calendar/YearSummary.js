@@ -3,10 +3,9 @@ import { ad, bs, digits, today } from './dates';
 import { wide } from './schedule';
 import './year.css';
 
-const lanes = () => [
+const lanes = (national) => [
     ['conference', t('conferences'), '#08645B', '#E3F1EB'],
-    ['national', t('planningPolicyAndAdvocacyEvents'), '#235681', '#E7EFF7'],
-    ['policy', t('globalPolicyAndAdvocacyForums'), '#235681', '#E7EFF7'],
+    ['policy', national ? t('planningPolicyAndAdvocacyEvents') : t('globalPolicyAndAdvocacyForums'), '#235681', '#E7EFF7'],
     ['day', t('nutritionAndHealthDays'), '#844810', '#FAEEDB'],
     ['program', t('otherPrograms'), '#265728', '#EDF3E8'],
 ];
@@ -15,8 +14,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
     const now = today();
     const next = events.find((e) => !e.holiday && !wide(e) && e.start >= now);
     const yearOf = (iso) => (nepali ? bs(iso).year : Number(iso.slice(0, 4)));
-    const lane = (e) =>
-        e.holiday ? 'holiday' : e.category === 'policy' && national(e) ? 'national' : e.category || 'program';
+    const lane = (e) => (e.holiday ? 'holiday' : e.category || 'program');
     // The number of months of this year that an undated event covers. Other events count as one.
     const months = (e) =>
         wide(e)
@@ -81,7 +79,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
                     })}
                 </div>
             </nav>
-            {lanes().map(([key, title, color, tint]) => {
+            {lanes(national).map(([key, title, color, tint]) => {
                 const inLane = events.filter((e) => lane(e) === key);
                 if (!inLane.length) return null;
                 // On the timeline a full lane becomes a tower, so its cards sit side by side under each month.
