@@ -152,54 +152,54 @@
     border-top: 0;
     padding-top: 0;
 }
-/* A full lane: one line per event, grouped by month, in three columns. */
+/* A full lane: cards four across, grouped by month. A small group shares its row with the next one. */
 .year-map .by-month {
-    columns: 3;
-    column-gap: 28px;
-    padding: 16px 20px 6px 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 16px 8px;
+    padding: 16px 10px;
 }
 .year-map h4 {
-    break-after: avoid;
+    grid-column: 1 / -1;
     padding-bottom: 5px;
     border-bottom: 1px solid color-mix(in srgb, var(--lane) 35%, transparent);
     font-size: 14px;
     font-weight: 700;
 }
 .year-map .by-month > div {
-    padding-bottom: 14px;
-    break-inside: avoid;
-}
-.year-map .by-month button {
     display: grid;
-    grid-template-columns: 72px 1fr;
-    align-items: baseline;
-    width: 100%;
-    min-height: 36px;
-    padding: 7px 4px;
-    text-align: left;
-    break-inside: avoid;
+    grid-column: span var(--span);
+    grid-template-columns: repeat(var(--span), minmax(0, 1fr));
+    grid-template-rows: auto;
+    align-content: start;
+    gap: 8px;
 }
-.year-map .by-month button:hover {
-    background: #FCFBF8;
+.year-map .by-month .card {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
 }
 .year-map .by-month span {
-    font-size: 13px;
-    font-weight: 700;
-}
-.year-map .by-month strong {
-    margin: 0;
-    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    font-size: 12px;
+    font-weight: 600;
 }
 .year-map .by-month b {
-    margin-left: 0;
+    margin: 0;
 }
 @media (max-width: 1000px) {
-    .year-map .by-month {
-        columns: 1;
-        padding: 0 16px 10px 20px;
+    .year-map .by-month, .year-map .by-month > div {
+        grid-template-columns: minmax(0, 1fr);
     }
-    .year-map .by-month button {
-        min-height: 44px;
+    .year-map .by-month {
+        padding: 0 16px 16px 20px;
+    }
+    .year-map .by-month > div {
+        grid-column: auto;
     }
     .year-map nav, .year-map section, .year-map ul {
         display: block;

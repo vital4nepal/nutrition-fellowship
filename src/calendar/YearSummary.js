@@ -35,11 +35,17 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
         const suffix = month(e.start) === month(e.end) ? '' : ' ' + name(month(e.start));
         return day(e.start) + suffix + t('dateRangeTo') + end;
     }
-    function days(e) {
-        if (e.start === e.end) return day(e.start);
-        const end = day(e.end) + (month(e.start) === month(e.end) ? '' : ' ' + name(month(e.end)));
-        return day(e.start) + t('dateRangeTo') + end;
-    }
+    const card = (e) => (
+        <button key={e.id} type="button" onClick={() => details(e)} aria-haspopup="dialog"
+            className={'card' + (e.tentative ? ' pending' : '')}
+            data-next={e === next || undefined}>
+            <span>
+                {dates(e)} {e.tentative && <b>{t('tbc')}</b>} {e === next && <b>{t('next')}</b>}
+            </span>
+            <strong>{e.title}</strong>
+            {e.location && <small>{e.location}</small>}
+        </button>
+    );
     // [heading, events] pairs: single months first, then longer windows, then the whole year.
     function byMonth(list) {
         const groups = new Map();
@@ -78,25 +84,16 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
             {lanes().map(([key, title, color, tint]) => {
                 const inLane = events.filter((e) => lane(e) === key);
                 if (!inLane.length) return null;
-                // A full lane would become a tower of cards, so it lists its events by month instead.
+                // On the timeline a full lane becomes a tower, so its cards sit side by side under each month.
                 if (inLane.length > 10)
                     return (
                         <section key={key} style={{ '--lane': color, backgroundColor: tint }}>
                             <h3 className="font-serif">{title}</h3>
                             <div className="by-month">
                                 {byMonth(inLane).map(([heading, entries]) => (
-                                    <div key={heading}>
+                                    <div key={heading} style={{ '--span': Math.min(entries.length, 4) }}>
                                         <h4>{heading}</h4>
-                                        {entries.map((e) => (
-                                            <button key={e.id} type="button" onClick={() => details(e)}
-                                                aria-haspopup="dialog" data-next={e === next || undefined}>
-                                                <span>{wide(e) ? <b>{t('tbc')}</b> : days(e)}</span>
-                                                <strong>
-                                                    {e.title} {e.tentative && !wide(e) && <b>{t('tbc')}</b>}{' '}
-                                                    {e === next && <b>{t('next')}</b>}
-                                                </strong>
-                                            </button>
-                                        ))}
+                                        {entries.map(card)}
                                     </div>
                                 ))}
                             </div>
@@ -114,15 +111,7 @@ export default function YearSummary({ events, names, nepali, first, jump, detail
                                 const column = alignRight ? i : i + 1;
                                 return (
                                     <li key={e.id} style={{ gridColumn: column + ' / span 2' }}>
-                                        <button type="button" onClick={() => details(e)} aria-haspopup="dialog"
-                                            className={'card' + (e.tentative ? ' pending' : '')}
-                                            data-next={e === next || undefined}>
-                                            <span>
-                                                {dates(e)} {e.tentative && <b>{t('tbc')}</b>} {e === next && <b>{t('next')}</b>}
-                                            </span>
-                                            <strong>{e.title}</strong>
-                                            {e.location && <small>{e.location}</small>}
-                                        </button>
+                                        {card(e)}
                                     </li>
                                 );
                             })}
