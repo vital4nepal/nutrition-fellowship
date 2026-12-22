@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import About from './components/About';
+import CookieBanner, { openCookieSettings } from './components/CookieBanner';
 import { Flyer, LabFacts, LabParts, PartnerLogos, SessionPlan } from './components/D4nParts';
 import Navbar from './components/Navbar';
 import Slideshow from './components/Slideshow';
@@ -44,6 +45,7 @@ const ChapterPage = lazy(() => import('./components/ChapterPage'));
 const ComingSoon = lazy(() => import('./components/ComingSoon'));
 const ContactPage = lazy(() => import('./components/ContactPage'));
 const JoinPage = lazy(() => import('./components/JoinPage'));
+const PrivacyPage = lazy(() => import('./components/PrivacyPage'));
 const NotFound = lazy(() => import('./components/NotFound'));
 const ResourcesPage = lazy(() => import('./components/ResourcesPage'));
 const SpeakersPage = lazy(() => import('./components/SpeakersPage'));
@@ -846,6 +848,14 @@ function App() {
                     }
                 />
                 <Route
+                    path="/privacy"
+                    element={
+                        <Page>
+                            <PrivacyPage />
+                        </Page>
+                    }
+                />
+                <Route
                     path="/d4n-speakers"
                     element={
                         <Page>
@@ -924,6 +934,7 @@ function App() {
             <Suspense fallback={null}>
                 <Chatbot />
             </Suspense>
+            <CookieBanner />
 
             <footer
                 data-section="footer"
@@ -1013,11 +1024,25 @@ function App() {
                                 {email}
                             </a>
                         </p>
-                        <p>
-                            {t('copyright')} {new Date().getFullYear()} SidArt Foundation.
-                            <br />
-                            {t('allRightsReserved')}
-                        </p>
+                        <div className="flex flex-col gap-2 md:items-end md:text-right">
+                            <div className="flex flex-wrap gap-x-6 md:justify-end">
+                                <Link to="/privacy" className={`flex min-h-11 items-center ${underlineLink}`}>
+                                    {t('privacyPolicy')}
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={openCookieSettings}
+                                    className={`flex min-h-11 items-center ${underlineLink}`}
+                                >
+                                    {t('cookieSettings')}
+                                </button>
+                            </div>
+                            <p>
+                                {t('copyright')} {new Date().getFullYear()} SidArt Foundation.
+                                <br />
+                                {t('allRightsReserved')}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </footer>

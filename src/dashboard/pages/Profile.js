@@ -1,4 +1,5 @@
 import { t } from '../../i18n/index.js';
+import { email } from '../../data/site';
 import React, { useState } from "react";
 import PageWrapper from "../components/layout/PageWrapper";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -183,7 +184,7 @@ const Profile = () => {
     const body = `Dear Authority,\n\nI would like to bring to your attention the current nutrition indicators for ${region}...`;
 
     // Open Gmail compose in a new tab
-    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=authority@example.com&su=${encodeURIComponent(
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
 
