@@ -46,6 +46,7 @@
     background: linear-gradient(90deg, #183A1B0A 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
     padding: 16px 6px;
     row-gap: 14px;
+    grid-auto-flow: row dense;
 }
 .year-map ul li {
     padding: 0 4px;

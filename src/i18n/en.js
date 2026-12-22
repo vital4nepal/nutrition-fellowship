@@ -249,6 +249,7 @@ export default {
     signInIsNotConfiguredYetPlease: "Sign-in is not configured yet. Please check back soon.",
     conferences: "Conferences",
     globalPolicyAndAdvocacyForums: "Global policy and advocacy forums",
+    planningPolicyAndAdvocacyEvents: "Planning, policy and advocacy events",
     nutritionAndHealthDays: "Nutrition and health days",
     otherPrograms: "Other programs",
     earlyDec: "Early Dec",

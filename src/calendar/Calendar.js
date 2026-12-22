@@ -6,7 +6,7 @@ import { Building2, Calendar as CalendarIcon, Check, ChevronDown, Clock, Externa
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
-import { scheduledPrograms, tentativePrograms } from './schedule';
+import { scheduledPrograms, tentativePrograms, wide } from './schedule';
 
 import { AddEvent, Subscribe } from './CalendarActions';
 import YearSummary from './YearSummary';
@@ -322,7 +322,7 @@ function Status({ items }) {
 export function Upcoming() {
     const items = usePrograms();
     const upcoming = mergePrograms(items)
-        .filter((e) => e.end >= today())
+        .filter((e) => e.end >= today() && !wide(e))
         .slice(0, 3);
     return (
         <div className="min-w-0">
@@ -351,7 +351,7 @@ export default function Calendar() {
     const [summary, setSummary] = useState(() => preference('calendar-view') !== 'Calendar');
     const [picked, setAnchor] = useState('');
     const programs = mergePrograms(items);
-    const anchor = picked || (summary && programs.find((e) => e.end >= now)?.start) || now;
+    const anchor = picked || (summary && programs.find((e) => e.end >= now && !wide(e))?.start) || now;
     const show = (view, iso = anchor) => {
         setSummary(view === 'Summary');
         remember('calendar-view', view);
@@ -388,14 +388,16 @@ export default function Calendar() {
     const nepali = mode === 'bs';
     const year = nepali ? bs(anchor).year : Number(anchor.slice(0, 4));
     const yearStart = (y) => (nepali ? ad(y, 0) : y + '-01-01');
+    const inScope = (e) => scope === 'All' || (scope === 'National') === national(e);
+    const undated = tentativePrograms.filter(inScope);
     const list = [...programs, ...holidays]
         .filter(
             (e) =>
                 (summary
                     ? e.start < yearStart(year + 1) && e.end >= yearStart(year)
-                    : e.start <= last && e.end >= first) &&
+                    : e.start <= last && e.end >= first && !wide(e)) &&
                 (filter === 'All' || (filter === 'Holidays') === !!e.holiday) &&
-                (scope === 'All' || (scope === 'National') === national(e)),
+                inScope(e),
         )
         .sort((a, b) => a.start.localeCompare(b.start));
     const onDay = (iso) => list.filter((e) => e.start <= iso && e.end >= iso);
@@ -550,6 +552,7 @@ export default function Calendar() {
                             nepali={nepali}
                             first={yearStart(year)}
                             filter={filter}
+                            national={national}
                             details={setSingle}
                             jump={(iso) => {
                                 show('Calendar', iso);
@@ -708,13 +711,13 @@ export default function Calendar() {
                             </ul>
                             {!agenda.length && items !== null && <p>{t('noMatchingEntries')}</p>}
                         </div>
-                        {filter !== 'Holidays' && tentativePrograms.length > 0 && (
+                        {filter !== 'Holidays' && undated.length > 0 && (
                             <div className="min-w-0 mt-12">
                                 <h2 className="font-serif text-title-sm mb-4">
                                     {t('upcomingDatesToBeConfirmed')}
                                 </h2>
                                 <ul className="grid gap-6 lg:grid-cols-2">
-                                    {tentativePrograms.map((e) => (
+                                    {undated.map((e) => (
                                         <li
                                             key={e.id}
                                             className="flex flex-col border-2 border-line bg-surface p-5 sm:p-6 break-words"

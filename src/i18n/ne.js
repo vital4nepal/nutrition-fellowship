@@ -249,6 +249,7 @@ export default {
     signInIsNotConfiguredYetPlease: "साइन इन गर्ने सुविधा अझै तयार छैन। केही समयपछि फेरि हेर्नुहोस्।",
     conferences: "सम्मेलनहरू",
     globalPolicyAndAdvocacyForums: "विश्वव्यापी नीति तथा पैरवीका मञ्चहरू",
+    planningPolicyAndAdvocacyEvents: "योजना, नीति तथा पैरवीका कार्यक्रमहरू",
     nutritionAndHealthDays: "पोषण र स्वास्थ्य दिवसहरू",
     otherPrograms: "अन्य कार्यक्रमहरू",
     earlyDec: "डिसेम्बरको सुरु",
