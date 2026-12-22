@@ -183,7 +183,7 @@
     grid-column: span var(--span);
     grid-template-columns: repeat(var(--span), minmax(0, 1fr));
     grid-template-rows: auto;
-    align-content: start;
+    grid-auto-rows: 1fr;
     gap: 8px;
 }
 .year-map .by-month .card {
@@ -202,8 +202,23 @@
 .year-map .by-month b {
     margin: 0;
 }
+/* Every card in a section gets the height of its tallest card. The flex column keeps the text at the top. */
+@media (min-width: 1001px) {
+    .year-map ul {
+        grid-auto-rows: 1fr;
+    }
+    .year-map ul .card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    /* Each month is its own grid, so a month of short titles needs the height of a three-line title. */
+    .year-map .by-month .card {
+        min-height: 122px;
+    }
+}
 @media (max-width: 1000px) {
-    .year-map .by-month, .year-map .by-month > div {
+    .year-map .by-month,.year-map .by-month > div {
         grid-template-columns: minmax(0, 1fr);
     }
     .year-map .by-month {
