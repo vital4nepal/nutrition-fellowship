@@ -92,6 +92,8 @@ const slides = [
         name: 'd4n-2026-session',
         get caption() { return `${t('colomboLab')}, ${d4n.labDate}, ${d4n.labTime}`; },
         action: { get label() { return t('seeHighlights'); }, href: D4N_HIGHLIGHTS },
+        focus: '10% 50%',
+        width: 1280,
         duration: 8000,
     },
     {
