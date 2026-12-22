@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { t } from '../i18n/index.js';
 import { ad, bs, digits, today } from './dates';
 import { wide } from './schedule';
+import Dropdown from './Dropdown';
 import './year.css';
 
 const lanes = () => [
@@ -13,7 +14,7 @@ const lanes = () => [
 ];
 
 export default function YearSummary({ events: all, names, nepali, first, jump, details, filter, scope, inScope }) {
-    // On a phone, a section with national and global events has its own scope menu. Without a choice it follows the page.
+    // On a phone, each section has its own scope menu. Without a choice it follows the page.
     const [picked, setPicked] = useState({});
     const now = today();
     const lane = (e) => {
@@ -91,18 +92,20 @@ export default function YearSummary({ events: all, names, nepali, first, jump, d
             {lanes().map(([key, title, color, tint]) => {
                 const inLane = events.filter((e) => lane(e) === key);
                 if (!inLane.length) return null;
-                const mixed = ['National', 'Global'].every((value) => all.some((e) => lane(e) === key && inScope(e, value)));
+                // Only the scopes with events in this section, so no choice empties it.
+                const options = [['All', t('all')], ['National', t('national')], ['Global', t('global')]]
+                    .filter(([value]) => all.some((e) => lane(e) === key && inScope(e, value)));
                 const head = (
                     <div className="head">
                         <h3 className="font-serif">{title}</h3>
-                        {mixed && (
-                            <select value={scopeOf(key)} aria-label={title + ': ' + t('scope')}
-                                onChange={(event) => setPicked({ ...picked, [key]: event.target.value })}>
-                                <option value="All">{t('all')}</option>
-                                <option value="National">{t('national')}</option>
-                                <option value="Global">{t('global')}</option>
-                            </select>
-                        )}
+                        <Dropdown
+                            small
+                            className="min-[1001px]:hidden"
+                            value={scopeOf(key)}
+                            onChange={(value) => setPicked({ ...picked, [key]: value })}
+                            label={title + ': ' + t('scope')}
+                            options={options}
+                        />
                     </div>
                 );
                 // On the timeline a full lane becomes a tower, so its cards sit side by side under each month.

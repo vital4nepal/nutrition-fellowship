@@ -1,14 +1,14 @@
 import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import * as Select from '@radix-ui/react-select';
-import { Building2, Calendar as CalendarIcon, Check, ChevronDown, Clock, ExternalLink, MapPin, X } from 'lucide-react';
+import { Building2, Calendar as CalendarIcon, Clock, ExternalLink, MapPin, X } from 'lucide-react';
 import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
 import { scheduledPrograms, tentativePrograms, wide } from './schedule';
 
 import { AddEvent } from './CalendarActions';
+import Dropdown from './Dropdown';
 import YearSummary from './YearSummary';
 import { useLanguage } from '../components/language';
 
@@ -494,46 +494,16 @@ export default function Calendar() {
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-3">
-                            <Select.Root value={filter} onValueChange={change}>
-                                <Select.Trigger
-                                    aria-label={t('showOnTheCalendar')}
-                                    className="inline-flex min-h-11 min-w-36 items-center justify-between gap-3 border border-green bg-surface px-4 font-semibold text-green outline-none hover:bg-paper focus-visible:ring-2 focus-visible:ring-green"
-                                >
-                                    <Select.Value />
-                                    <Select.Icon>
-                                        <ChevronDown size={16} aria-hidden="true" />
-                                    </Select.Icon>
-                                </Select.Trigger>
-                                <Select.Portal>
-                                    <Select.Content
-                                        position="popper"
-                                        sideOffset={4}
-                                        className="z-50 min-w-[var(--radix-select-trigger-width)] border border-green bg-surface"
-                                    >
-                                        <Select.Viewport>
-                                            {[
-                                                ['All', t('allEvents'), ''],
-                                                ['Programs', t('programs'), 'bg-green'],
-                                                ['Holidays', t('holidays'), 'bg-danger'],
-                                            ].map(([value, text, dot]) => (
-                                                <Select.Item
-                                                    key={value}
-                                                    value={value}
-                                                    className="relative flex min-h-11 cursor-pointer items-center gap-2 pl-9 pr-4 outline-none data-[highlighted]:bg-paper data-[state=checked]:font-semibold data-[state=checked]:text-green"
-                                                >
-                                                    <Select.ItemIndicator className="absolute left-3">
-                                                        <Check size={16} aria-hidden="true" />
-                                                    </Select.ItemIndicator>
-                                                    {dot && (
-                                                        <span className={'w-2 h-2 rounded-full ' + dot} />
-                                                    )}
-                                                    <Select.ItemText>{text}</Select.ItemText>
-                                                </Select.Item>
-                                            ))}
-                                        </Select.Viewport>
-                                    </Select.Content>
-                                </Select.Portal>
-                            </Select.Root>
+                            <Dropdown
+                                value={filter}
+                                onChange={change}
+                                label={t('showOnTheCalendar')}
+                                options={[
+                                    ['All', t('allEvents')],
+                                    ['Programs', t('programs'), 'bg-green'],
+                                    ['Holidays', t('holidays'), 'bg-danger'],
+                                ]}
+                            />
                             <div className="flex gap-1">
                                 <button
                                     className={button}
