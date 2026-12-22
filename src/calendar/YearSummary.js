@@ -1,22 +1,13 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { t } from '../i18n/index.js';
 import { ad, bs, digits, today } from './dates';
 import { wide } from './schedule';
 import Dropdown from './Dropdown';
 import './year.css';
 
-// The same width as the phone layout in year.css.
-const phoneWidth = () => window.matchMedia('(max-width: 1000px)');
-const watchWidth = (update) => {
-    const query = phoneWidth();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-};
-
-const lanes = (phone) => [
+const lanes = () => [
     ['conference', t('conferences'), '#08645B', '#E3F1EB'],
-    ['policy', phone ? t('planningPolicyAndAdvocacyEvents') : t('globalPolicyAndAdvocacyForums'), '#235681', '#E7EFF7'],
-    ['national', t('nationalPlanningPolicyAndAdvocacyEvents'), '#235681', '#E7EFF7'],
+    ['policy', t('planningPolicyAndAdvocacyEvents'), '#235681', '#E7EFF7'],
     ['day', t('nutritionAndHealthDays'), '#844810', '#FAEEDB'],
     ['program', t('otherPrograms'), '#265728', '#EDF3E8'],
 ];
@@ -24,13 +15,8 @@ const lanes = (phone) => [
 export default function YearSummary({ events: all, names, nepali, first, jump, details, filter, scope, inScope }) {
     // On a phone, each section has its own scope menu. Without a choice it follows the page.
     const [picked, setPicked] = useState({});
-    const phone = useSyncExternalStore(watchWidth, () => phoneWidth().matches);
     const now = today();
-    // A phone has one policy section, because its menu separates national from global. A wide screen has two rows.
-    const lane = (e) => {
-        if (e.holiday) return 'holiday';
-        return !phone && e.category === 'policy' && inScope(e, 'National') ? 'national' : e.category || 'program';
-    };
+    const lane = (e) => (e.holiday ? 'holiday' : e.category || 'program');
     const scopeOf = (key) => picked[key] || scope;
     const events = all.filter((e) => inScope(e, scopeOf(lane(e))));
     const next = events.find((e) => !e.holiday && !wide(e) && e.start >= now);
@@ -100,7 +86,7 @@ export default function YearSummary({ events: all, names, nepali, first, jump, d
                     })}
                 </div>
             </nav>
-            {lanes(phone).map(([key, title, color, tint]) => {
+            {lanes().map(([key, title, color, tint]) => {
                 const inLane = events.filter((e) => lane(e) === key);
                 if (!inLane.length) return null;
                 // Only the scopes with events in this section, so no choice empties it.
