@@ -677,10 +677,14 @@ export default function Calendar() {
                             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-meta">
                                 <span className="text-green">{t('program')}</span>
                                 <span className="text-green">{t('dateToBeConfirmed')}</span>
-                                <span className="text-danger">{t('holiday')}</span>
-                                <span>{t('nepalTime')}</span>
+                                {scope !== 'Global' && (
+                                    <>
+                                        <span className="text-danger">{t('holiday')}</span>
+                                        <span>{t('nepalTime')}</span>
+                                    </>
+                                )}
                             </div>
-                            {filter !== 'Programs' && bs(first).year !== 2083 && bs(last).year !== 2083 && (
+                            {scope !== 'Global' && filter !== 'Programs' && bs(first).year !== 2083 && bs(last).year !== 2083 && (
                                 <p className="mt-3">
                                     {t('holidayDatesAreAvailableForOnlyFuture')}
                                 </p>

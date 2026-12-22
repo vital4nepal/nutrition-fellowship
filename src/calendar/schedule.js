@@ -69,7 +69,7 @@ export const scheduledPrograms = [
         short: 'Rome Nutrition Deadline',
         organization: 'FAO, WFP and partners',
         location: 'Rome / Online',
-        description: 'Last day to propose a thematic session for Rome Nutrition Week 2027. A joint contribution from Nepal is under consideration.',
+        description: 'Last day to propose a thematic session for Rome Nutrition Week 2027.',
     },
     {
         id: 'growth-2027',
