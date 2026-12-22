@@ -37,7 +37,9 @@ const SubNav = () => {
       className="sticky top-[var(--nf-header-h,0px)] z-30 border-b border-line bg-paper/90 backdrop-blur"
     >
       <div className="mx-auto flex max-w-content items-center justify-between gap-6 px-4 lg:px-6">
-        <p className="py-3 font-serif text-lg font-semibold text-ink">{t('nutritionDashboard')}</p>
+        <p className="py-3 font-serif text-lg font-semibold leading-tight text-ink">
+          {t('nutritionDashboard')} <span className="whitespace-nowrap">({t('demoData')})</span>
+        </p>
         <button
           type="button"
           onClick={() => setOpen(!open)}
