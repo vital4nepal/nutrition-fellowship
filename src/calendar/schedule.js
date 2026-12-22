@@ -2,7 +2,8 @@
 // Tentative events give `start`/`end` as the likely window; the grid marks them "TBC" and the
 // .ics feeds leave them out. `logos` are files in public/partners; `links` open in a new tab
 // unless they start with '/'. `short` is the optional label for the narrow grid bars.
-// `url` is the official page that the year summary card opens. `featured` gives an event the accent color.
+// `url` is the official page that the year summary card opens. `featured` gives an event the accent color,
+// and `webinar` gives it crimson.
 export const scheduledPrograms = [
     {
         id: 'science-week-deadline-2027',
@@ -74,6 +75,7 @@ export const scheduledPrograms = [
     {
         id: 'fellowship-webinar-february-2027',
         category: 'conference',
+        webinar: true,
         start: '2027-02-07',
         end: '2027-02-07',
         title: 'Nutrition Fellowship Webinar',
@@ -145,6 +147,7 @@ export const scheduledPrograms = [
     {
         id: 'fellowship-webinar-july-2027',
         category: 'conference',
+        webinar: true,
         start: '2027-07-12',
         end: '2027-07-12',
         title: 'Nutrition Fellowship Webinar',
@@ -197,6 +200,7 @@ export const scheduledPrograms = [
     {
         id: 'fellowship-webinar-november-2027',
         category: 'conference',
+        webinar: true,
         start: '2027-11-22',
         end: '2027-11-22',
         title: 'Nutrition Fellowship Webinar',

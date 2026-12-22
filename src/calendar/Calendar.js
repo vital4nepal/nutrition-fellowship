@@ -657,7 +657,9 @@ export default function Calendar() {
                                                                   ? 'border border-dashed border-green bg-surface text-deep'
                                                                   : e.featured
                                                                     ? 'border-accent bg-accent text-surface'
-                                                                    : 'border-green bg-[#E2EEDA] text-deep')
+                                                                    : e.webinar
+                                                                      ? 'border-[#DC143C] bg-[#DC143C] text-[#FFFFFF]'
+                                                                      : 'border-green bg-[#E2EEDA] text-deep')
                                                         }
                                                     >
                                                         {e.holiday
