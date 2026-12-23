@@ -1,6 +1,6 @@
 import { t } from '../i18n/index.js';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Download } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { events, longDate } from '../data/events';
 import { resources } from '../data/resources';
 import D4nDetails, { D4nAside } from './D4nDetails';
@@ -8,6 +8,7 @@ import NotFound from './NotFound';
 import PhotoCarousel from './PhotoCarousel';
 import { PhotoSlideshow } from './Slideshow';
 import {
+    BackLink,
     SectionTitle,
     SiteLink,
     SubTitle,
@@ -100,10 +101,7 @@ function ContentPage({
 
     return (
         <article>
-            <Link to={backTo.to} className={link}>
-                <ArrowLeft size={18} aria-hidden="true" />
-                {backTo.label}
-            </Link>
+            <BackLink to={backTo.to}>{backTo.label}</BackLink>
             <SectionTitle as="h1" className="mt-4 animate-rise">
                 {title}
             </SectionTitle>

@@ -56,13 +56,10 @@ const titleSizes = {
     sidebar: 'text-sub',
 };
 
-/** The first line of an inner page. It sits at the top left, above the page title. */
+/** The back button of an inner page. It sits at the top left, above the page title. */
 export function BackLink({ to = '/', children = t('backToHome') }) {
     return (
-        <Link
-            to={to}
-            className={'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' + textLink}
-        >
+        <Link to={to} className={`mb-2 ${outlineButton}`}>
             <ArrowLeft size={18} aria-hidden="true" />
             {children}
         </Link>

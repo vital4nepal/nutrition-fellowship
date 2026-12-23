@@ -1,9 +1,8 @@
 import { t } from '../i18n/index.js';
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ClerkProvider, SignIn, useAuth, useUser } from '@clerk/react';
-import { SectionTitle, useDocumentTitle } from '../components/ui';
-import { Program, button, dangerButton, input, link, secondaryButton } from './Calendar';
+import { BackLink, SectionTitle, useDocumentTitle } from '../components/ui';
+import { Program, button, dangerButton, input, secondaryButton } from './Calendar';
 import { bs, ad, length, months, digits, today } from './dates';
 
 function DatePicker({ title, value, change }) {
@@ -432,9 +431,7 @@ export default function Organizer({ admin = false }) {
 
     return (
         <>
-            <Link className={link} to="/calendar">
-                {t('eventCalendarAltAlt')}
-            </Link>
+            <BackLink to="/calendar">{t('eventCalendarAlt')}</BackLink>
             <SectionTitle as="h1" className="my-6">
                 {title}
             </SectionTitle>

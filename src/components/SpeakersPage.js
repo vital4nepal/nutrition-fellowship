@@ -1,10 +1,9 @@
 import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { speakers } from '../data/speakers';
 import { d4n } from '../data/site';
-import { SectionTitle, SubTitle, textLink, useDocumentTitle } from './ui';
+import { BackLink, SectionTitle, SubTitle, useDocumentTitle } from './ui';
 
 
 const guests = speakers.filter((s) => !s.team);
@@ -38,15 +37,7 @@ export default function SpeakersPage() {
 
     return (
         <>
-            <Link
-                to="/#d4n"
-                className={
-                    'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' + textLink
-                }
-            >
-                <ArrowLeft size={18} aria-hidden="true" />
-                {t('backToTheD4N2026LearningLab')}
-            </Link>
+            <BackLink to="/#d4n">{t('backToTheD4N2026LearningLab')}</BackLink>
             <SectionTitle as="h1" className="mt-4 animate-rise">
                 {t('learningLabGuestSpeakersAndTeams')}
             </SectionTitle>
