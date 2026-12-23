@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 // REACT_APP_MAINTENANCE="true" turns the maintenance page on. Any other value turns it off.
 export const maintenance = import.meta.env.REACT_APP_MAINTENANCE === 'true';
 
@@ -72,28 +73,28 @@ export const socials = [
 // From the D4N 2026 event flyer. The register link is where its QR code leads.
 export const d4n = {
     registerHref: 'https://southasia.ifpri.info/d4n-2026-register/',
-    theme: 'A Workforce Fit to Deliver for Nutrition in South Asia',
-    conferenceDates: '30 November to 3 December 2026',
-    labDate: '30 November 2026',
-    labTime: '13:45 to 15:00 (LKT)',
-    venue: 'Shangri-La Hotel, Colombo, Sri Lanka',
+    get theme() { return t('aWorkforceFitToDeliverForNutrition'); },
+    get conferenceDates() { return t('number30NovemberTo3December2026'); },
+    get labDate() { return t('number30November2026'); },
+    get labTime() { return t('number1345To1500LKT'); },
+    get venue() { return t('shangriLaHotelColomboSriLanka'); },
 };
 
 // Pages are at /chapters/<id>. The map pin capital is in chapterPages.js.
 export const chapters = [
-    { id: 'nepal', label: 'Nepal', href: '/chapters/nepal' },
-    { id: 'bangladesh', label: 'Bangladesh', href: '/chapters/bangladesh' },
-    { id: 'sri-lanka', label: 'Sri Lanka', href: '/chapters/sri-lanka' },
-    { id: 'pakistan', label: 'Pakistan', href: '/chapters/pakistan' },
+    { id: 'nepal', get label() { return t('nepal'); }, href: '/chapters/nepal' },
+    { id: 'bangladesh', get label() { return t('bangladesh'); }, href: '/chapters/bangladesh' },
+    { id: 'sri-lanka', get label() { return t('sriLanka'); }, href: '/chapters/sri-lanka' },
+    { id: 'pakistan', get label() { return t('pakistan'); }, href: '/chapters/pakistan' },
 ];
 
 // A link with `children` opens a menu. Its own href is the section the menu belongs to.
 export const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/#aboutus', label: 'About Us' },
-    { href: '/#initiatives', label: 'Initiatives' },
-    { href: '/#events', label: 'Events' },
-    { href: '/#country-chapter', label: 'Country Chapters', children: chapters },
-    { href: '/join', label: 'Join Us' },
-    { href: '/contact', label: 'Contact Us' },
+    { href: '/', get label() { return t('home'); } },
+    { href: '/#aboutus', get label() { return t('aboutUs'); } },
+    { href: '/calendar', get label() { return t('calendar'); } },
+    { href: '/#events', get label() { return t('events'); } },
+    { href: '/#country-chapter', get label() { return t('countryChapters'); }, children: chapters },
+    { href: '/join', get label() { return t('joinUs'); } },
+    { href: '/contact', get label() { return t('contactUs'); } },
 ];

@@ -1,59 +1,49 @@
+import { t } from '../i18n/index.js';
 // Pages are at /initiatives/<id>. No `page` shows "Coming soon".
 // The Gen-N page is from the Data Camp agenda in the Data Camps folder on the fellowship Drive.
 export const initiatives = [
     {
         id: 'gen-n',
-        title: 'Gen-N Initiatives',
+        get title() { return t('genNInitiatives'); },
         img: '/Initiatives/thumbs/Gen-N.png',
         width: 141,
         height: 128,
         page: {
-            subtitle: 'Nutrition Generation Research and Data, Innovation, and Evaluation Skills',
-            intro:
-                'Gen-N puts nutrition students to work on real national data. ' +
-                'The first program is the Data Camp, a one-day session ' +
-                'where students check how far Nepal is from its nutrition targets.',
+            get subtitle() { return t('nutritionGenerationResearchAndDataInnovationAnd'); },
+            get intro() { return t('genNPutsNutritionStudentsToWork'); },
             photos: [
                 {
                     src: '/hero/data-camp-cafodat.webp',
-                    caption: 'Data Camp at CAFODAT College, January 2025',
+                    get caption() { return t('dataCampAtCAFODATCollegeJanuary2025'); },
                 },
                 {
                     src: '/hero/data-camp-mmihs.webp',
-                    caption: 'Data Camp at MMIHS, January 2025',
+                    get caption() { return t('dataCampAtMMIHSJanuary2025'); },
                 },
             ],
-            goals: [
-                'Find the sources of nutrition data in Nepal, and open them.',
-                'Read nutrition indicators and what they measure.',
-                'Know the national and international nutrition commitments.',
-                'Check the progress of each commitment against its target.',
-                'Write recommendations from the analysis.',
-            ],
+            get goals() { return [
+                t('findTheSourcesOfNutritionDataIn'),
+                t('readNutritionIndicatorsAndWhatTheyMeasure'),
+                t('knowTheNationalAndInternationalNutritionCommitments'),
+                t('checkTheProgressOfEachCommitmentAgainst'),
+                t('writeRecommendationsFromTheAnalysis'),
+            ]; },
             steps: [
                 {
-                    title: 'Map the targets',
-                    text:
-                        'Students list the nutrition goals, commitments and targets they know, ' +
-                        'then find them in the national surveys and plans.',
+                    get title() { return t('mapTheTargets'); },
+                    get text() { return t('studentsListTheNutritionGoalsCommitmentsAnd'); },
                 },
                 {
-                    title: 'Check the data',
-                    text:
-                        'Two teams take three indicators each and find the baseline, ' +
-                        'the target and the current status in the 2016 and 2022 NDHS.',
+                    get title() { return t('checkTheData'); },
+                    get text() { return t('twoTeamsTakeThreeIndicatorsEachAnd'); },
                 },
                 {
-                    title: 'Learn the method',
-                    text:
-                        'A short session on outcomes, indicators, SMART targets ' +
-                        'and the results-based management framework.',
+                    get title() { return t('learnTheMethod'); },
+                    get text() { return t('aShortSessionOnOutcomesIndicatorsSMART'); },
                 },
                 {
-                    title: 'Recommend',
-                    text:
-                        'The teams present. The group discusses what is required ' +
-                        'to reach the targets that are still pending.',
+                    get title() { return t('recommend'); },
+                    get text() { return t('theTeamsPresentTheGroupDiscussesWhat'); },
                 },
             ],
             resourceId: 'data-camp',
@@ -61,14 +51,14 @@ export const initiatives = [
     },
     {
         id: 'advocacy',
-        title: 'Advocacy and Campaigns',
+        get title() { return t('advocacyAndCampaigns'); },
         img: '/Initiatives/thumbs/Advocacy.png',
         width: 163,
         height: 128,
     },
     {
         id: 'technology',
-        title: 'Technology in Nutrition',
+        get title() { return t('technologyInNutrition'); },
         img: '/Initiatives/thumbs/TechInNut-128.png',
         width: 128,
         height: 128,

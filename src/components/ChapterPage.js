@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { Suspense, lazy } from 'react';
 import { useParams } from 'react-router-dom';
 import { chapters } from '../data/site';
@@ -12,8 +13,8 @@ export default function ChapterPage() {
     const { id } = useParams();
     const label = chapters.find((chapter) => chapter.id === id)?.label;
     useDocumentTitle(
-        label && `${label} Chapter`,
-        `The ${label} Chapter of the Nutrition Fellowship: coming soon.`
+        label && `${label} ${t('chapter')}`,
+        t('chapterDescription').replace('{country}', label)
     );
 
     if (!label) {
@@ -23,9 +24,9 @@ export default function ChapterPage() {
         <article>
             <BackLink />
             <SectionTitle as="h1" className="mt-4">
-                {label} Chapter
+                {label} {t('chapter')}
             </SectionTitle>
-            <p className="mt-4 text-sub text-ink">Coming soon.</p>
+            <p className="mt-4 text-sub text-ink">{t('comingSoon')}</p>
             {/* The frame holds the map height before it loads, so nothing below moves. */}
             <div className="mt-8 h-[60svh] min-h-[22rem] border border-line bg-paper lg:h-[70vh]">
                 <Suspense fallback={null}>

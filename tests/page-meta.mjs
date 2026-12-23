@@ -38,9 +38,9 @@ test('the description the site sets on the way home is the one in index.html', (
 });
 
 test('a trailing slash shares the entry, and an unknown path keeps the home tags', () => {
-    assert.equal(withPageMeta(shell, '/contact/'), withPageMeta(shell, '/contact'));
+    assert.equal(withPageMeta(shell, '/join/'), withPageMeta(shell, '/join'));
     assert.equal(withPageMeta(shell, '/not-a-page'), shell);
-    assert.equal(tag(withPageMeta(shell, '/contact/'), /<link rel="canonical" href="([^"]*)"/), 'https://nutfellowship.com/contact');
+    assert.equal(tag(withPageMeta(shell, '/join/'), /<link rel="canonical" href="([^"]*)"/), 'https://nutfellowship.com/join');
 });
 
 test('quotes and ampersands in a description stay inside the attribute', () => {
@@ -57,14 +57,14 @@ test('the middleware serves the shell with the page tags, and passes other reque
     const next = async () => new Response('next');
     const get = (path, method = 'GET') => onRequest({ request: new Request(`https://nutfellowship.com${path}`, { method }), env, next });
 
-    const page = await get('/privacy/');
+    const page = await get('/calendar/');
     assert.equal(page.status, 200);
     assert.equal(page.headers.get('x-frame-options'), 'DENY');
-    assert.match(await page.text(), /<title>Privacy Policy \| Nutrition Fellowship<\/title>/);
-    assert.equal(await (await get('/api/chat')).text(), 'next');
-    assert.equal(await (await get('/privacy', 'POST')).text(), 'next');
+    assert.match(await page.text(), /<title>Event Calendar \| Nutrition Fellowship<\/title>/);
+    assert.equal(await (await get('/api/calendar')).text(), 'next');
+    assert.equal(await (await get('/calendar', 'POST')).text(), 'next');
     assert.equal(await (await get('/events/unknown')).text(), 'next');
-    assert.equal(await (await get('/privacy', 'HEAD')).text(), '');
+    assert.equal(await (await get('/calendar', 'HEAD')).text(), '');
 });
 
 test('the middleware asks for the whole shell without the visitor headers, and never rewrites a part or a 304', async () => {
@@ -75,7 +75,7 @@ test('the middleware asks for the whole shell without the visitor headers, and n
     } } });
     const next = async () => new Response('next');
     for (const status of [206, 304]) {
-        const request = new Request('https://nutfellowship.com/privacy', {
+        const request = new Request('https://nutfellowship.com/calendar', {
             headers: { range: 'bytes=0-9', 'if-none-match': '"x"' },
         });
         const response = await onRequest({ request, env: answer(status), next });

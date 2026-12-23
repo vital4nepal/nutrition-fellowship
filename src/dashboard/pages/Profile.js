@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React, { useState } from "react";
 import PageWrapper from "../components/layout/PageWrapper";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -21,19 +22,19 @@ import MapLegend from "../components/maps/MapLegend";
 import NepalMap from "../components/maps/NepalMap";
 
 const countryFacts = [
-  { label: 'Population', value: '29,164,578' },
-  { label: 'Provinces', value: '7' },
-  { label: 'Districts', value: '77' },
-  { label: 'Municipalities', value: '293' },
-  { label: 'Rural Municipalities', value: '460' },
-  { label: 'Total Households', value: '6,660,841' },
+  { get label() { return t('population'); }, value: '29,164,578' },
+  { get label() { return t('provinces'); }, value: '7' },
+  { get label() { return t('districts'); }, value: '77' },
+  { get label() { return t('municipalities'); }, value: '293' },
+  { get label() { return t('ruralMunicipalities'); }, value: '460' },
+  { get label() { return t('totalHouseholds'); }, value: '6,660,841' },
 ];
 
 const tabs = [
-  { value: 'stunting', label: 'Stunting' },
-  { value: 'wasting', label: 'Wasting' },
-  { value: 'anemia', label: 'Anemia' },
-  { value: 'breastfeeding', label: 'Breastfeeding' },
+  { value: 'stunting', get label() { return t('stunting'); } },
+  { value: 'wasting', get label() { return t('wasting'); } },
+  { value: 'anemia', get label() { return t('anemia'); } },
+  { value: 'breastfeeding', get label() { return t('breastfeeding'); } },
 ];
 
 const Panel = ({ title, children, action }) => (
@@ -94,7 +95,7 @@ const WhaTargetProfile = ({ indicator }) => {
   // Move from the current value by the annual rate for each year after 2022.
   // The rate is a drop, except for an indicator whose target is above its current value.
   const direction = targetData.target2030 < targetData.current ? -1 : 1;
-  const changeName = direction === 1 ? 'Increase' : 'Reduction';
+  const rises = direction === 1;
   const projectionData = [2022, 2024, 2026, 2028, 2030].map((year) => ({
     name: String(year),
     value: Number((targetData.current + direction * targetData.annualReduction * (year - 2022)).toFixed(1)),
@@ -103,19 +104,19 @@ const WhaTargetProfile = ({ indicator }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard title="Current Rate" value={`${targetData.current}%`} subtitle="Latest measurement" />
-        <MetricCard title="Target 2030" value={`${targetData.target2030}%`} subtitle="WHO target" />
-        <MetricCard title={`Annual ${changeName}`} value={`${targetData.annualReduction}%`} subtitle="Current rate" />
-        <MetricCard title={`Required ${changeName}`} value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
+        <MetricCard title={t('currentRate')} value={`${targetData.current}%`} subtitle="Latest measurement" />
+        <MetricCard title={t('target2030Alt')} value={`${targetData.target2030}%`} subtitle="WHO target" />
+        <MetricCard title={rises ? t('annualIncrease') : t('annualReduction')} value={`${targetData.annualReduction}%`} subtitle="Current rate" />
+        <MetricCard title={rises ? t('requiredIncrease') : t('requiredReduction')} value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-5">
-          <h3 className="mb-4 text-lg text-ink">Historical Trend</h3>
+          <h3 className="mb-4 text-lg text-ink">{t('historicalTrend')}</h3>
           <div className="h-72">
             <OutputChart
               data={trendData}
-              title="Historical Data"
+              title={t('historicalData')}
               xAxisLabel="Year"
               yAxisLabel="Value (%)"
             />
@@ -123,12 +124,12 @@ const WhaTargetProfile = ({ indicator }) => {
         </Card>
 
         <Card className="p-5">
-          <h3 className="mb-4 text-lg text-ink">Projection to 2030 (target: {targetData.target2030}%)</h3>
+          <h3 className="mb-4 text-lg text-ink">{t('projectionTo2030')} ({t('target')}: {targetData.target2030}%)</h3>
           <div className="h-72">
             <OutputChart
               data={projectionData}
               referenceValue={targetData.target2030}
-              title="Projected Data"
+              title={t('projectedData')}
               xAxisLabel="Year"
               yAxisLabel="Value (%)"
             />
@@ -137,14 +138,14 @@ const WhaTargetProfile = ({ indicator }) => {
       </div>
 
       <Card className="p-5">
-        <h3 className="mb-4 text-lg text-ink">Provincial Distribution</h3>
+        <h3 className="mb-4 text-lg text-ink">{t('provincialDistribution')}</h3>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Province</TableHead>
-              <TableHead className="text-right">Stunting</TableHead>
-              <TableHead className="text-right">Wasting</TableHead>
-              <TableHead className="text-right">Anemia in women</TableHead>
+              <TableHead>{t('province')}</TableHead>
+              <TableHead className="text-right">{t('stunting')}</TableHead>
+              <TableHead className="text-right">{t('wasting')}</TableHead>
+              <TableHead className="text-right">{t('anemiaInWomen')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -170,7 +171,7 @@ const WhaTargetProfile = ({ indicator }) => {
 };
 
 const Profile = () => {
-  usePageTitle("Profile");
+  usePageTitle(t('profile'));
   const data = useData();
   const { toast } = useToast();
   const [selectedRegion, setSelectedRegion] = useState(regions[0]);
@@ -199,14 +200,14 @@ const Profile = () => {
   };
 
   return (
-    <PageWrapper title="Profile">
+    <PageWrapper title={t('profile')}>
       <div className="space-y-10">
         <Panel
-          title="Country Profile"
+          title={t('countryProfile')}
           action={
             <Button onClick={handleDownloadReport} className="w-full sm:w-auto">
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download Report
+              {t('downloadReport')}
             </Button>
           }
         >
@@ -219,18 +220,18 @@ const Profile = () => {
           </div>
         </Panel>
 
-        <Panel title="National Overview">
+        <Panel title={t('nationalOverview')}>
           <div className="border border-line">
             <NepalMap type="nepal" />
           </div>
           <MapLegend />
         </Panel>
 
-        <Panel title="Provincial Profile">
+        <Panel title={t('provincialProfile')}>
           <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <div className="w-full sm:w-64">
               <Select onValueChange={(value) => setSelectedRegion(regions.find((r) => r.name === value))}>
-                <SelectTrigger className="w-full" aria-label="Province">
+                <SelectTrigger className="w-full" aria-label={t('province')}>
                   <span>{selectedRegion.name}</span>
                 </SelectTrigger>
                 <SelectContent>
@@ -247,7 +248,7 @@ const Profile = () => {
               className="w-full sm:w-auto"
               onClick={() => handleEmailAuthority(selectedRegion.name)}
             >
-              <Mail className="h-4 w-4" aria-hidden="true" /> Contact Authority
+              <Mail className="h-4 w-4" aria-hidden="true" /> {t('contactAuthority')}
             </Button>
           </div>
 
@@ -255,10 +256,10 @@ const Profile = () => {
             <Card className="p-6 lg:col-span-5">
               <h3 className="mb-4 text-lg text-ink">{selectedRegion.name}</h3>
               <div className="grid grid-cols-2 gap-6">
-                <Fact label="Population" value={selectedRegion.stats.population} />
-                <Fact label="Districts" value={selectedRegion.stats.districts} />
-                <Fact label="Stunting Rate" value={selectedRegion.stats.stunting} />
-                <Fact label="Health Facilities" value={selectedRegion.stats.facilities} />
+                <Fact label={t('population')} value={selectedRegion.stats.population} />
+                <Fact label={t('districts')} value={selectedRegion.stats.districts} />
+                <Fact label={t('stuntingRate')} value={selectedRegion.stats.stunting} />
+                <Fact label={t('healthFacilities')} value={selectedRegion.stats.facilities} />
               </div>
             </Card>
 
@@ -268,10 +269,10 @@ const Profile = () => {
           </div>
         </Panel>
 
-        <Panel title="WHA Target Profiles">
-          <p className="mb-6 text-muted">Track progress towards World Health Assembly nutrition targets for 2030</p>
+        <Panel title={t('whaTargetProfiles')}>
+          <p className="mb-6 text-muted">{t('trackWhaProgress')}</p>
           <Tabs value={activeWhaTab} onValueChange={setActiveWhaTab}>
-            <TabsList aria-label="Indicator">
+            <TabsList aria-label={t('indicator')}>
               {tabs.map((tab) => (
                 <TabsTrigger key={tab.value} value={tab.value}>
                   {tab.label}

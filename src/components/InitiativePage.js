@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useParams } from 'react-router-dom';
 import {
     BookOpen,
@@ -78,7 +79,7 @@ export function InitiativePage() {
 
             <div className="mt-14 grid gap-12 lg:grid-cols-12">
                 <section className="lg:col-span-5">
-                    <PartTitle>What students learn</PartTitle>
+                    <PartTitle>{t('whatStudentsLearn')}</PartTitle>
                     <ul className={list}>
                         {goals.map((goal, index) => (
                             <li key={goal} className={row}>
@@ -91,7 +92,7 @@ export function InitiativePage() {
                     </ul>
                 </section>
                 <section className="lg:col-span-7">
-                    <PartTitle>How a Data Camp runs</PartTitle>
+                    <PartTitle>{t('howADataCampRuns')}</PartTitle>
                     <ol className={list}>
                         {steps.map(({ title, text }, index) => (
                             <li key={title} className={row}>
@@ -116,9 +117,9 @@ export function InitiativePage() {
             {/* Documents sit beside the photos on a wide screen and below them on a narrow one. */}
             <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:grid-cols-12">
                 <section className="min-w-0 lg:col-span-8" aria-labelledby="data-camp-photos">
-                    <PartTitle id="data-camp-photos">Data Camp photos</PartTitle>
+                    <PartTitle id="data-camp-photos">{t('dataCampPhotos')}</PartTitle>
                     <div className="mt-4">
-                        <PhotoSlideshow label="Data Camp photos" photos={resource.photos} />
+                        <PhotoSlideshow label={t('dataCampPhotos')} photos={resource.photos} />
                     </div>
                 </section>
                 <div className="min-w-0 lg:col-span-4">

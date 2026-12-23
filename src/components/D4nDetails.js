@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChartColumn, Globe, GraduationCap, HeartHandshake, Route } from 'lucide-react';
 import { goals, steps } from '../data/d4n';
@@ -19,7 +20,7 @@ export function D4nAside({ summary }) {
         <div className="grid gap-4">
             <section className="border border-line bg-surface p-6">
                 <SubTitle as="h2" tone="text-green">
-                    About the event
+                    {t('aboutTheEvent')}
                 </SubTitle>
                 <p className="mt-3 text-ui text-ink">{summary}</p>
                 <LabFacts size="text-ui" />
@@ -29,15 +30,13 @@ export function D4nAside({ summary }) {
                     <GraduationCap size={26} strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <SubTitle as="h2" tone="text-paper">
-                    Better nutrition needs trained people
+                    {t('betterNutritionNeedsTrainedPeople')}
                 </SubTitle>
                 <p className="mt-3 text-ui text-paper/90">
-                    Undernutrition is still a problem in South Asia. Somebody has to run the
-                    programs, read the data and push for better policy.
+                    {t('workforceNeed')}
                 </p>
                 <p className="mt-3 text-ui text-paper/90">
-                    Today’s nutrition students will do that work. So we asked them what they need,
-                    and took their answers to the people who can change things.
+                    {t('studentInput')}
                 </p>
             </section>
         </div>
@@ -49,20 +48,18 @@ export default function D4nDetails() {
     return (
         <>
             <section className={block}>
-                <SectionTitle>What nutrition students need</SectionTitle>
+                <SectionTitle>{t('whatNutritionStudentsNeed')}</SectionTitle>
                 <p className="mt-4 max-w-[64ch] text-body">
-                    Before the lab, we asked nutrition students in South Asia what they want to
-                    learn, what holds them back and how they see their future.
+                    {t('beforeLab')}
                 </p>
                 <SurveyCards />
             </section>
 
             <div className={`${block} grid gap-10 lg:grid-cols-12 lg:gap-12`}>
                 <section className="lg:col-span-7">
-                    <SectionTitle>From student needs to shared solutions</SectionTitle>
+                    <SectionTitle>{t('fromStudentNeedsToSharedSolutions')}</SectionTitle>
                     <p className="mt-4 max-w-[56ch] text-body">
-                        The lab started with what students said, then looked at the skills the work
-                        needs and at what partners can do together.
+                        {t('labProcess')}
                     </p>
                     <ol className="mt-6">
                         {steps.map(({ title, text }, index) => (
@@ -88,10 +85,9 @@ export default function D4nDetails() {
             </div>
 
             <section className={block}>
-                <SectionTitle>Our goals for the nutrition workforce</SectionTitle>
+                <SectionTitle>{t('ourGoalsForTheNutritionWorkforce')}</SectionTitle>
                 <p className="mt-4 max-w-[64ch] text-body">
-                    One lab does not finish the job. These are the goals we work toward with our
-                    partners, up to 2030 and after.
+                    {t('labGoals')}
                 </p>
                 <ul className="mt-8 grid gap-4 sm:grid-cols-2">
                     {goals.map(({ title, text }, index) => {
@@ -120,7 +116,7 @@ export default function D4nDetails() {
             </section>
 
             <section className={block}>
-                <SectionTitle>Speakers</SectionTitle>
+                <SectionTitle>{t('speakers')}</SectionTitle>
                 <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
                     {guests.map((person) => (
                         <li key={person.name} className="flex items-center gap-5">
@@ -134,13 +130,13 @@ export default function D4nDetails() {
                     ))}
                 </ul>
                 <Link to="/d4n-speakers" className={`mt-8 ${outlineButton}`}>
-                    Speaker bios and the team
+                    {t('speakerBiosAndTheTeam')}
                     <ArrowRight size={18} aria-hidden="true" />
                 </Link>
             </section>
 
             <section className={block}>
-                <SubTitle as="h2">Organized with</SubTitle>
+                <SubTitle as="h2">{t('organizedWith')}</SubTitle>
                 <PartnerLogos />
             </section>
         </>

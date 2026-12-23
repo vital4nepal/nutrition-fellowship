@@ -62,7 +62,7 @@ export const buildReport = ({ series, inputMetrics }, now = new Date()) => {
 
   doc.setFontSize(20);
   doc.setTextColor(...GREEN);
-  doc.text('NutriPulse Nepal - Progress Report', MARGIN, y);
+  doc.text('NutriPulse Nepal - Progress Report (Demo Data)', MARGIN, y);
   y += 10;
   doc.setFontSize(12);
   doc.setTextColor(0);

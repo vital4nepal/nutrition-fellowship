@@ -1,16 +1,17 @@
+import { t } from '../i18n/index.js';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SectionTitle, primaryButton, textLink, useDocumentTitle } from './ui';
 
 const suggestions = [
-    { href: '/#dashboard', label: 'Student Pulse Survey' },
-    { href: '/#d4n', label: 'D4N 2026 Learning Lab' },
-    { href: '/#initiatives', label: 'Projects and Initiatives' },
-    { href: '/contact', label: 'Contact Us' },
+    { href: '/#dashboard', get label() { return t('studentPulseSurvey'); } },
+    { href: '/#d4n', get label() { return t('d4n2026LearningLab'); } },
+    { href: '/#initiatives', get label() { return t('projectsAndInitiatives'); } },
+    { href: '/contact', get label() { return t('contactUs'); } },
 ];
 
 const NotFound = () => {
-    useDocumentTitle('Page not found');
+    useDocumentTitle(t('pageNotFound'));
 
     return (
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
@@ -25,7 +26,7 @@ const NotFound = () => {
                     404
                 </p>
                 <SectionTitle as="h1" className="mt-4 animate-rise [animation-delay:80ms]">
-                    This page does not exist
+                    {t('thisPageDoesNotExist')}
                 </SectionTitle>
                 <p
                     className={
@@ -33,18 +34,18 @@ const NotFound = () => {
                         '[animation-delay:160ms]'
                     }
                 >
-                    The link may be old, or the address may have a typo.
+                    {t('theLinkMayBeOldOrThe')}
                 </p>
                 <Link
                     to="/"
                     className={`mt-8 animate-rise [animation-delay:240ms] ${primaryButton}`}
                 >
                     <ArrowLeft size={18} aria-hidden="true" />
-                    Back to home
+                    {t('backToHome')}
                 </Link>
             </div>
-            <nav aria-label="Popular pages" className="lg:col-span-5">
-                <p className="font-semibold text-ink">Or go straight to</p>
+            <nav aria-label={t('popularPages')} className="lg:col-span-5">
+                <p className="font-semibold text-ink">{t('orGoStraightTo')}</p>
                 <ul className="nf-stagger mt-3 border-t border-line">
                     {suggestions.map(({ href, label }) => (
                         <li key={href}>

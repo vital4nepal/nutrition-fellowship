@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Download } from 'lucide-react';
 import { events, longDate } from '../data/events';
@@ -22,9 +23,9 @@ export function DocumentList({ documents, beside = false }) {
     return (
         <section
             className={beside ? undefined : 'mt-16 border-t border-line pt-10'}
-            aria-label="Documents"
+            aria-label={t('documents')}
         >
-            <SectionTitle as="h2" size="sidebar">Documents</SectionTitle>
+            <SectionTitle as="h2" size="sidebar">{t('documents')}</SectionTitle>
             <ul
                 className={
                     'nf-stagger grid gap-4 sm:grid-cols-2 ' +
@@ -129,7 +130,7 @@ function ContentPage({
                 <div className="min-w-0 animate-rise [animation-delay:200ms] lg:col-span-4">
                     {aside || (
                         <p className="text-body text-ink">
-                            {summary ?? 'More photos and documents are coming soon.'}
+                            {summary ?? t('morePhotosAndDocumentsAreComingSoon')}
                         </p>
                     )}
                     {points.length > 0 && (
@@ -203,8 +204,8 @@ export function ResourcePage() {
     return (
         <ContentPage
             key={id}
-            section="Resources"
-            backTo={{ to: '/resources', label: 'All resources' }}
+            section={t('resources')}
+            backTo={{ to: '/resources', label: t('allResources') }}
             title={title}
             description={description}
             date={date}
@@ -215,7 +216,7 @@ export function ResourcePage() {
             imageKind={imageKind}
             slideshow={slideshow}
             documents={documents}
-            links={driveHref ? [{ href: driveHref, label: 'More files in Google Drive' }] : []}
+            links={driveHref ? [{ href: driveHref, label: t('moreFilesInGoogleDrive') }] : []}
         />
     );
 }
@@ -233,8 +234,8 @@ export function EventPage() {
     return (
         <ContentPage
             key={id}
-            section="Events"
-            backTo={{ to: '/#events', label: 'Back' }}
+            section={t('events')}
+            backTo={{ to: '/#events', label: t('back') }}
             title={title}
             description={summary ?? `${title}, ${longDate(date)}.`}
             date={longDate(date)}

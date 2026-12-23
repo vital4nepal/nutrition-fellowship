@@ -1,15 +1,14 @@
+import { t } from '../i18n/index.js';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Mail } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { ThoughtsForm } from './Thoughts';
 import { SectionTitle, textLink, useDocumentTitle } from './ui';
 
-const TITLE = 'Contact Us';
-const DESCRIPTION = 'Send a question or feedback to the Nutrition Fellowship for Nepal team.';
 
 /** /contact. The same message form as the home page, with the email address beside it. */
 function ContactPage() {
-    useDocumentTitle(TITLE, DESCRIPTION);
+    useDocumentTitle(t('contactUs'), t('sendAQuestionOrFeedbackToThe'));
 
     return (
         <>
@@ -20,12 +19,12 @@ function ContactPage() {
                 }
             >
                 <ArrowLeft size={18} aria-hidden="true" />
-                Back to home
+                {t('backToHome')}
             </Link>
             <div className="mt-4 grid gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                     <SectionTitle as="h1" className="animate-rise">
-                        {TITLE}
+                        {t('contactUs')}
                     </SectionTitle>
                     <p
                         className={
@@ -33,7 +32,7 @@ function ContactPage() {
                             '[animation-delay:100ms]'
                         }
                     >
-                        We would love to hear feedback and questions from you.
+                        {t('weWouldLoveToHearFeedbackAnd')}
                     </p>
                     <a
                         href={emailHref}

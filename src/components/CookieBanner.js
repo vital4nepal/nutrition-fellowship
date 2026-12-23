@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { applyConsent, readConsent, saveConsent, watchConsent } from '../data/consent';
@@ -61,23 +62,23 @@ export default function CookieBanner() {
     return (
         <section
             ref={banner}
-            aria-label="Cookie notice"
+            aria-label={t('cookieBannerLabel')}
             data-section="cookie-banner"
             className="fixed inset-x-0 bottom-0 z-50 border-t border-line-strong bg-paper"
         >
             <div className={`${container} flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between md:gap-8`}>
                 <p className="max-w-2xl text-meta text-ink">
-                    We use Google Analytics to see which pages visitors read. It starts only if you accept.{' '}
+                    {t('cookieNotice')}{' '}
                     <Link to="/privacy" className={`font-semibold text-green ${textLink}`}>
-                        Privacy Policy
+                        {t('cookiePolicyLink')}
                     </Link>
                 </p>
                 <div className="flex shrink-0 gap-3">
                     <button type="button" onClick={() => choose('denied')} className={`${outlineButton} justify-center`}>
-                        Decline
+                        {t('cookieDecline')}
                     </button>
                     <button type="button" onClick={() => choose('granted')} className={`${outlineButton} justify-center`}>
-                        Accept
+                        {t('cookieAccept')}
                     </button>
                 </div>
             </div>

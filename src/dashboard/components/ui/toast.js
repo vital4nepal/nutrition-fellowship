@@ -1,3 +1,4 @@
+import { t } from '../../../i18n/index.js';
 import * as React from "react"
 import * as ToastPrimitives from "@radix-ui/react-toast"
 import { cva } from "class-variance-authority"
@@ -48,7 +49,7 @@ Toast.displayName = ToastPrimitives.Root.displayName
 const ToastClose = React.forwardRef(({ className, ...props }, ref) => (
   <ToastPrimitives.Close
     ref={ref}
-    aria-label="Close"
+    aria-label={t('close')}
     className={cn(
       "absolute right-1 top-1 flex h-11 w-11 items-center justify-center text-current hover:text-green",
       className

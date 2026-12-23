@@ -1,52 +1,53 @@
+import { t } from '../i18n/index.js';
 // Counts from the Nutrition Student Pulse Survey sheets, in the order of `countries`.
 // Percentages are always computed from these counts, never typed.
 export const countries = [
-    { id: 'nepal', label: 'Nepal', respondents: 85 },
-    { id: 'bangladesh', label: 'Bangladesh', respondents: 119 },
-    { id: 'sri-lanka', label: 'Sri Lanka', respondents: 126 },
-    { id: 'pakistan', label: 'Pakistan', respondents: 46 },
+    { id: 'nepal', get label() { return t('nepal'); }, respondents: 85 },
+    { id: 'bangladesh', get label() { return t('bangladesh'); }, respondents: 119 },
+    { id: 'sri-lanka', get label() { return t('sriLanka'); }, respondents: 126 },
+    { id: 'pakistan', get label() { return t('pakistan'); }, respondents: 46 },
 ];
 
 // A student could pick more than one skill, so these do not add up to 100%.
 export const skills = [
-    { id: 'research', label: 'Research', counts: [74, 92, 72, 30] },
-    { id: 'data-analysis', label: 'Data analysis', counts: [56, 67, 40, 24] },
-    { id: 'public-speaking', label: 'Presentation', counts: [5, 60, 68, 21] },
-    { id: 'leadership', label: 'Leadership', counts: [3, 46, 64, 14] },
-    { id: 'social-media', label: 'Social media', counts: [22, 35, 44, 7] },
-    { id: 'program-management', label: 'Program management', counts: [6, 35, 39, 13] },
-    { id: 'scientific-writing', label: 'Scientific writing', counts: [4, 32, 30, 20] },
-    { id: 'advocacy', label: 'Advocacy', counts: [41, 8, 7, 4] },
-    { id: 'monitoring', label: 'Monitoring and evaluation', counts: [4, 22, 20, 10] },
-    { id: 'policy-analysis', label: 'Policy analysis', counts: [4, 15, 7, 4] },
+    { id: 'research', get label() { return t('research'); }, counts: [74, 92, 72, 30] },
+    { id: 'data-analysis', get label() { return t('dataAnalysis'); }, counts: [56, 67, 40, 24] },
+    { id: 'public-speaking', get label() { return t('presentation'); }, counts: [5, 60, 68, 21] },
+    { id: 'leadership', get label() { return t('leadership'); }, counts: [3, 46, 64, 14] },
+    { id: 'social-media', get label() { return t('socialMedia'); }, counts: [22, 35, 44, 7] },
+    { id: 'program-management', get label() { return t('programManagement'); }, counts: [6, 35, 39, 13] },
+    { id: 'scientific-writing', get label() { return t('scientificWriting'); }, counts: [4, 32, 30, 20] },
+    { id: 'advocacy', get label() { return t('advocacy'); }, counts: [41, 8, 7, 4] },
+    { id: 'monitoring', get label() { return t('monitoringAndEvaluation'); }, counts: [4, 22, 20, 10] },
+    { id: 'policy-analysis', get label() { return t('policyAnalysis'); }, counts: [4, 15, 7, 4] },
 ];
 
 // Only "skills" is computed from the counts above. The rest is typed from the owner's website updates document.
 export const themes = [
-    { id: 'skills', title: 'Skills students want to build', kind: 'bars' },
+    { id: 'skills', get title() { return t('skillsStudentsWantToBuild'); }, kind: 'bars' },
     {
         id: 'challenges',
-        title: 'Challenges students face',
+        get title() { return t('challengesStudentsFace'); },
         kind: 'list',
         // Words between ** ** show in bold.
-        items: [
-            '**Institutional gaps** for learning',
-            '**Academic pressure** and time management',
-            'Limited **program exposure** and **research experience**',
-            '**Language** and communication barriers',
-            '**Financial** and resource constraints',
-        ],
-        note: 'Many students have also raised concerns about stress and mental health.',
+        get items() { return [
+            t('institutionalGapsForLearning'),
+            t('academicPressureAndTimeManagement'),
+            t('limitedProgramExposureAndResearchExperience'),
+            t('languageAndCommunicationBarriers'),
+            t('financialAndResourceConstraints'),
+        ]; },
+        get note() { return t('manyStudentsHaveAlsoRaisedConcernsAbout'); },
     },
     {
         id: 'policy',
-        title: 'Policy and program awareness',
+        get title() { return t('policyAndProgramAwareness'); },
         kind: 'stats',
         stats: [
             // `share` as `[filled, total]` draws a pie. A percent shows as the number only.
             {
                 id: 'who-targets',
-                value: 'Only 51%',
+                get value() { return t('only51'); },
                 share: 51,
                 text: 'were aware of World Health Assembly nutrition targets',
             },
@@ -55,32 +56,32 @@ export const themes = [
                 id: 'sdg-track',
                 value: '1 in 3',
                 share: [1, 3],
-                text: 'think their country is on track for the nutrition SDGs',
+                get text() { return t('thinkTheirCountryIsOnTrackFor'); },
             },
             {
                 id: 'programme',
-                value: 'Only 1 in 4',
+                get value() { return t('only1In4'); },
                 share: [1, 4],
-                text: 'have exposure to a government nutrition program',
+                get text() { return t('haveExposureToAGovernmentNutritionProgram'); },
             },
         ],
     },
     {
         id: 'career',
-        title: 'Financial and career issues',
+        get title() { return t('financialAndCareerIssues'); },
         kind: 'stats',
         stats: [
             // 53% is the owner's figure.
             // The survey sheets give 52% (197 of 376 confident or very confident).
             {
                 id: 'job-confidence',
-                value: 'Only 53%',
-                text: 'feel confident of landing a nutrition job',
+                get value() { return t('only53'); },
+                get text() { return t('feelConfidentOfLandingANutritionJob'); },
             },
             {
                 id: 'job-status',
-                value: '4 out of 10',
-                text: 'are working or looking for work',
+                get value() { return t('number4OutOf10'); },
+                get text() { return t('areWorkingOrLookingForWork'); },
             },
         ],
     },

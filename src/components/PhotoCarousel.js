@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { SLIDE_MS, arrowKeys, useSwipe } from './Slideshow';
@@ -112,7 +113,7 @@ function PhotoCarousel({ label, photos }) {
                 <div className="mt-3 flex items-center justify-between gap-3">
                     <button
                         type="button"
-                        aria-label="Previous image"
+                        aria-label={t('previousImage')}
                         onClick={() => move(-1)}
                         className={control}
                     >
@@ -121,7 +122,7 @@ function PhotoCarousel({ label, photos }) {
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
-                            aria-label={stopped ? 'Play slideshow' : 'Pause slideshow'}
+                            aria-label={stopped ? t('playSlideshow') : t('pauseSlideshow')}
                             onClick={() => setStopped(!stopped)}
                             className={control}
                         >
@@ -141,7 +142,7 @@ function PhotoCarousel({ label, photos }) {
                     </div>
                     <button
                         type="button"
-                        aria-label="Next image"
+                        aria-label={t('nextImage')}
                         onClick={() => move(1)}
                         className={control}
                     >

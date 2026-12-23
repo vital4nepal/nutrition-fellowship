@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import {
     BarChart3,
     Clock,
@@ -25,7 +26,7 @@ const skillIcons = {
 };
 
 /** The most frequent skills. Equal counts keep the data file order. */
-const topSkills = skills
+const getTopSkills = () => skills
     .map((row) => {
         const count = row.counts.reduce((sum, value) => sum + value, 0);
         return {
@@ -72,11 +73,11 @@ const SkillStats = ({ hue }) => {
                 </span>
                 <span className="sr-only">{VOICES}+</span>
                 <span className="text-meta text-ink">
-                    students have shared their aspirations, challenges and needs
+                    {t('studentsHaveSharedTheirAspirationsChallengesAndAlt')}
                 </span>
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
-                {topSkills.map(({ id, label, share, icon: Icon }) => (
+                {getTopSkills().map(({ id, label, share, icon: Icon }) => (
                     <li key={id} className="flex flex-col">
                         <span className="flex items-center gap-2.5" aria-hidden="true">
                             <span className={`shrink-0 ${hue.text}`}>
@@ -92,7 +93,7 @@ const SkillStats = ({ hue }) => {
                             </span>
                         </span>
                         <span className="sr-only">
-                            {share}% want {label}
+                            {share}{t('want')} {label}
                         </span>
                         <span className="mt-1 text-ui font-semibold text-ink" aria-hidden="true">
                             {label}

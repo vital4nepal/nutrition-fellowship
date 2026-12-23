@@ -1,20 +1,21 @@
+import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { email, emailHref } from '../data/site';
 import { Section, SectionTitle, primaryButton, textLink } from './ui';
 
 const fields = [
-    { name: 'name', label: 'Full Name', type: 'text', autoComplete: 'name' },
-    { name: 'email', label: 'Email Address', type: 'email', autoComplete: 'email' },
-    { name: 'message', label: 'Your Thoughts', type: 'textarea' },
+    { name: 'name', get label() { return t('fullName'); }, type: 'text', autoComplete: 'name' },
+    { name: 'email', get label() { return t('emailAddress'); }, type: 'email', autoComplete: 'email' },
+    { name: 'message', get label() { return t('yourThoughts'); }, type: 'textarea' },
 ];
 
 const inputClass =
     'w-full appearance-none rounded-none border border-line-strong bg-surface px-3 ' +
     'text-body focus:border-green';
 
-const errorText = (
+const errorText = () => (
     <>
-        Could not send your message. Please email us at{' '}
+        {t('couldNotSendYourMessagePleaseEmail')}{' '}
         <a href={emailHref} className={`underline ${textLink}`}>
             {email}
         </a>
@@ -28,13 +29,13 @@ export function MessageForm({
     fields: formFields,
     idPrefix,
     subject,
-    submitLabel = 'Submit',
-    sentText = 'Thank you. We received your message.',
+    submitLabel = t('submit'),
+    sentText = t('thankYouWeReceivedYourMessage'),
     className = '',
 }) {
     const [status, setStatus] = useState('idle');
     const [counts, setCounts] = useState({});
-    const messages = { sending: 'Sending your message...', sent: sentText, error: errorText };
+    const messages = { sending: t('sendingYourMessage'), sent: sentText, error: errorText() };
 
     // On a phone the result sits under the button, often below the screen.
     const result = useRef(null);
@@ -134,11 +135,11 @@ export function MessageForm({
                                 className={`${inputClass} h-12`}
                             >
                                 <option value="" disabled>
-                                    Choose one
+                                    {t('chooseOne')}
                                 </option>
                                 {options.map((option) => (
                                     <option key={option} value={option}>
-                                        {option}
+                                        {{ Student: t('student'), Professional: t('professional'), Organization: t('organization') }[option]}
                                     </option>
                                 ))}
                             </select>
@@ -190,9 +191,9 @@ function Thoughts() {
                     'lg:self-start'
                 }
             >
-                <SectionTitle>Place Your Thoughts</SectionTitle>
+                <SectionTitle>{t('placeYourThoughts')}</SectionTitle>
                 <p className="mt-3 text-body text-muted">
-                    We would love to hear feedback and questions from you.
+                    {t('weWouldLoveToHearFeedbackAnd')}
                 </p>
             </div>
             <ThoughtsForm
