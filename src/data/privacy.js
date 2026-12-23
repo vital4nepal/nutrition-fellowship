@@ -12,7 +12,9 @@ export const privacySections = [
     },
     {
         title: 'You do not need an account',
-        paragraphs: ['You can read every page without an account. The site has no sign-in.'],
+        paragraphs: [
+            'You can read every page without an account. Only organizers and reviewers sign in, on the organizer pages of the calendar.',
+        ],
     },
     {
         title: 'Messages and join requests',
@@ -24,6 +26,21 @@ export const privacySections = [
             'The join form also asks for your country and whether you are a student, a professional or an organization.',
             'We use these details to answer you and to consider your request to join.',
             'Web3Forms, a form service, delivers each message to us. Its privacy policy applies to the data it handles.',
+        ],
+    },
+    {
+        title: 'Calendar organizers',
+        paragraphs: [
+            'An organizer signs in to submit a program, and a reviewer signs in to approve it. Clerk, a sign-in service, handles both sign-ins.',
+            'Clerk loads when someone opens the organizer pages. It does not load on the other pages.',
+        ],
+        items: [
+            'We keep the organizer email address and the program details: title, organization, location, dates, times, description and web address.',
+            'For each program we keep the review status, the time of the last change, the email address of the last reviewer and the reviewer note. A new review replaces the earlier values.',
+            'A reviewer must approve a program that an organizer submits before it appears on the site. Programs that we add ourselves do not go through this step.',
+            'The site and the calendar feeds show the program details only. They never show the organizer email address.',
+            'A cancelled program can stay in the calendar feeds, marked as cancelled, so that subscribers see the change.',
+            'Clerk sets the cookies that keep a signed-in person signed in. Its privacy policy applies to the data it handles.',
         ],
     },
     {
@@ -46,8 +63,11 @@ export const privacySections = [
     },
     {
         title: 'What stays in your browser',
-        paragraphs: [
-            'The site saves your cookie choice and the time you made it in your browser. They never leave your device. The site saves nothing else.',
+        paragraphs: ['The site saves these items in your browser. They never leave your device.'],
+        items: [
+            'Your language choice and calendar choice (English or Nepali, AD or BS).',
+            'Your calendar view (summary or calendar).',
+            'Your cookie choice and the time you made it.',
         ],
     },
     {
@@ -67,7 +87,7 @@ export const privacySections = [
     {
         title: 'Hosting',
         paragraphs: [
-            'Cloudflare hosts the site. Cloudflare sees your IP address and the pages you request, to deliver the site and to keep it secure.',
+            'Cloudflare hosts the site and stores the calendar data. Cloudflare sees your IP address and the pages you request, to deliver the site and to keep it secure.',
             'We serve the fonts and images from our own server. We do not load fonts from Google.',
             'The NutriPulse Nepal dashboard reads files you choose in your browser. The site does not upload them.',
         ],

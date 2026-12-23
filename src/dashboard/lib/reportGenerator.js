@@ -13,7 +13,7 @@ export const generateReport = (data) => {
   // Add title and header
   doc.setFontSize(20);
   doc.setTextColor(34, 197, 94); // #22C55E
-  doc.text('NutriPulse Nepal - Progress Report', 20, currentY);
+  doc.text('NutriPulse Nepal - Progress Report (Demo Data)', 20, currentY);
   currentY += 10;
   
   // Add date and time

@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { useState } from 'react';
 import { Globe, MessageSquareText, UserRound, Users } from 'lucide-react';
 import { tickTo, useTicker } from './Ticker';
@@ -8,18 +9,18 @@ const ICON_SIZE = 28;
 // The figures come from the owner's website updates document.
 const facts = [
     {
-        value: '600+',
-        label: 'national and global nutrition stakeholders',
+        value: '800+',
+        get label() { return t('nationalAndGlobalNutritionStakeholders'); },
         icon: <Users size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />,
     },
     {
-        value: '4+',
-        label: 'countries',
+        value: '5+',
+        get label() { return t('countries'); },
         icon: <Globe size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />,
     },
     {
-        value: '2 out of 3',
-        label: 'members are students or emerging professionals',
+        get value() { return t('number2OutOf3'); },
+        get label() { return t('membersAreStudentsOrEmergingProfessionals'); },
         // Three people, two filled: the real share.
         icon: (
             <span className="flex gap-1.5">
@@ -37,7 +38,7 @@ const facts = [
     },
     {
         value: '500+',
-        label: 'students have shared their aspirations, challenges and needs through this platform',
+        get label() { return t('studentsHaveSharedTheirAspirationsChallengesAnd'); },
         icon: <MessageSquareText size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />,
     },
 ];
@@ -45,40 +46,31 @@ const facts = [
 const tabs = [
     {
         id: 'vision',
-        label: 'Our Vision',
-        panel: (
+        get label() { return t('ourVision'); },
+        get panel() { return (
             <div className="space-y-3">
                 <p className="max-w-[65ch] font-serif text-sub font-semibold text-green">
-                    “No child or woman is deprived of the right to be free from undernutrition, or
-                    suffers from the ill effects of overnutrition.”
+                    {t('noChildOrWomanIsDeprivedOf')}
                 </p>
                 <p className="max-w-[65ch] text-body text-muted">
-                    “Bound by Purpose, United for Nutrition.”
+                    {t('boundByPurposeUnitedForNutritionAlt')}
                 </p>
             </div>
-        ),
+        ); },
     },
     {
         id: 'value',
-        label: 'Value Proposition',
-        panel: (
+        get label() { return t('valueProposition'); },
+        get panel() { return (
             <div className="space-y-3 text-body text-ink">
                 <p className="max-w-[65ch]">
-                    The Fellowship brings together stakeholders to strengthen the skills and
-                    competencies of students and young professionals so they can help address the
-                    unfinished issue of undernutrition as well as emerging nutrition challenges
-                    the world is facing. Students and young professionals work with experts,
-                    mentors, learn directly from nutrition programs, and build their skills in
-                    data analysis, research and evidence generation.
+                    {t('theFellowshipBringsTogetherStakeholdersToStrengthen')}
                 </p>
                 <p className="max-w-[65ch]">
-                    The Fellowship also gives them a platform to participate in policy discussions
-                    using the insights they generate and use their collective voice to improve
-                    policies, programs and advocate for actions and accountability on nutrition
-                    commitments.
+                    {t('theFellowshipAlsoGivesThemAPlatform')}
                 </p>
             </div>
-        ),
+        ); },
     },
 ];
 
@@ -108,7 +100,7 @@ const About = () => {
         <div id="aboutus" className="mt-6">
             <div
                 role="tablist"
-                aria-label="About Us"
+                aria-label={t('aboutUs')}
                 onKeyDown={onTabKeyDown}
                 className="flex flex-wrap gap-x-6 border-b border-line"
             >
@@ -150,11 +142,10 @@ const About = () => {
 
             <section className="mt-8 space-y-3">
                 <SectionTitle as="h2" size="sidebar">
-                    Our Reach
+                    {t('ourReach')}
                 </SectionTitle>
                 <p className="max-w-[65ch] text-body text-ink">
-                    The Fellowship has expanded beyond Nepal, with growing engagement in Pakistan,
-                    Bangladesh and Sri Lanka.
+                    {t('theFellowshipHasExpandedBeyondNepalWith')}
                 </p>
                 <dl
                     ref={reachRef}

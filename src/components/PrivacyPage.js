@@ -1,16 +1,14 @@
+import { t, useLanguage } from '../i18n/index.js';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { privacySections } from '../data/privacy';
 import { email } from '../data/site';
 import { SectionTitle, SubTitle, textLink, useDocumentTitle } from './ui';
 
-const TITLE = 'Privacy Policy';
-const DESCRIPTION =
-    'What data the Nutrition Fellowship website collects, why, who receives it and how you control it.';
-
-/** /privacy. The text comes from src/data/privacy.js. */
+/** /privacy. The policy text is English only. A Nepali reader sees a note that says so. */
 function PrivacyPage() {
-    useDocumentTitle(TITLE, DESCRIPTION);
+    const language = useLanguage();
+    useDocumentTitle(t('privacyPolicy'), t('privacyPolicyDescription'));
 
     return (
         <>
@@ -21,13 +19,14 @@ function PrivacyPage() {
                 }
             >
                 <ArrowLeft size={18} aria-hidden="true" />
-                Back to home
+                {t('backToHome')}
             </Link>
             <article className="mt-4 max-w-[70ch]">
                 <SectionTitle as="h1" className="animate-rise">
-                    {TITLE}
+                    {t('privacyPolicy')}
                 </SectionTitle>
-                <div className="mt-8 space-y-10">
+                {language === 'bs' && <p className="mt-4 text-body text-ink">{t('privacyEnglishOnly')}</p>}
+                <div lang="en" className="mt-8 space-y-10">
                     {privacySections.map(({ title, paragraphs = [], items = [] }) => (
                         <section key={title}>
                             <SubTitle as="h2">{title}</SubTitle>

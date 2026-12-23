@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import PageWrapper from "../components/layout/PageWrapper";
@@ -5,14 +6,14 @@ import { useDocumentTitle } from "../../components/ui";
 import { dashboardPath } from "../lib/paths";
 
 const NotFound = () => {
-  // No description here: a description also sets a canonical link, and a missing page needs none.
-  useDocumentTitle("Page not found | NutriPulse Nepal");
+  // No description: a missing page must not claim a canonical address.
+  useDocumentTitle(`${t('pageNotFound')} | NutriPulse Nepal`);
 
   return (
-    <PageWrapper title="Page not found">
-      <p className="mb-6 text-muted">This page does not exist or has moved.</p>
+    <PageWrapper title={t('pageNotFound')}>
+      <p className="mb-6 text-muted">{t('thisPageDoesNotExistOrHas')}</p>
       <Button asChild size="lg">
-        <Link to={dashboardPath()}>Back to the dashboard</Link>
+        <Link to={dashboardPath()}>{t('backToTheDashboard')}</Link>
       </Button>
     </PageWrapper>
   );

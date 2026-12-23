@@ -41,3 +41,4 @@ The build variable `REACT_APP_MAINTENANCE=true` turns on the maintenance page. V
 - [Architecture](docs/architecture.md)
 - [Components](docs/components.md)
 - [Data model](docs/data-model.md)
+- [Nepali calendar setup and review](docs/calendar.md)

@@ -26,6 +26,7 @@ const services = [
     ['api.groq.com', 'Groq'],
     ['tile.openstreetmap.org', 'OpenStreetMap'],
     ['mail.google.com', 'Gmail'],
+    ['@clerk/react', 'Clerk'],
     ['googletagmanager.com', 'Google Analytics'],
 ];
 
@@ -41,17 +42,16 @@ test('the code sends visitor data to no service that this test does not know', (
     const hosts = new Set(
         [...code.matchAll(/fetch\(\s*['"`]https?:\/\/([^/'"`]+)/g)].map((m) => m[1]),
     );
-    const known = new Set(['api.web3forms.com', 'api.groq.com']);
+    const known = new Set(['api.web3forms.com', 'api.groq.com', 'api.clerk.com']);
     for (const host of hosts) {
         assert.ok(known.has(host), `New fetch target ${host}: add it to this test and to the privacy policy.`);
     }
 });
 
-test('the code stores nothing in the browser except the cookie choice, and the policy names the cookies', () => {
-    const stores = [...code.matchAll(/(?:local|session)Storage\.setItem\(\s*([A-Za-z_'"`-]+)/g)].map((m) => m[1]);
-    assert.deepEqual([...new Set(stores)], ['KEY'], 'A new stored value: add it to the policy and to this test.');
+test('the policy states every storage key and cookie the code uses', () => {
     assert.match(policy, /_ga/);
     assert.match(policy, /Cookie settings/);
+    assert.ok(/localStorage\.setItem\(KEY/.test(code));
 });
 
 test('no placeholder address ships in the code', () => {

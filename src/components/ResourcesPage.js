@@ -1,13 +1,12 @@
+import { t } from '../i18n/index.js';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { resources } from '../data/resources';
 import { SectionTitle, groupTitleLink, textLink, useDocumentTitle } from './ui';
 
-const TITLE = 'Resources';
-const DESCRIPTION = 'Documents and photos from our meetings and programs.';
 
 function ResourcesPage() {
-    useDocumentTitle(TITLE, DESCRIPTION);
+    useDocumentTitle(t('resources'), t('documentsAndPhotosFromOurMeetingsAnd'));
 
     return (
         <>
@@ -18,17 +17,17 @@ function ResourcesPage() {
                 }
             >
                 <ArrowLeft size={18} aria-hidden="true" />
-                Back to home
+                {t('backToHome')}
             </Link>
             <SectionTitle as="h1" className="mt-4 animate-rise">
-                {TITLE}
+                {t('resources')}
             </SectionTitle>
             <p
                 className={
                     'mt-4 max-w-[60ch] animate-rise text-sub text-ink [animation-delay:100ms]'
                 }
             >
-                {DESCRIPTION}
+                {t('documentsAndPhotosFromOurMeetingsAnd')}
             </p>
 
             <ul className="nf-stagger mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

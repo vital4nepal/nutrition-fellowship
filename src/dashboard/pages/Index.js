@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import PageWrapper from '../components/layout/PageWrapper';
@@ -24,8 +25,8 @@ const highlights = [
 ];
 
 const completion = [
-  { label: 'Data Completion', percent: 85 },
-  { label: 'Target Achievement', percent: 62 },
+  { get label() { return t('dataCompletion'); }, percent: 85 },
+  { get label() { return t('targetAchievement'); }, percent: 62 },
 ];
 
 const SectionHeading = ({ children, label, info }) => (
@@ -36,52 +37,52 @@ const SectionHeading = ({ children, label, info }) => (
 );
 
 const Index = () => {
-  usePageTitle('Dashboard Home');
+  usePageTitle(t('dashboardHome'));
   const { inputMetrics, impactMetrics } = useData();
 
   return (
     <PageWrapper>
       <div className="space-y-12">
         <section className="max-w-3xl space-y-4">
-          <h1 className="text-2xl text-green lg:text-3xl">NutriPulse Nepal</h1>
+          <h1 className="text-2xl text-green lg:text-3xl">NutriPulse Nepal ({t('demoData')})</h1>
           <p className="text-muted">
-            NutriPulse Nepal is a cutting-edge online dashboard offering real-time insights into Nepal's key nutrition indicators, from impact and outcomes to outputs and interventions. By tracking performance and trends, and highlighting areas needing attention, it empowers policymakers and practitioners to drive data-informed, accountable actions for nutrition improvements.
+            {t('dashboardIntro')}
           </p>
-          <p className="text-muted">Key features include:</p>
+          <p className="text-muted">{t('keyFeaturesInclude')}</p>
           <ul className="list-disc space-y-1 pl-5 text-muted marker:text-green">
-            <li>Monitoring of essential child nutrition indicators</li>
-            <li>Tracking of crucial maternal health metrics</li>
-            <li>Regional performance analysis across provinces</li>
-            <li>Progress tracking towards national health goals</li>
-            <li>Direct communication channel with health authorities</li>
+            <li>{t('monitoringOfEssentialChildNutritionIndicators')}</li>
+            <li>{t('trackingOfCrucialMaternalHealthMetrics')}</li>
+            <li>{t('regionalPerformanceAnalysisAcrossProvinces')}</li>
+            <li>{t('progressTrackingTowardsNationalHealthGoals')}</li>
+            <li>{t('directCommunicationChannelWithHealthAuthorities')}</li>
           </ul>
         </section>
 
         <section className="border-t border-line pt-10">
-          <SectionHeading label="child nutrition indicators" info={childNutritionInfo}>
-            Child Nutrition Indicators
+          <SectionHeading label={t('childNutritionIndicators')} info={childNutritionInfo}>
+            {t('childNutritionIndicatorsAlt')}
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <IndicatorChart title="Weight & Height Measured" data={getMonthlySeries('Weight & Height Measured')} />
-            <IndicatorChart title="Treated for Malnutrition" data={getMonthlySeries('Treated for Malnutrition')} />
-            <IndicatorChart title="Counseling Sessions" data={getMonthlySeries('Counseling Sessions')} />
+            <IndicatorChart title={t('weightHeightMeasured')} data={getMonthlySeries('Weight & Height Measured')} />
+            <IndicatorChart title={t('treatedForMalnutrition')} data={getMonthlySeries('Treated for Malnutrition')} />
+            <IndicatorChart title={t('counselingSessions')} data={getMonthlySeries('Counseling Sessions')} />
           </div>
         </section>
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-12 border-t border-line pt-10 lg:grid-cols-12">
           <section className="lg:col-span-8">
-            <SectionHeading label="maternal nutrition indicators" info={maternalNutritionInfo}>
-              Maternal Nutrition Indicators
+            <SectionHeading label={t('maternalNutritionIndicators')} info={maternalNutritionInfo}>
+              {t('maternalNutritionIndicatorsAlt')}
             </SectionHeading>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <IndicatorChart title="IFA During ANC" data={getMonthlySeries('IFA During ANC')} />
-              <IndicatorChart title="Nutrition Counseling" data={getMonthlySeries('Nutrition Counseling')} />
-              <IndicatorChart title="Weight Monitoring" data={getMonthlySeries('Weight Monitoring')} />
+              <IndicatorChart title={t('ifaDuringANC')} data={getMonthlySeries('IFA During ANC')} />
+              <IndicatorChart title={t('nutritionCounseling')} data={getMonthlySeries('Nutrition Counseling')} />
+              <IndicatorChart title={t('weightMonitoring')} data={getMonthlySeries('Weight Monitoring')} />
             </div>
           </section>
 
           <section className="lg:col-span-4">
-            <h2 className="mb-5 text-xl text-green lg:text-2xl">Monthly Highlights</h2>
+            <h2 className="mb-5 text-xl text-green lg:text-2xl">{t('monthlyHighlights')}</h2>
             <ul className="space-y-3 border border-line bg-surface p-5 text-muted">
               {highlights.map((text) => (
                 <li key={text} className="flex items-start gap-2">
@@ -114,8 +115,8 @@ const Index = () => {
         </div>
 
         <section className="border-t border-line pt-10">
-          <SectionHeading label="impact indicators" info={impactIndicatorsInfo}>
-            Impact Indicators
+          <SectionHeading label={t('impactIndicators')} info={impactIndicatorsInfo}>
+            {t('impactIndicatorsAlt')}
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {impactMetrics.map((metric) => (
@@ -132,8 +133,8 @@ const Index = () => {
         </section>
 
         <section className="border-t border-line pt-10">
-          <SectionHeading label="input indicators" info={inputIndicatorsInfo}>
-            Input Indicators
+          <SectionHeading label={t('inputIndicators')} info={inputIndicatorsInfo}>
+            {t('inputIndicatorsAlt')}
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {inputMetrics.map((metric) => (

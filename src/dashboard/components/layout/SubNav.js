@@ -1,16 +1,17 @@
+import { t } from '../../../i18n/index.js';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { dashboardPath } from '../../lib/paths';
 
 const links = [
-  { name: 'Overview', path: dashboardPath() },
-  { name: 'Output', path: dashboardPath('output') },
-  { name: 'Impact', path: dashboardPath('impact') },
+  { get name() { return t('overview'); }, path: dashboardPath() },
+  { get name() { return t('output'); }, path: dashboardPath('output') },
+  { get name() { return t('impact'); }, path: dashboardPath('impact') },
   { name: 'N4G', path: dashboardPath('n4g-dashboard') },
-  { name: 'Profile', path: dashboardPath('profile') },
-  { name: 'Import data', path: dashboardPath('data-import') },
-  { name: 'About', path: dashboardPath('about') },
+  { get name() { return t('profile'); }, path: dashboardPath('profile') },
+  { get name() { return t('importData'); }, path: dashboardPath('data-import') },
+  { get name() { return t('about'); }, path: dashboardPath('about') },
 ];
 
 const MENU_ID = 'dashboard-pages';
@@ -21,7 +22,7 @@ const SubNav = () => {
   const { pathname } = useLocation();
   const current = pathname.replace(/\/$/, '');
   const [open, setOpen] = useState(false);
-  const here = links.find((l) => l.path === current)?.name ?? 'Overview';
+  const here = links.find((l) => l.path === current)?.name ?? t('overview');
 
   useEffect(() => {
     if (!open) return undefined;
@@ -32,11 +33,13 @@ const SubNav = () => {
 
   return (
     <nav
-      aria-label="Nutrition Dashboard"
+      aria-label={t('nutritionDashboard')}
       className="sticky top-[var(--nf-header-h,0px)] z-30 border-b border-line bg-paper/90 backdrop-blur"
     >
       <div className="mx-auto flex max-w-content items-center justify-between gap-6 px-4 lg:px-6">
-        <p className="py-3 font-serif text-lg font-semibold text-ink">Nutrition Dashboard</p>
+        <p className="py-3 font-serif text-lg font-semibold leading-tight text-ink">
+          {t('nutritionDashboard')} <span className="whitespace-nowrap">({t('demoData')})</span>
+        </p>
         <button
           type="button"
           onClick={() => setOpen(!open)}

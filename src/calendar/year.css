@@ -1,0 +1,259 @@
+.year-map {
+    --columns: repeat(12, minmax(0, 1fr));
+    border-top: 1px solid #D8D3C7;
+}
+.year-map nav, .year-map section {
+    display: grid;
+    grid-template-columns: 15% 1fr;
+}
+.year-map nav span {
+    font-size: 22px;
+}
+.year-map nav {
+    color: #FCFBF8;
+    background: #183A1B;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+.year-map nav span, .year-map h3 {
+    padding: 18px 20px;
+}
+.year-map nav div, .year-map ul {
+    display: grid;
+    grid-template-columns: var(--columns);
+}
+.year-map nav button {
+    min-height: 48px;
+    text-transform: uppercase;
+}
+.year-map nav button:hover, .year-map nav [aria-current] {
+    background: #A5CA8E;
+    color: #183A1B;
+}
+.year-map section {
+    margin-top: 5px;
+    color: var(--lane);
+    box-shadow: inset 5px 0 var(--lane);
+}
+.year-map .head {
+    align-self: center;
+}
+.year-map h3 {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.12;
+}
+.year-map ul {
+    background: linear-gradient(90deg, #183A1B0A 1px, transparent 1px) 0 0 / calc(100% / 12) 100%;
+    padding: 16px 6px;
+    row-gap: 14px;
+    grid-auto-flow: row dense;
+}
+.year-map ul li {
+    padding: 0 4px;
+}
+.year-map .card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.year-map ul li span {
+    display: block;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    padding-top: 8px;
+}
+.year-map strong, .year-map small {
+    display: block;
+    color: #1D2420;
+    margin-top: 5px;
+}
+.year-map strong {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.32;
+}
+.year-map small {
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #545B55;
+}
+.year-map b {
+    display: inline-block;
+    background: var(--lane);
+    color: white;
+    padding: 2px 6px;
+    margin-left: 5px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+}
+.year-map .card.pending {
+    border: 1px dashed;
+}
+.year-map .card[data-next], .year-map .card:hover, .year-map .card:focus-visible {
+    background: #FCFBF8;
+    border-color: currentColor;
+    box-shadow: 0 3px var(--lane);
+}
+/* Soft cards: no outlines, a light shadow, the next event filled in the lane color. */
+.year-map.look-c section {
+    box-shadow: none;
+    margin-top: 10px;
+}
+.year-map.look-c ul {
+    background: none;
+}
+.year-map.look-c .card {
+    border: 0;
+    background: #FCFBF8;
+    box-shadow: 0 1px 2px #183A1B1F, 0 4px 14px #183A1B12;
+}
+.year-map.look-c .card:hover,
+.year-map.look-c .card:focus-visible {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px #183A1B24, 0 0 0 1px var(--lane);
+}
+.year-map.look-c .card[data-next]:hover,
+.year-map.look-c .card[data-next]:focus-visible {
+    background: var(--lane);
+    box-shadow: 0 8px 22px #183A1B3D;
+}
+.year-map.look-c .card.pending {
+    background: #FCFBF8B3;
+}
+.year-map.look-c .card[data-next] {
+    border: 0;
+    background: var(--lane);
+    color: #FCFBF8;
+    box-shadow: 0 6px 18px #183A1B33;
+}
+.year-map.look-c .card[data-next] strong,
+.year-map.look-c .card[data-next] small {
+    color: #FCFBF8;
+}
+.year-map.look-c .card[data-next] small {
+    opacity: 0.9;
+}
+.year-map.look-c .card[data-next] b {
+    background: #FCFBF8;
+    color: var(--lane);
+}
+/* Our own events: filled in the accent color, also on hover. */
+.year-map.look-c .card.featured {
+    --lane: #B15219;
+    background: var(--lane);
+    color: #FFFFFF;
+}
+.year-map.look-c .card.featured strong, .year-map.look-c .card.featured small {
+    color: #FFFFFF;
+}
+.year-map.look-c ul li span {
+    border-top: 0;
+    padding-top: 0;
+}
+/* A full lane: cards four across, grouped by month. A small group shares its row with the next one. */
+.year-map .by-month {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 16px 8px;
+    padding: 16px 10px;
+}
+.year-map h4 {
+    grid-column: 1 / -1;
+    padding-bottom: 5px;
+    border-bottom: 1px solid color-mix(in srgb, var(--lane) 35%, transparent);
+    font-size: 14px;
+    font-weight: 700;
+}
+.year-map .by-month > div {
+    display: grid;
+    grid-column: span var(--span);
+    grid-template-columns: repeat(var(--span), minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 1fr;
+    gap: 8px;
+}
+.year-map .by-month .card {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+}
+.year-map .by-month span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.year-map .by-month b {
+    margin: 0;
+}
+/* Every card in a section gets the height of its tallest card. The flex column keeps the text at the top. */
+@media (min-width: 1001px) {
+    .year-map ul {
+        grid-auto-rows: 1fr;
+    }
+    .year-map ul .card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    /* Each month is its own grid, so a month of short titles needs the height of a three-line title. */
+    .year-map .by-month .card {
+        min-height: 122px;
+    }
+}
+@media (max-width: 1000px) {
+    .year-map .by-month,.year-map .by-month > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .year-map .by-month {
+        padding: 0 16px 16px 20px;
+    }
+    .year-map .by-month > div {
+        grid-column: auto;
+    }
+    .year-map section, .year-map ul {
+        display: block;
+    }
+    .year-map .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-right: 16px;
+    }
+    /* The months label the timeline columns, and a phone has no timeline. */
+    .year-map nav {
+        display: none;
+    }
+    .year-map ul {
+        background: none;
+        padding: 0 16px 16px 28px;
+    }
+    .year-map ul li {
+        border-left: 1px solid;
+        padding: 4px 0 4px 16px;
+    }
+    .year-map ul li span {
+        border: 0;
+        padding: 0;
+    }
+    .year-map .card {
+        font-size: 16px;
+    }
+}
