@@ -2,7 +2,7 @@ import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Calendar as CalendarIcon, Clock, ExternalLink, MapPin, X } from 'lucide-react';
-import { SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
+import { BackLink, SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
 import { scheduledPrograms, tentativePrograms, wide } from './schedule';
@@ -37,7 +37,7 @@ export const secondaryButton =
     'inline-flex items-center justify-center px-4 min-h-11 border border-green text-green font-semibold transition-colors hover:bg-green hover:text-surface disabled:opacity-50';
 export const dangerButton =
     'inline-flex items-center justify-center px-4 min-h-11 border border-danger text-danger font-semibold transition-colors hover:bg-danger hover:text-surface disabled:opacity-50';
-export const link = 'inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
+const link ='inline-flex items-center min-h-11 text-green underline underline-offset-4 font-semibold';
 export const input = 'block w-full min-h-11 border border-line-strong bg-surface p-2 mt-1 text-ink';
 export function Program({ event: e, publicEvent = false }) {
     return (
@@ -443,7 +443,8 @@ export default function Calendar() {
     });
     return (
         <>
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <BackLink />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                 <SectionTitle as="h1">{t('eventCalendarAlt')}</SectionTitle>
                 <Link className={button} to="/calendar/submit">
                     {t('submitOrManageEvents')}

@@ -1,9 +1,8 @@
 import { t } from '../i18n/index.js';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { ThoughtsForm } from './Thoughts';
-import { SectionTitle, textLink, useDocumentTitle } from './ui';
+import { BackLink, SectionTitle, textLink, useDocumentTitle } from './ui';
 
 
 /** /contact. The same message form as the home page, with the email address beside it. */
@@ -12,15 +11,7 @@ function ContactPage() {
 
     return (
         <>
-            <Link
-                to="/"
-                className={
-                    'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' + textLink
-                }
-            >
-                <ArrowLeft size={18} aria-hidden="true" />
-                {t('backToHome')}
-            </Link>
+            <BackLink />
             <div className="mt-4 grid gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                     <SectionTitle as="h1" className="animate-rise">

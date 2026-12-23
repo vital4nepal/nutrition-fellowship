@@ -1,8 +1,8 @@
 import { t } from '../i18n/index.js';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { resources } from '../data/resources';
-import { SectionTitle, groupTitleLink, textLink, useDocumentTitle } from './ui';
+import { BackLink, SectionTitle, groupTitleLink, useDocumentTitle } from './ui';
 
 
 function ResourcesPage() {
@@ -10,15 +10,7 @@ function ResourcesPage() {
 
     return (
         <>
-            <Link
-                to="/"
-                className={
-                    'inline-flex min-h-11 items-center gap-2 font-semibold text-green ' + textLink
-                }
-            >
-                <ArrowLeft size={18} aria-hidden="true" />
-                {t('backToHome')}
-            </Link>
+            <BackLink />
             <SectionTitle as="h1" className="mt-4 animate-rise">
                 {t('resources')}
             </SectionTitle>

@@ -246,7 +246,6 @@ export default {
     reviewPrograms: "कार्यक्रमहरूको समीक्षा गर्नुहोस्",
     nutritionFellowshipProgramSubmissions: "Nutrition Fellowship का कार्यक्रमका लागि प्राप्त आवेदनहरू",
     calendarServiceUnavailable: "पात्रो सेवा उपलब्ध छैन।",
-    eventCalendarAltAlt: "← कार्यक्रम पात्रो",
     signInIsNotConfiguredYetPlease: "साइन इन गर्ने सुविधा अझै तयार छैन। केही समयपछि फेरि हेर्नुहोस्।",
     clickACardForDetails: "थप विवरणका लागि कार्यक्रमको कार्डमा क्लिक गर्नुहोस्।",
     conferences: "सम्मेलनहरू",
