@@ -26,6 +26,7 @@ export default {
     resources: "स्रोत सामग्री",
     nepalNutritionAndFoodSecurityPortal: "नेपाल पोषण तथा खाद्य सुरक्षा पोर्टल",
     seeHighlights: "मुख्य झलक हेर्नुहोस्",
+    euVisit: "युरोपेली सङ्घ (EU) को भ्रमण",
     nationalVitaminASupplementationMonitoringByStudents: "नेपालमा राष्ट्रिय भिटामिन ए वितरण कार्यक्रमको विद्यार्थीद्वारा अनुगमन, नोभेम्बर २०२६",
     strategyMeetingWithJPGSPHBRACUniversity: "BRAC University को JPG-SPH सँग रणनीतिक बैठक",
     dataCampDietaryAssessmentSindhUniversityPakistan: "डेटा क्याम्प: आहार मूल्याङ्कन, सिन्ध विश्वविद्यालय, पाकिस्तान",
