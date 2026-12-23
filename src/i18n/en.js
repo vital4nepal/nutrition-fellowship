@@ -26,6 +26,7 @@ export default {
     resources: "Resources",
     nepalNutritionAndFoodSecurityPortal: "Nepal Nutrition and Food Security Portal",
     seeHighlights: "See highlights",
+    euVisit: "European Union (EU) visit",
     nationalVitaminASupplementationMonitoringByStudents: "National Vitamin A Supplementation: Monitoring by Students in Nepal, November 2026",
     strategyMeetingWithJPGSPHBRACUniversity: "Strategy meeting with JPG-SPH, BRAC University",
     dataCampDietaryAssessmentSindhUniversityPakistan: "Data Camp: Dietary Assessment, Sindh University, Pakistan",
