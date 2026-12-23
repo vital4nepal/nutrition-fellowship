@@ -21,12 +21,15 @@ const MENU_ID = 'dashboard-pages';
 const SubNav = () => {
   const { pathname } = useLocation();
   const current = pathname.replace(/\/$/, '');
-  const [open, setOpen] = useState(false);
-  const here = links.find((l) => l.path === current)?.name ?? t('overview');
+  // The menu is open for one address only, so Back closes it too.
+  const [openAt, setOpenAt] = useState(null);
+  const open = openAt === pathname;
+  const setOpen = (value) => setOpenAt(value ? pathname : null);
+  const here = links.find((l) => l.path === current)?.name ?? t('pages');
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (event) => event.key === 'Escape' && setOpen(false);
+    const onKey = (event) => event.key === 'Escape' && setOpenAt(null);
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
@@ -64,7 +67,7 @@ const SubNav = () => {
           ))}
         </ul>
       </div>
-      <ul id={MENU_ID} hidden={!open} className="border-t border-line px-4 pb-2 lg:hidden">
+      <ul id={MENU_ID} hidden={!open} className="max-h-[calc(100dvh-var(--nf-header-h,0px)-52px)] overflow-y-auto overscroll-contain border-t border-line px-4 pb-2 lg:hidden">
         {links.map(({ name, path }) => (
           <li key={path}>
             <Link

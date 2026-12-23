@@ -1,245 +1,125 @@
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { historicalData } from '../data/historicalData';
-import { regions } from '../data/regionsData';
-import { monthlyData } from '../data/monthlyData';
-import { childrenOutputData, maternalOutputData, inputMetrics } from '../data/outputData';
-import { whaTargets } from '../data/whaTargets';
+import { jsPDF } from 'jspdf';
+import { autoTable } from 'jspdf-autotable';
+import { historicalData } from '../data/historicalData.js';
+import { regions } from '../data/regionsData.js';
+import { childIndicators, maternalIndicators } from '../data/outputData.js';
+import { whaTargets } from '../data/whaTargets.js';
 
-export const generateReport = (data) => {
+const GREEN = [34, 197, 94]; // #22C55E
+const MARGIN = 20;
+// A heading moves to the next page when less than this is left, so it stays with its table.
+const ROOM_FOR_TABLE = 45;
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** One row per indicator of historicalData: first value, last value, change, trend and status. */
+export const trendRows = () =>
+  Object.entries(historicalData).map(([indicator, points]) => {
+    const first = points[0].value;
+    const last = points[points.length - 1].value;
+    const change = Number((last - first).toFixed(1));
+    const target = whaTargets.find((item) => item.indicator.toLowerCase() === indicator);
+    // A target below the current value means that a fall is good.
+    const better = target.target2030 < target.current ? change < 0 : change > 0;
+    const trend = change === 0 ? 'No change' : better ? 'Improving' : 'Declining';
+    return [capitalize(indicator), `${first}%`, `${last}%`, `${change}%`, trend, target.status];
+  });
+
+/** One row per indicator: the latest month, its value, and the sum of the months with data. */
+export const monthlyRows = (names, series) =>
+  names.map((name) => {
+    const points = series[name];
+    const latest = points[points.length - 1];
+    const total = points.reduce((sum, point) => sum + point.value, 0);
+    return [name, latest.name, latest.value.toLocaleString('en-US'), total.toLocaleString('en-US')];
+  });
+
+export const buildReport = ({ series, inputMetrics }, now = new Date()) => {
   const doc = new jsPDF();
-  let currentY = 20;
-  
-  // Add title and header
+  const { width, height } = doc.internal.pageSize;
+  let y = MARGIN;
+
+  const heading = (title) => {
+    if (y > height - ROOM_FOR_TABLE) {
+      doc.addPage();
+      y = MARGIN;
+    }
+    doc.setFontSize(16);
+    doc.text(title, MARGIN, y);
+    y += 5;
+  };
+  const table = (head, body, gap = 20) => {
+    autoTable(doc, {
+      startY: y,
+      head: [head],
+      body,
+      theme: 'grid',
+      styles: { fontSize: 10 },
+      headStyles: { fillColor: GREEN },
+    });
+    y = doc.lastAutoTable.finalY + gap;
+  };
+
   doc.setFontSize(20);
-  doc.setTextColor(34, 197, 94); // #22C55E
-  doc.text('NutriPulse Nepal - Progress Report (Demo Data)', 20, currentY);
-  currentY += 10;
-  
-  // Add date and time
+  doc.setTextColor(...GREEN);
+  doc.text('NutriPulse Nepal - Progress Report (Demo Data)', MARGIN, y);
+  y += 10;
   doc.setFontSize(12);
   doc.setTextColor(0);
-  const now = new Date();
-  doc.text(`Generated on: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`, 20, currentY);
-  currentY += 15;
-  
-  // WHA Targets Section
-  doc.setFontSize(16);
-  doc.text('WHA Targets on Nutrition', 20, currentY);
-  currentY += 5;
-  
-  autoTable(doc, {
-    startY: currentY,
-    head: [['Indicator', 'Target 2030', 'Current', 'Annual Reduction', 'Required Rate', 'Status']],
-    body: whaTargets.map((target) => [
+  doc.text(`Generated on: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`, MARGIN, y);
+  y += 15;
+
+  heading('WHA Targets on Nutrition');
+  table(
+    ['Indicator', 'Target 2030', 'Current', 'Annual Change', 'Required Change', 'Status'],
+    whaTargets.map((target) => [
       target.indicator,
       `${target.target2030}%`,
       `${target.current}%`,
       `${target.annualReduction}%`,
       `${target.requiredReduction}%`,
-      target.status
-    ]),
-    theme: 'grid',
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [34, 197, 94] }
+      target.status,
+    ])
+  );
+
+  heading('Historical Trends (2018-2022)');
+  table(['Indicator', '2018', '2022', 'Change', 'Trend', 'Status'], trendRows());
+
+  heading('Detailed Year-by-Year Progress');
+  Object.entries(historicalData).forEach(([indicator, points]) => {
+    table([capitalize(indicator), 'Value'], points.map(({ year, value }) => [String(year), `${value}%`]), 10);
   });
-  
-  currentY = doc.lastAutoTable.finalY + 20;
-  
-  // Historical Trends Section
-  doc.setFontSize(16);
-  doc.text('Historical Trends (2018-2022)', 20, currentY);
-  currentY += 5;
+  y += 10;
 
-  const historicalTrends = Object.entries(historicalData).map(([indicator, data]) => {
-    const startValue = data[0].value;
-    const endValue = data[data.length - 1].value;
-    const change = parseFloat((endValue - startValue).toFixed(1));
-    const trend = change >= 0 ? 'Improving' : 'Declining';
-    const matchingTarget = whaTargets.find(t => t.indicator.toLowerCase() === indicator.toLowerCase());
-    
-    return [
-      indicator.charAt(0).toUpperCase() + indicator.slice(1),
-      `${startValue}%`,
-      `${endValue}%`,
-      `${change}%`,
-      trend,
-      matchingTarget?.status || '-'
-    ];
-  });
+  const monthlyHead = ['Indicator', 'Latest Month', 'Latest Value', 'Total of Reported Months'];
+  heading('Child Nutrition Indicators');
+  table(monthlyHead, monthlyRows(childIndicators, series));
+  heading('Maternal Nutrition Indicators');
+  table(monthlyHead, monthlyRows(maternalIndicators, series));
 
-  autoTable(doc, {
-    startY: currentY,
-    head: [['Indicator', '2018', '2022', 'Change', 'Trend', 'Status']],
-    body: historicalTrends,
-    theme: 'grid',
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [34, 197, 94] }
-  });
+  heading('Input Indicators');
+  table(
+    ['Indicator', 'Value', 'Total', 'Percentage'],
+    inputMetrics.map(({ title, value, total, percentage }) => [title, value, total, percentage])
+  );
 
-  currentY = doc.lastAutoTable.finalY + 20;
+  heading('Regional Overview');
+  table(
+    ['Province', 'Population', 'Districts', 'Stunting Rate', 'Health Facilities'],
+    regions.map(({ name, stats }) => [name, stats.population, stats.districts, stats.stunting, stats.facilities])
+  );
 
-  // Detailed Year-by-Year Trends
-  doc.setFontSize(16);
-  doc.text('Detailed Year-by-Year Progress', 20, currentY);
-  currentY += 5;
-
-  Object.entries(historicalData).forEach(([indicator, yearData]) => {
-    const tableData = yearData.map(entry => [
-      entry.year.toString(),
-      `${entry.value}%`
-    ]);
-
-    autoTable(doc, {
-      startY: currentY,
-      head: [[indicator.charAt(0).toUpperCase() + indicator.slice(1), 'Value']],
-      body: tableData,
-      theme: 'grid',
-      styles: { fontSize: 10 },
-      headStyles: { fillColor: [34, 197, 94] }
-    });
-
-    currentY = doc.lastAutoTable.finalY + 10;
-  });
-
-  // Child Nutrition Indicators Section
-  doc.setFontSize(16);
-  doc.text('Child Nutrition Indicators', 20, currentY);
-  currentY += 5;
-
-  const childNutritionData = childrenOutputData.map(item => {
-    const monthlyValues = monthlyData[item.name] || [];
-    const cumulative = monthlyValues.reduce((sum, entry) => sum + entry.value, 0);
-    return [
-      item.name,
-      item.value.toLocaleString(),
-      cumulative.toLocaleString(),
-      monthlyValues.length > 0 ? monthlyValues[monthlyValues.length - 1].value.toLocaleString() : '-'
-    ];
-  });
-
-  autoTable(doc, {
-    startY: currentY,
-    head: [['Indicator', 'Current Value', 'Cumulative', 'Latest Monthly']],
-    body: childNutritionData,
-    theme: 'grid',
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [34, 197, 94] }
-  });
-
-  currentY = doc.lastAutoTable.finalY + 20;
-
-  // Maternal Nutrition Indicators Section
-  doc.setFontSize(16);
-  doc.text('Maternal Nutrition Indicators', 20, currentY);
-  currentY += 5;
-
-  const maternalNutritionData = maternalOutputData.map(item => {
-    const monthlyValues = monthlyData[item.name] || [];
-    const cumulative = monthlyValues.reduce((sum, entry) => sum + entry.value, 0);
-    return [
-      item.name,
-      item.value.toLocaleString(),
-      cumulative.toLocaleString(),
-      monthlyValues.length > 0 ? monthlyValues[monthlyValues.length - 1].value.toLocaleString() : '-'
-    ];
-  });
-
-  autoTable(doc, {
-    startY: currentY,
-    head: [['Indicator', 'Current Value', 'Cumulative', 'Latest Monthly']],
-    body: maternalNutritionData,
-    theme: 'grid',
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [34, 197, 94] }
-  });
-
-  currentY = doc.lastAutoTable.finalY + 20;
-  
-  // Monthly Progress Section
-  if (data.monthlyTarget && data.annualTarget) {
-    doc.setFontSize(16);
-    doc.text('Monthly Progress & Targets', 20, currentY);
-    currentY += 5;
-    
-    // Create a summary of all indicators' monthly progress
-    const allMonthlyProgress = Object.entries(monthlyData).map(([indicator, values]) => {
-      const latestMonth = values[values.length - 1];
-      return [
-        indicator,
-        latestMonth.month,
-        latestMonth.value.toLocaleString(),
-        data.monthlyTarget?.toLocaleString() || '-',
-        latestMonth.value >= (data.monthlyTarget || 0) ? 'Met' : 'Not Met'
-      ];
-    });
-
-    autoTable(doc, {
-      startY: currentY,
-      head: [['Indicator', 'Month', 'Achieved', 'Monthly Target', 'Status']],
-      body: allMonthlyProgress,
-      theme: 'grid',
-      styles: { fontSize: 10 },
-      headStyles: { fillColor: [34, 197, 94] }
-    });
-    
-    currentY = doc.lastAutoTable.finalY + 20;
-  }
-  
-  // Input Metrics Section
-  doc.setFontSize(16);
-  doc.text('Input Indicators', 20, currentY);
-  currentY += 5;
-  
-  autoTable(doc, {
-    startY: currentY,
-    head: [['Indicator', 'Value', 'Total', 'Percentage']],
-    body: inputMetrics.map((item) => [
-      item.title,
-      item.value,
-      item.total,
-      item.percentage
-    ]),
-    theme: 'grid',
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [34, 197, 94] }
-  });
-  
-  currentY = doc.lastAutoTable.finalY + 20;
-  
-  // Regional Data Section
-  doc.setFontSize(16);
-  doc.text('Regional Overview', 20, currentY);
-  currentY += 5;
-  
-  autoTable(doc, {
-    startY: currentY,
-    head: [['Province', 'Population', 'Districts', 'Stunting Rate', 'Health Facilities']],
-    body: regions.map(region => [
-      region.name,
-      region.stats.population,
-      region.stats.districts,
-      region.stats.stunting,
-      region.stats.facilities
-    ]),
-    theme: 'grid',
-    styles: { fontSize: 10 },
-    headStyles: { fillColor: [34, 197, 94] }
-  });
-  
-  // Add footer with page numbers
   const pageCount = doc.internal.getNumberOfPages();
   doc.setFontSize(10);
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.text(
-      `Page ${i} of ${pageCount}`,
-      doc.internal.pageSize.width / 2,
-      doc.internal.pageSize.height - 10,
-      { align: 'center' }
-    );
+  for (let page = 1; page <= pageCount; page++) {
+    doc.setPage(page);
+    doc.text(`Page ${page} of ${pageCount}`, width / 2, height - 10, { align: 'center' });
   }
-  
-  // Save the PDF
-  doc.save(`nutripulse-nepal-report-${now.toISOString().split('T')[0]}.pdf`);
+  return doc;
+};
+
+export const generateReport = (data) => {
+  const now = new Date();
+  // en-CA writes the local date as 2026-01-31.
+  buildReport(data, now).save(`nutripulse-nepal-report-${now.toLocaleDateString('en-CA')}.pdf`);
 };

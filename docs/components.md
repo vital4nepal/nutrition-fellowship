@@ -45,6 +45,7 @@ All components are in `src/components/`, except the parts that only the home pag
 | `PhotoCarousel.js` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |
 | `ComingSoon.js` | Placeholder for a page with no content yet |
 | `NotFound.js` | The 404 page, with links to the most visited sections |
+| `ErrorBoundary.js` | Shows "This page did not load" with a reload button when a page fails, and keeps the header and footer. The usual cause is a page script that a new deploy removed |
 
 ## Nutrition Dashboard (`src/dashboard/`)
 
@@ -61,7 +62,7 @@ The code is plain JavaScript. Imports are relative, with no alias.
 | `context/DataContext.js` | `DataProvider` and `useData`: the chart data and the spreadsheet import |
 | `data/` | Sample indicator data. `monthlyIndicators.js` reads `sample_nutrition_data.csv` in the same folder |
 | `hooks/` | `usePageTitle`, `use-mobile`, `use-toast` |
-| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`), `chartColors.js`, `excelProcessor` (xlsx import and template), `reportGenerator` (PDF report), `testDataGenerator` |
+| `lib/` | `paths.js` (the `/nutrition-dashboard` prefix), `portal.js`, `utils.js` (`cn`), `chartColors.js`, `excelProcessor` (xlsx import and template), `importData` (the row checks, and which indicator goes to which chart), `reportGenerator` (PDF report), `testDataGenerator` |
 | `styles/` | `dashboard.css`: the scoped base rules |
 
 The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.config.js`. It copies the site tokens. `lib/chartColors.js` holds the same colors as strings for Recharts.
@@ -70,9 +71,10 @@ The colors, fonts and type sizes of the dashboard come from `tailwind.dashboard.
 
 - Below lg the caption and the buttons sit in a bar under the photos. From lg they sit over the photo.
 - The first slide loads first. After it shows, only the slide on screen and the next one load.
-- Autoplay starts after every slide loads. It stops on hover, on Pause and on a Previous or Next click.
+- Below lg the caption bar keeps the height of the tallest caption, so the page does not move between slides.
+- Autoplay starts after the first slide loads. It stops on Pause and on a Previous or Next click. It waits while the link of a slide has the focus, and while the slideshow is off the screen.
 - A slide can have `action` (`label` and `href`): the caption bar shows it as a button that opens another page of the site, and the photo gets a deeper shade. `duration` sets its own time in ms. The first home slide uses both for the D4N 2026 "See highlights" link.
-- In the collage the big tile loads first and shows at once. The small tiles load after it and fade in. The big photo, darkened, sits behind the tiles so the slide counts as full size for Largest Contentful Paint.
+- In the collage the big tile loads first and shows at once. The small tiles load after it and fade in.
 - `vite.config.js` preloads the two Latin text fonts.
-- A clip slide is a muted video with a poster. It plays from the start each time its slide shows. A visitor who asks for reduced motion sees the poster until they press Play.
+- A clip slide is a muted video with a poster. It plays from the start each time its slide shows. Pause stops the clip too. A visitor who asks for reduced motion sees the poster until they press Play.
 - A visitor who asks for reduced motion starts with the slideshow stopped.

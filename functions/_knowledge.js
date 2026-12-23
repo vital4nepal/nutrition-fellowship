@@ -1,5 +1,5 @@
 // Facts the chat may quote. Not a route. Numbers come from src/data/ndhs.js: add one only after you read it there.
-import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs';
+import { NDHS_URL, chartFacts, chartIds } from '../src/data/ndhs.js';
 
 const HEADLINES = `
 SOURCE A: Nepal Demographic and Health Survey 2022, Key Indicators Report. ${NDHS_URL}
@@ -72,10 +72,10 @@ const ANEMIA = /an(a)?emi|h(a)?emoglobin|\biron\b/i;
 const WOMEN = /wom[ae]n|pregnan|maternal|adolescent/i;
 const CHILD = /child|kid|infant|bab(y|ies)|toddler|month|under (5|five)/i;
 const GROWTH_WORDS =
-    /stunt|wast|underweight|overweight|growth|malnutrition|undernutrition|malnourish|nutritional status|height|weight|short for|\bthin\b/i;
+    /stunt|wast|underweight|overweight|(?<!nutrition for )growth|malnutrition|undernutrition|malnourish|nutritional status|height|weight|short for|\bthin\b/i;
 const POLICY = /polic|plan\b|msnp|program|government|supplement|deworm|protocol|folic/i;
 const DASHBOARD_WORDS =
-    /dashboard|\bn4g\b|nutripulse|output analysis|impact analysis|import data|data import|profile page|indicator target/i;
+    /dashboard|\bn4g\b|nutrition for growth|commitment|nutripulse|output analysis|impact analysis|\bimport\b|upload|excel|profile page|indicator target|breastfe|world health assembly|\bwha\b/i;
 // Words that pick one growth indicator, with its chart ids.
 const GROWTH_CHARTS = [
     [/stunt|height|short for/i, /^stunting_/],

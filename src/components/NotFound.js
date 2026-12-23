@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SectionTitle, primaryButton, textLink, useDocumentTitle } from './ui';
 
-// Hash links use <a>, so ScrollToHash lands them on the section.
 const suggestions = [
     { href: '/#dashboard', get label() { return t('studentPulseSurvey'); } },
     { href: '/#d4n', get label() { return t('d4n2026LearningLab'); } },
@@ -50,8 +49,8 @@ const NotFound = () => {
                 <ul className="nf-stagger mt-3 border-t border-line">
                     {suggestions.map(({ href, label }) => (
                         <li key={href}>
-                            <a
-                                href={href}
+                            <Link
+                                to={href}
                                 className={
                                     'group flex min-h-14 items-center justify-between ' +
                                     'border-b border-line text-body font-medium ' +
@@ -64,7 +63,7 @@ const NotFound = () => {
                                     aria-hidden="true"
                                     className="transition-transform group-hover:translate-x-1"
                                 />
-                            </a>
+                            </Link>
                         </li>
                     ))}
                 </ul>

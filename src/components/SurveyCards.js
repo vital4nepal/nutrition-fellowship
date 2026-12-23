@@ -62,12 +62,14 @@ const SkillStats = ({ hue }) => {
             <p className="flex items-center gap-3 border-b border-line pb-4">
                 <span
                     className={
-                        'shrink-0 font-serif text-display font-semibold leading-none ' +
+                        'inline-grid shrink-0 font-serif text-display font-semibold leading-none ' +
                         `tabular-nums ${hue.text}`
                     }
                     aria-hidden="true"
                 >
-                    {tickTo(VOICES, progress)}+
+                    {/* The final figure holds the width, so the text beside it never wraps anew. */}
+                    <span className="invisible col-start-1 row-start-1">{VOICES}+</span>
+                    <span className="col-start-1 row-start-1">{tickTo(VOICES, progress)}+</span>
                 </span>
                 <span className="sr-only">{VOICES}+</span>
                 <span className="text-meta text-ink">

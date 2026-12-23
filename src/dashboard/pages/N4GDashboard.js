@@ -1,13 +1,16 @@
 import { t } from '../../i18n/index.js';
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { email, emailHref } from '../../data/site';
+import { dashboardPath } from '../lib/paths';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Card } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { Download, ExternalLink, ChevronDown, ChevronUp, FileText, ArrowLeft, X } from 'lucide-react';
+import { Download, ExternalLink, ChevronDown, ChevronUp, FileText, ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { useToast } from '../hooks/use-toast';
+import { downloadFailed } from '../lib/downloadFailed';
 import { BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, ResponsiveContainer } from 'recharts';
 import { axisLabel, axisTick, chartColors, tooltipStyle } from '../lib/chartColors';
 
@@ -123,19 +126,19 @@ const themeSummaries = {
   'Political and Governance': (theme) => (
     <>
       <p>This theme focuses on establishing effective governance structures for nutrition interventions in Nepal. It includes commitments related to high-level coordination mechanisms, policy development, and provincial implementation frameworks.</p>
-      <p className="mt-3">Major achievements include the creation of the National Nutrition Council and development of a multi-sector nutrition plan, leading to <span className="font-medium">{progressPercent(theme)}%</span> overall progress.</p>
+      <p className="mt-3">Major achievements include the creation of the National Nutrition Council and development of a multi-sector nutrition plan, with <span className="font-medium">{progressPercent(theme)}%</span> of commitments met or on track.</p>
     </>
   ),
   Financial: (theme) => (
     <>
       <p>This theme addresses the financial aspects of nutrition programming in Nepal. It includes commitments related to budget allocation, nutrition-specific funding codes, and sustainable financing mechanisms.</p>
-      <p className="mt-3">Key progress includes a 35% increase in nutrition budget allocation and establishment of dedicated budget codes, resulting in <span className="font-medium">{progressPercent(theme)}%</span> overall progress.</p>
+      <p className="mt-3">Key progress includes a 35% increase in nutrition budget allocation and establishment of dedicated budget codes, with <span className="font-medium">{progressPercent(theme)}%</span> of commitments met or on track.</p>
     </>
   ),
   Policy: (theme) => (
     <>
       <p>This theme covers the policy framework necessary for effective nutrition interventions. It includes commitments on food security policy, fortification standards, and regulatory frameworks for nutrition.</p>
-      <p className="mt-3">Significant achievements include the National Food Security Policy approval, though challenges remain in implementation. Overall progress stands at <span className="font-medium">{progressPercent(theme)}%</span>.</p>
+      <p className="mt-3">Significant achievements include the National Food Security Policy approval, though challenges remain in implementation. <span className="font-medium">{progressPercent(theme)}%</span> of commitments are met or on track.</p>
     </>
   ),
 };
@@ -143,7 +146,7 @@ const themeSummaries = {
 const defaultSummary = (theme) => (
   <>
     <p>This theme focuses on {theme.name.toLowerCase()} aspects of nutrition interventions in Nepal. It includes various commitments to improve nutritional outcomes through targeted approaches.</p>
-    <p className="mt-3">Overall progress stands at <span className="font-medium">{progressPercent(theme)}%</span> with {theme.met} commitments fully met.</p>
+    <p className="mt-3"><span className="font-medium">{progressPercent(theme)}%</span> of commitments are met or on track, and {theme.met} are fully met.</p>
   </>
 );
 
@@ -174,6 +177,7 @@ const Disclosure = ({ title, open, onToggle, children }) => (
 
 const N4GDashboard = () => {
   usePageTitle(t('trackingNutritionForGrowthN4G'));
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedTheme, setSelectedTheme] = useState(null);
   const [expandedSections, setExpandedSections] = useState({
@@ -181,8 +185,6 @@ const N4GDashboard = () => {
     whaTargets: false,
     reviewProcess: false
   });
-  const [showPdfViewer, setShowPdfViewer] = useState(false);
-  const [pdfUrl, setPdfUrl] = useState('');
 
   const toggleSection = (section) => {
     setExpandedSections(prev => ({
@@ -210,8 +212,9 @@ const N4GDashboard = () => {
     'Not Met': theme.notMet
   }));
 
-  const handlePrintPDF = () => {
+  const handlePrintPDF = async () => {
     try {
+      const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
       const doc = new jsPDF();
 
       doc.setFontSize(18);
@@ -234,20 +237,15 @@ const N4GDashboard = () => {
       ]);
 
       autoTable(doc, {
-        head: [['Theme', 'Total', 'Met', 'On Track', 'Not Met', 'Progress']],
+        head: [['Theme', 'Total', 'Met', 'On Track', 'Not Met', 'Met or On Track']],
         body: tableData,
         startY: 60
       });
 
       doc.save('N4G_Commitments_Nepal.pdf');
-    } catch (error) {
-      console.error('Error generating PDF:', error);
+    } catch {
+      toast(downloadFailed);
     }
-  };
-
-  const handleOpenPdf = (url) => {
-    setPdfUrl(url);
-    setShowPdfViewer(true);
   };
 
   return (
@@ -267,38 +265,6 @@ const N4GDashboard = () => {
             {t('printInPDF')}
           </Button>
         </div>
-
-        {showPdfViewer && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={t('pdfDocument')}
-              tabIndex={-1}
-              ref={(node) => node?.focus()}
-              onKeyDown={(event) => event.key === 'Escape' && setShowPdfViewer(false)}
-              className="flex h-full max-h-[90vh] w-full max-w-5xl flex-col border border-line bg-surface outline-none"
-            >
-              <div className="flex items-center justify-between border-b border-line pl-4">
-                <h3 className="font-sans text-base font-medium">{t('pdfDocument')}</h3>
-                <Button variant="ghost" size="icon" onClick={() => setShowPdfViewer(false)} aria-label={t('close')}>
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <iframe src={pdfUrl} className="h-full w-full" title={t('pdfViewer')} />
-              </div>
-              <div className="flex justify-between gap-3 border-t border-line p-3">
-                <Button variant="outline" onClick={() => setShowPdfViewer(false)}>
-                  {t('close')}
-                </Button>
-                <Button variant="outline" onClick={() => window.open(pdfUrl, '_blank')}>
-                  {t('openInNewTab')} <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList aria-label={t('n4gSections')}>
@@ -324,10 +290,6 @@ const N4GDashboard = () => {
               <p>
                 This dashboard serves as a transparent accountability tool for tracking progress on these commitments. It provides stakeholders, policymakers, and the public with up-to-date information on implementation status, challenges, and achievements across all thematic areas. The data is updated quarterly based on reports from relevant ministries and implementing partners.
               </p>
-              <Button variant="outline" onClick={() => handleOpenPdf('http://localhost:8080/docs/n4g-introduction.pdf')}>
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                Introduction (PDF)
-              </Button>
             </Disclosure>
 
             <Disclosure title="2. World Health Assembly & SDG targets on Nutrition" open={expandedSections.whaTargets} onToggle={() => toggleSection('whaTargets')}>
@@ -384,15 +346,9 @@ const N4GDashboard = () => {
               <p>
                 The review process is overseen by the National Planning Commission in coordination with the Ministry of Health and Population. Independent verification is conducted by technical partners to ensure objectivity in assessment. All review findings are made publicly available through this dashboard and official government publications.
               </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Button variant="outline">
-                  <FileText className="h-4 w-4" aria-hidden="true" />
-                  {t('downloadReviewGuidelines')}
-                </Button>
-                <p className="text-sm text-muted">
-                  {t('usefulLinksAlt')} <a href="https://www.npc.gov.np" className={linkClass}>www.npc.gov.np</a>
-                </p>
-              </div>
+              <p className="text-sm text-muted">
+                {t('usefulLinksAlt')} <a href="https://www.npc.gov.np" className={linkClass}>www.npc.gov.np</a>
+              </p>
             </Disclosure>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -458,7 +414,7 @@ const N4GDashboard = () => {
                       />
                       <Tooltip
                         {...tooltipStyle}
-                        formatter={(value) => [`${value} commitments`, '']}
+                        formatter={(value, status) => [value, status]}
                         labelFormatter={(label) => {
                           const theme = themesBarData.find(t => t.name === label);
                           return theme ? theme.fullName : label;
@@ -569,7 +525,7 @@ const N4GDashboard = () => {
                             </span>
                           )}
                           <span className="mt-3 flex justify-between text-sm text-muted">
-                            <span>{t('progress')}</span>
+                            <span>{t('metOrOnTrack')}</span>
                             <span>{progress}%</span>
                           </span>
                           <span className="mt-1 flex h-3 w-full border border-line bg-paper">
@@ -595,25 +551,9 @@ const N4GDashboard = () => {
                   <ul>
                     <li className="flex items-center gap-2">
                       <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                      <button
-                        type="button"
-                        onClick={() => handleOpenPdf('http://localhost:8080/docs/n4g-introduction.pdf')}
-                        className={`min-h-11 text-left ${linkClass}`}
-                      >
-                        {t('introduction')}
-                      </button>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                      <a href="#" className={`flex min-h-11 items-center ${linkClass}`}>
+                      <Link to={dashboardPath('technical-specs')} className={`flex min-h-11 items-center ${linkClass}`}>
                         {t('technicalSpecifications')}
-                      </a>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                      <a href="#" className={`flex min-h-11 items-center ${linkClass}`}>
-                        {t('methodologyGuide')}
-                      </a>
+                      </Link>
                     </li>
                   </ul>
                 </div>
@@ -648,7 +588,7 @@ const N4GDashboard = () => {
                   <ul>
                     <li>
                       <a
-                        href="https://www.who.int/initiatives/nutrition-for-growth"
+                        href="https://www.who.int/teams/nutrition-and-food-safety/global-targets-2030"
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`flex min-h-11 items-center ${linkClass}`}
@@ -671,7 +611,7 @@ const N4GDashboard = () => {
                 <div>
                   <h3 className="mb-2 font-sans text-base font-semibold">{t('contactInformation')}</h3>
                   <p>
-                    {t('forMoreInformationPleaseContact')} <a href="mailto:nutrifellowship@nutrifellowship.com" className={linkClass}>nutrifellowship@nutrifellowship.com</a>
+                    {t('forMoreInformationPleaseContact')} <a href={emailHref} className={linkClass}>{email}</a>
                   </p>
                 </div>
               </div>

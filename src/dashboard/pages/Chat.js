@@ -3,8 +3,7 @@ import React from 'react';
 import { Facebook, Globe, Instagram, Linkedin, Mail, Twitter } from 'lucide-react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
-
-const EMAIL = 'nutfellowship@gmail.com';
+import { email, emailHref } from '../../data/site';
 
 const channels = [
   { label: 'Facebook', href: 'https://www.facebook.com/nutfellowship/', Icon: Facebook },
@@ -25,9 +24,9 @@ const Chat = () => {
         <p className="text-base text-muted">
           {t('chatUnavailable')}
         </p>
-        <a href={`mailto:${EMAIL}`} className={linkClass}>
+        <a href={emailHref} className={linkClass}>
           <Mail className="h-5 w-5 text-green flex-shrink-0" aria-hidden="true" />
-          <span className="break-all">{EMAIL}</span>
+          <span className="break-all">{email}</span>
         </a>
         <ul>
           {channels.map(({ label, href, Icon }) => (

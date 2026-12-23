@@ -3,6 +3,9 @@ import { t } from '../i18n/index.js';
 export const maintenance = import.meta.env.REACT_APP_MAINTENANCE === 'true';
 
 export const siteUrl = 'https://nutfellowship.com';
+// The same text as the description meta in index.html. A test compares the two.
+export const homeDescription =
+    'We unite three generations of stakeholders from Nepal and around the world, combining experience, innovation, and passion to accelerate the fight against undernutrition in Nepal.';
 
 export const email = 'info@nutfellowship.com';
 export const emailHref = `mailto:${email}`;

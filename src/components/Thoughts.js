@@ -1,5 +1,5 @@
 import { t } from '../i18n/index.js';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { email, emailHref } from '../data/site';
 import { Section, SectionTitle, primaryButton, textLink } from './ui';
 
@@ -37,6 +37,14 @@ export function MessageForm({
     const [counts, setCounts] = useState({});
     const messages = { sending: t('sendingYourMessage'), sent: sentText, error: errorText() };
 
+    // On a phone the result sits under the button, often below the screen.
+    const result = useRef(null);
+    useEffect(() => {
+        if (status === 'sent' || status === 'error') {
+            result.current.scrollIntoView({ block: 'nearest' });
+        }
+    }, [status]);
+
     const onSubmit = async (event) => {
         event.preventDefault();
         // The button stays focusable while sending (aria-disabled), so this blocks a second send.
@@ -64,8 +72,8 @@ export function MessageForm({
                 body: JSON.stringify(Object.fromEntries(formData)),
                 signal: controller.signal,
             });
-            const result = res.ok ? await res.json() : null;
-            if (!result?.success) {
+            const reply = res.ok ? await res.json() : null;
+            if (!reply?.success) {
                 throw new Error('web3forms rejected the message');
             }
             setStatus('sent');
@@ -99,6 +107,8 @@ export function MessageForm({
                                 id={id}
                                 name={name}
                                 required
+                                // The text is already on its way, so an edit now would be lost.
+                                readOnly={status === 'sending'}
                                 maxLength={maxLength}
                                 placeholder={placeholder}
                                 aria-describedby={maxLength ? `${id}-count` : undefined}
@@ -140,6 +150,7 @@ export function MessageForm({
                                 name={name}
                                 type={type}
                                 autoComplete={autoComplete}
+                                readOnly={status === 'sending'}
                                 required
                                 className={`${inputClass} h-12`}
                             />
@@ -155,7 +166,11 @@ export function MessageForm({
                 >
                     {submitLabel}
                 </button>
-                <p role="status" className={status === 'error' ? 'text-ink' : 'text-green'}>
+                <p
+                    ref={result}
+                    role="status"
+                    className={`scroll-mb-4 ${status === 'error' ? 'text-ink' : 'text-green'}`}
+                >
                     {messages[status]}
                 </p>
             </div>

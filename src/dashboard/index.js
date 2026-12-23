@@ -1,24 +1,29 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import './styles/dashboard.css';
 import { Toaster } from './components/ui/toaster';
 import { DataProvider } from './context/DataContext';
 import { PortalContainer } from './lib/portal';
 import SubNav from './components/layout/SubNav';
-import Index from './pages/Index';
-import Output from './pages/Output';
-import Impact from './pages/Impact';
-import Profile from './pages/Profile';
-import NotFound from './pages/NotFound';
-import Chat from './pages/Chat';
-import About from './pages/About';
-import DataImport from './pages/DataImport';
-import TechnicalSpecs from './pages/TechnicalSpecs';
-import N4GDashboard from './pages/N4GDashboard';
+
+// Each page loads on demand, so a text page does not download the charts.
+const Index = lazy(() => import('./pages/Index'));
+const Output = lazy(() => import('./pages/Output'));
+const Impact = lazy(() => import('./pages/Impact'));
+const Profile = lazy(() => import('./pages/Profile'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Chat = lazy(() => import('./pages/Chat'));
+const About = lazy(() => import('./pages/About'));
+const DataImport = lazy(() => import('./pages/DataImport'));
+const TechnicalSpecs = lazy(() => import('./pages/TechnicalSpecs'));
+const N4GDashboard = lazy(() => import('./pages/N4GDashboard'));
+
+// One screen tall, so the footer stays below the fold while a page loads.
+const pageFallback = <div className="min-h-screen" />;
 
 /**
- * The whole Nutrition Dashboard. App.js loads it with React.lazy for /nutrition-dashboard/*,
- * so its charts, spreadsheet and PDF code stay out of the main bundle.
+ * The whole Nutrition Dashboard. App.js loads it with React.lazy for /nutrition-dashboard/*.
+ * The spreadsheet and PDF code load when a visitor clicks a button that needs them.
  * The nf-dashboard class scopes every dashboard style. See tailwind.dashboard.config.js.
  */
 export default function Dashboard() {
@@ -30,18 +35,20 @@ export default function Dashboard() {
         <div ref={setRoot} className="nf-dashboard">
           <Toaster />
           <SubNav />
-          <Routes>
-            <Route index element={<Index />} />
-            <Route path="output" element={<Output />} />
-            <Route path="impact" element={<Impact />} />
-            <Route path="about" element={<About />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="chat" element={<Chat />} />
-            <Route path="data-import" element={<DataImport />} />
-            <Route path="technical-specs" element={<TechnicalSpecs />} />
-            <Route path="n4g-dashboard" element={<N4GDashboard />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={pageFallback}>
+            <Routes>
+              <Route index element={<Index />} />
+              <Route path="output" element={<Output />} />
+              <Route path="impact" element={<Impact />} />
+              <Route path="about" element={<About />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="chat" element={<Chat />} />
+              <Route path="data-import" element={<DataImport />} />
+              <Route path="technical-specs" element={<TechnicalSpecs />} />
+              <Route path="n4g-dashboard" element={<N4GDashboard />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </div>
       </PortalContainer.Provider>
     </DataProvider>

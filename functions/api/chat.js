@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: POST /api/chat. Needs the secret GROQ_API_KEY, else it answers 503.
 
-import { NDHS_URL } from '../../src/data/ndhs';
-import { followupsFor, knowledgeFor } from '../_knowledge';
+import { NDHS_URL } from '../../src/data/ndhs.js';
+import { followupsFor, knowledgeFor } from '../_knowledge.js';
 
 const MODEL = 'openai/gpt-oss-120b';
 const MAX_MESSAGES = 12;
@@ -36,18 +36,24 @@ const json = (body, status = 200) =>
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
 
-const valid = (messages) =>
-    Array.isArray(messages) &&
-    messages.length > 0 &&
-    messages.length <= MAX_MESSAGES &&
-    messages[messages.length - 1].role === 'user' &&
-    messages.every(
+/**
+ * The end of the conversation, sized for the model, or null for a bad request. The visitor's words
+ * must fit the limit. An earlier answer can be longer, so it is cut and never blocks the chat.
+ */
+function recent(messages) {
+    if (!Array.isArray(messages) || messages[messages.length - 1]?.role !== 'user') {
+        return null;
+    }
+    const last = messages.slice(-MAX_MESSAGES);
+    const valid = last.every(
         (m) =>
-            (m.role === 'user' || m.role === 'assistant') &&
+            (m?.role === 'user' || m?.role === 'assistant') &&
             typeof m.content === 'string' &&
             m.content.trim().length > 0 &&
-            m.content.length <= MAX_CHARS,
+            (m.role === 'assistant' || m.content.length <= MAX_CHARS),
     );
+    return valid ? last.map((m) => ({ ...m, content: m.content.slice(0, MAX_CHARS) })) : null;
+}
 
 /** One call to the model. Returns null when the call fails. */
 const BUSY = Symbol('busy');
@@ -89,8 +95,8 @@ function clean(raw, ids) {
             }
             return '';
         })
-        // The site text has no Unicode dashes.
-        .replace(/(\d)\s*[‐-―]\s*(\d)/g, '$1 to $2')
+        // The site text has no Unicode dashes. A dash with spaces separates a label from its value.
+        .replace(/(\d)[‐-―](\d)/g, '$1 to $2')
         .replace(/[‐-―]/g, '-')
         // The panel shows plain text, so strip markdown.
         .replace(/\*\*(.+?)\*\*/g, '$1')
@@ -109,8 +115,9 @@ const numbersIn = (text) => text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\
 
 /** The numbers of a reply that are not in the allowed text. */
 function unverified(reply, allowedText) {
-    const allowed = new Set(numbersIn(allowedText));
-    return [...new Set(numbersIn(reply))].filter((n) => !allowed.has(n));
+    // Compared as numbers, so "31%" matches the 31.0% in the facts.
+    const allowed = new Set(numbersIn(allowedText).map(Number));
+    return [...new Set(numbersIn(reply))].filter((n) => !allowed.has(Number(n)));
 }
 
 /** The reply without the lines that hold an unverified number. */
@@ -137,10 +144,10 @@ export async function onRequestPost({ request, env }) {
     } catch {
         return json({ error: 'bad_request' }, 400);
     }
-    if (!valid(body?.messages)) {
+    const messages = recent(body?.messages);
+    if (!messages) {
         return json({ error: 'bad_request' }, 400);
     }
-    const { messages } = body;
 
     // The answer is lines of JSON: `step` lines, then one line with the reply and charts, or an error.
     const encoder = new TextEncoder();
@@ -179,7 +186,10 @@ export async function onRequestPost({ request, env }) {
                     }
                     if (bad.length) {
                         // Still wrong: keep only the lines with no unverified number.
-                        reply = dropLines(reply, bad) || UNCHECKED;
+                        const kept = dropLines(reply, bad);
+                        // A source line alone is not an answer.
+                        const answer = kept.replace(/^Source:.*$/gim, '').replace(/https?:\/\/\S+/g, '');
+                        reply = answer.trim() ? kept : UNCHECKED;
                     }
                 }
                 const asked = messages.filter((m) => m.role === 'user').map((m) => m.content);

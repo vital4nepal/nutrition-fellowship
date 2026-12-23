@@ -13,6 +13,13 @@ const control =
     'flex h-11 w-11 items-center justify-center border border-paper/40 text-paper ' +
     'transition-colors hover:bg-paper hover:text-ink';
 
+const captionCell = 'col-start-1 row-start-1 flex flex-col items-start gap-3';
+const captionText =
+    'max-w-[46ch] font-serif text-meta font-semibold leading-snug text-paper sm:text-body lg:text-sub';
+const actionLink =
+    'inline-flex min-h-11 items-center gap-2 bg-paper px-5 font-semibold text-ink ' +
+    'transition-colors hover:bg-meadow';
+
 export const arrowKeys = (step) => (event) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     // Alt or Cmd plus an arrow is the browser's Back and Forward.
@@ -49,7 +56,7 @@ export function useSwipe(step) {
 }
 
 // `state` has `layer` (fade classes), `visible`, `wanted` (true for the slide on screen and the next one),
-// `playable` (false under reduced motion until Play) and `settle` (call once loaded or failed).
+// `playable` (false while the slideshow is stopped) and `settle` (call once loaded or failed).
 function Slideshow({ label, slides, renderSlide, gestures = false }) {
     const [current, setCurrent] = useState(0);
     const lastAdvance = useRef(-Infinity);
@@ -59,7 +66,17 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
     // Indexes that loaded or failed. A Set because `load` fires again on a larger file.
     const [settled, setSettled] = useState(() => new Set());
     // The clock starts after slide 0 shows and never waits on later loads.
-    const autoplaying = settled.has(0) && !stopped;
+    // It waits while the slide's link has the focus, so the focused link never disappears.
+    const [held, setHeld] = useState(false);
+    // It also waits off screen, so a visitor who scrolls on does not download the other slides.
+    const figure = useRef(null);
+    const [onScreen, setOnScreen] = useState(true);
+    useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+        observer.observe(figure.current);
+        return () => observer.disconnect();
+    }, []);
+    const autoplaying = settled.has(0) && !stopped && !held && onScreen;
     // Slides allowed to load. After slide 0 shows, only the one on screen and the next one load.
     const [requested, setRequested] = useState(() => new Set([0]));
     useEffect(() => {
@@ -109,6 +126,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
 
     return (
         <figure
+            ref={figure}
             {...gestureProps}
             className={
                 'relative overflow-hidden border border-line bg-ink ' +
@@ -129,7 +147,7 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                             `motion-reduce:transition-none ${transition}`,
                         visible,
                         wanted: index === current || requested.has(index),
-                        playable: !calm || !stopped,
+                        playable: !stopped,
                         settle: () =>
                             setSettled((done) =>
                                 done.has(index) ? done : new Set(done).add(index)
@@ -155,31 +173,37 @@ function Slideshow({ label, slides, renderSlide, gestures = false }) {
                     'sm:gap-4 lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:p-6'
                 }
             >
-                <div className="flex flex-col items-start gap-3">
-                    {/* Announced only after the visitor takes control, not on each autoplay turn. */}
-                    <p
-                        aria-live={stopped ? 'polite' : 'off'}
-                        className={
-                            'max-w-[46ch] font-serif text-meta font-semibold leading-snug ' +
-                            'text-paper sm:text-body lg:text-sub'
-                        }
-                    >
-                        {slides[current].caption}
-                    </p>
-                    {/* A slide with an `action` shows a link to another page, for example "See highlights". */}
-                    {slides[current].action && (
-                        <Link
-                            key={current}
-                            to={slides[current].action.href}
-                            className={
-                                'inline-flex min-h-11 animate-pop items-center gap-2 bg-paper px-5 ' +
-                                'font-semibold text-ink transition-colors hover:bg-meadow'
-                            }
+                <div className="grid">
+                    {/* Below lg, hidden copies hold the height of the tallest caption, so the page never jumps. */}
+                    {slides.map(({ caption, action }, index) => (
+                        <div
+                            key={index}
+                            aria-hidden="true"
+                            className={`invisible lg:hidden ${captionCell}`}
                         >
-                            {slides[current].action.label}
-                            <ArrowRight size={18} aria-hidden="true" />
-                        </Link>
-                    )}
+                            <p className={captionText}>{caption}</p>
+                            {action && <span className={actionLink}>{action.label}</span>}
+                        </div>
+                    ))}
+                    <div className={captionCell}>
+                        {/* Announced only after the visitor takes control, not on each autoplay turn. */}
+                        <p aria-live={stopped ? 'polite' : 'off'} className={captionText}>
+                            {slides[current].caption}
+                        </p>
+                        {/* A slide with an `action` shows a link to another page, for example "See highlights". */}
+                        {slides[current].action && (
+                            <Link
+                                key={current}
+                                to={slides[current].action.href}
+                                onFocus={() => setHeld(true)}
+                                onBlur={() => setHeld(false)}
+                                className={`animate-pop ${actionLink}`}
+                            >
+                                {slides[current].action.label}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                        )}
+                    </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5 self-end">
                     <span className="mr-1 hidden text-meta tabular-nums text-paper/80 sm:block">

@@ -9,7 +9,6 @@ const OutputChart = ({
   dataKey = "name",
   barSize = 50,
   referenceValue,
-  referenceLabel,
   xAxisLabel,
   yAxisLabel,
 }) => {
@@ -18,7 +17,8 @@ const OutputChart = ({
   return (
     <div className="w-full h-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+        {/* accessibilityLayer: the chart takes the focus and the arrow keys read each value. */}
+        <BarChart accessibilityLayer title={title} data={data}margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke={chartColors.grid} />
           <XAxis
             dataKey={dataKey}
@@ -42,15 +42,6 @@ const OutputChart = ({
             {...tooltipStyle}
             formatter={(value) => [value.toLocaleString(), title]}
           />
-          {referenceValue !== undefined && (
-            <ReferenceLine
-              y={referenceValue}
-              stroke={chartColors.negativeStrong}
-              strokeDasharray="6 4"
-              ifOverflow="extendDomain"
-              label={{ value: `${referenceLabel ?? 'Target'}: ${referenceValue}%`, position: 'insideTopRight', fill: chartColors.negativeStrong, fontSize: 15 }}
-            />
-          )}
           <Bar
             dataKey="value"
             fill={chartColors.strong}
@@ -58,6 +49,16 @@ const OutputChart = ({
             barSize={isMobile ? barSize * 0.7 : barSize}
             animationDuration={750}
           />
+          {/* After the bars, so the line shows over them. The page prints its value above the chart. */}
+          {referenceValue !== undefined && (
+            <ReferenceLine
+              y={referenceValue}
+              stroke={chartColors.negativeStrong}
+              strokeWidth={2}
+              strokeDasharray="6 4"
+              ifOverflow="extendDomain"
+            />
+          )}
         </BarChart>
       </ResponsiveContainer>
     </div>

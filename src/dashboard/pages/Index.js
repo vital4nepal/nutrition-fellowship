@@ -4,7 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import PageWrapper from '../components/layout/PageWrapper';
 import { usePageTitle } from '../hooks/usePageTitle';
 import IndicatorChart from '../components/charts/IndicatorChart';
-import { getMonthlySeries } from '../data/monthlyIndicators';
+import { childIndicators, maternalIndicators } from '../data/outputData';
 import MetricCard from '../components/charts/MetricCard';
 import ProgressBar from '../components/charts/ProgressBar';
 import InfoTip from '../components/ui/info-tip';
@@ -15,6 +15,16 @@ import {
   inputIndicatorsInfo,
 } from '../data/infoData';
 import { useData } from '../context/DataContext';
+
+// The names are the keys of the data, so only the chart title is translated.
+const chartTitles = {
+  'Weight & Height Measured': 'weightHeightMeasured',
+  'Treated for Malnutrition': 'treatedForMalnutrition',
+  'Counseling Sessions': 'counselingSessions',
+  'IFA During ANC': 'ifaDuringANC',
+  'Nutrition Counseling': 'nutritionCounseling',
+  'Weight Monitoring': 'weightMonitoring',
+};
 
 const highlights = [
   'March 2023 data now available',
@@ -38,7 +48,7 @@ const SectionHeading = ({ children, label, info }) => (
 
 const Index = () => {
   usePageTitle(t('dashboardHome'));
-  const { inputMetrics, impactMetrics } = useData();
+  const { series, inputMetrics, impactMetrics } = useData();
 
   return (
     <PageWrapper>
@@ -63,9 +73,9 @@ const Index = () => {
             {t('childNutritionIndicatorsAlt')}
           </SectionHeading>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <IndicatorChart title={t('weightHeightMeasured')} data={getMonthlySeries('Weight & Height Measured')} />
-            <IndicatorChart title={t('treatedForMalnutrition')} data={getMonthlySeries('Treated for Malnutrition')} />
-            <IndicatorChart title={t('counselingSessions')} data={getMonthlySeries('Counseling Sessions')} />
+            {childIndicators.map((name) => (
+              <IndicatorChart key={name} title={t(chartTitles[name])} data={series[name]} />
+            ))}
           </div>
         </section>
 
@@ -75,9 +85,9 @@ const Index = () => {
               {t('maternalNutritionIndicatorsAlt')}
             </SectionHeading>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <IndicatorChart title={t('ifaDuringANC')} data={getMonthlySeries('IFA During ANC')} />
-              <IndicatorChart title={t('nutritionCounseling')} data={getMonthlySeries('Nutrition Counseling')} />
-              <IndicatorChart title={t('weightMonitoring')} data={getMonthlySeries('Weight Monitoring')} />
+              {maternalIndicators.map((name) => (
+                <IndicatorChart key={name} title={t(chartTitles[name])} data={series[name]} />
+              ))}
             </div>
           </section>
 

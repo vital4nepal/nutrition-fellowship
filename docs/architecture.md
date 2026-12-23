@@ -36,8 +36,9 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 
 - `ScrollToHash` lands a hash link such as `/#d4n` on its section after render. It saves the scroll position
   for Back and Forward.
-- `Navbar` marks the current section with an `IntersectionObserver`. The Country Chapters item is a dropdown. Its route
-  links use `Link`, so they open without a reload.
+- `Navbar` marks the current section with an `IntersectionObserver`. The Country Chapters item is a dropdown.
+- The header links use `Link`, so a page opens without a reload and the chat keeps its messages. On the home page a
+  section link is a plain anchor, because the browser then fires `hashchange`.
 
 ## Page head
 
@@ -63,7 +64,7 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 ## Nutrition Dashboard
 
 - The dashboard is a port of the `nutrition-dashboard-vision` app. It lives in `src/dashboard/`, in plain JavaScript, and it has its own routes, data and providers.
-- `src/dashboard/index.js` is the lazy entry. It wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
+- `src/dashboard/index.js` is the lazy entry. Each page is a lazy chunk of its own. xlsx and jspdf load when a visitor clicks a button that needs them. The entry wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
 - The site header and footer surround the dashboard. The site header is the main navigation. `components/layout/SubNav.js` is the only local navigation: a sticky bar under the site header (`top` is `--nf-header-h`) with "Nutrition Dashboard" on the left and short page names on the right, with `aria-current="page"` on the current link. On a phone the current page name is a button (`aria-expanded`, `aria-controls`) that opens the page list. Escape and a chosen link close it. The dashboard has no brand or logo of its own.
 - `PageWrapper` uses the same width and side padding as the site header, so the dashboard lines up with it.
 - The dashboard uses the site look: paper background, `surface` cards with a thin `line` border, serif headings, square corners, no shadow, no text under 15px, and 44px touch targets.

@@ -87,7 +87,7 @@ const Impact = () => {
                 <TableHead>{t('indicator')}</TableHead>
                 <TableHead className="text-right">{t('target2030Alt')}</TableHead>
                 <TableHead className="text-right">{t('current')}</TableHead>
-                <TableHead className="text-right">{t('annualRateOfReduction')}</TableHead>
+                <TableHead className="text-right">{t('annualRateOfChange')}</TableHead>
                 <TableHead className="text-right">{t('requiredRate')}</TableHead>
                 <TableHead className="text-right">{t('statusAlt')}</TableHead>
               </TableRow>

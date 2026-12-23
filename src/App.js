@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import About from './components/About';
 import CookieBanner, { openCookieSettings } from './components/CookieBanner';
 import { Flyer, LabFacts, LabParts, PartnerLogos, SessionPlan } from './components/D4nParts';
+import ErrorBoundary from './components/ErrorBoundary';
 import Navbar from './components/Navbar';
 import Slideshow from './components/Slideshow';
 import SurveyCards from './components/SurveyCards';
@@ -146,17 +147,8 @@ function Collage({ tiles, wanted, onSettle }) {
         }
     }, [complete, onSettle]);
 
-    // The big photo, darkened to the slide colour, sits behind the tiles. It makes slide 0 full size,
-    // so Chrome does not count each later slide as a new, later Largest Contentful Paint.
-    const backdrop = wanted
-        ? `linear-gradient(rgb(29 36 32 / 0.97), rgb(29 36 32 / 0.97)), url(/hero/${tiles[0].name}.webp)`
-        : undefined;
-
     return (
-        <div
-            style={{ backgroundImage: backdrop }}
-            className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink bg-cover bg-center"
-        >
+        <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 bg-ink">
             {tiles.map(({ name, focus, area, sizes }, index) => {
                 const done = () =>
                     setLoaded((set) => (set.has(index) ? set : new Set(set).add(index)));
@@ -273,8 +265,13 @@ const slotClass = 'flex h-11 w-11 shrink-0 items-center justify-center';
 const downloadSlot = `${slotClass} text-green transition-colors hover:bg-green hover:text-paper`;
 
 // The body of every page except the home page. The skip link jumps to its id.
+// It is one screen tall like `pageFallback`, so the footer does not jump up on a short page.
 const Page = ({ padding = 'lg:py-16', children }) => (
-    <main id="main" tabIndex={-1} className={`${container} py-12 outline-none ${padding}`}>
+    <main
+        id="main"
+        tabIndex={-1}
+        className={`${container} min-h-[100svh] py-12 outline-none ${padding}`}
+    >
         {children}
     </main>
 );
@@ -367,8 +364,8 @@ function App() {
                 className="sticky top-0 z-50 h-16 lg:h-[72px] bg-paper border-b border-line"
             >
                 <div className={`${container} flex h-full items-center gap-4`}>
-                    <a
-                        href="/"
+                    <Link
+                        to="/"
                         className="group flex min-h-11 min-w-11 shrink-0 items-center gap-3"
                     >
                         <img
@@ -387,12 +384,13 @@ function App() {
                             Nutrition Fellowship
                         </span>
                         <span className="sr-only sm:hidden">Nutrition Fellowship</span>
-                    </a>
+                    </Link>
 
                     <Navbar />
                 </div>
             </header>
 
+            <ErrorBoundary>
             <Suspense fallback={pageFallback}>
             <Routes>
                 <Route
@@ -895,19 +893,9 @@ function App() {
                 <Route
                     path="/nutrition-dashboard/*"
                     element={
-                        <main id="main" tabIndex={-1} className="outline-none">
-                            <Suspense
-                                fallback={
-                                    <p
-                                        role="status"
-                                        className={`${container} py-12 text-body text-muted`}
-                                    >
-                                        {t('loadingTheDashboard')}
-                                    </p>
-                                }
-                            >
-                                <Dashboard />
-                            </Suspense>
+                        // The clip keeps a wide info tip from widening the page on a phone.
+                        <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
+                            <Dashboard />
                         </main>
                     }
                 />
@@ -932,17 +920,21 @@ function App() {
                 />
             </Routes>
             </Suspense>
+            </ErrorBoundary>
             <RouteFocus />
-            <Suspense fallback={null}>
-                <Chatbot />
-            </Suspense>
+            <ErrorBoundary fallback={null}>
+                <Suspense fallback={null}>
+                    <Chatbot />
+                </Suspense>
+            </ErrorBoundary>
             <CookieBanner />
 
             <footer
                 data-section="footer"
                 className="bg-deep text-paper [--nf-green:theme(colors.paper)]"
             >
-                <div className={`${container} py-14`}>
+                {/* The space at the bottom keeps the chat button off the last line. */}
+                <div className={`${container} py-14 md:pb-20`}>
                     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-y-10">
                         <div className="md:col-span-2 lg:col-span-5">
                             <img

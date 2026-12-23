@@ -2,7 +2,7 @@ import { t } from '../i18n/index.js';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { siteUrl } from '../data/site';
+import { homeDescription, siteUrl } from '../data/site';
 
 export const SITE_TITLE = 'Nutrition Fellowship';
 
@@ -12,7 +12,8 @@ export const prefersReducedMotion = () =>
 const headTag = (selector) => document.head.querySelector(selector);
 
 // Sets the tab title to "page | site". A `description` also sets the description meta and canonical
-// link. The cleanup restores the index.html home values.
+// link. The cleanup sets the home values. The server fills these tags for the landing page, so the
+// first values in the document are not always the home values.
 export function useDocumentTitle(page, description) {
     const { pathname } = useLocation();
 
@@ -22,7 +23,6 @@ export function useDocumentTitle(page, description) {
         }
         const meta = headTag('meta[name="description"]');
         const canonical = headTag('link[rel="canonical"]');
-        const home = { description: meta.content, canonical: canonical.href };
 
         document.title = `${page} | ${SITE_TITLE}`;
         if (description) {
@@ -31,8 +31,8 @@ export function useDocumentTitle(page, description) {
         }
         return () => {
             document.title = SITE_TITLE;
-            meta.content = home.description;
-            canonical.href = home.canonical;
+            meta.content = homeDescription;
+            canonical.href = `${siteUrl}/`;
         };
     }, [page, description, pathname]);
 }

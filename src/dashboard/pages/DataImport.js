@@ -17,9 +17,8 @@ import {
 } from '../components/ui/table';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Check, X, AlertCircle, Download, Upload } from 'lucide-react';
-import { processExcelFile, generateTemplate } from '../lib/excelProcessor';
 import { useData } from '../context/DataContext';
-import { downloadTestData } from '../lib/testDataGenerator';
+import { downloadFailed } from '../lib/downloadFailed';
 
 const DataImport = () => {
   usePageTitle(t('dataImport'));
@@ -35,7 +34,7 @@ const DataImport = () => {
     {
       date: new Date().toLocaleString(),
       fileName: 'sample_nutrition_data.csv',
-      recordCount: 23,
+      recordCount: 22,
       status: 'success'
     }
   ]);
@@ -46,9 +45,11 @@ const DataImport = () => {
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    
+    // Without this, a second choice of the same file fires no change event.
+    e.target.value = '';
+
     // Basic file type validation
-    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls') && !file.name.endsWith('.csv')) {
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
       toast({
         title: t('invalidFileFormat'),
         description: t('pleaseUploadAnExcelOrCSVFile'),
@@ -71,6 +72,7 @@ const DataImport = () => {
     setValidationErrors([]);
     
     try {
+      const { processExcelFile } = await import('../lib/excelProcessor');
       const result = await processExcelFile(file);
       
       if (result.isValid) {
@@ -140,16 +142,29 @@ const DataImport = () => {
     }
   };
 
-  const handleDownloadTemplate = () => {
-    const templateBlob = generateTemplate();
-    const url = URL.createObjectURL(templateBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'NutritionDataTemplate.xlsx';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const handleDownloadTemplate = async () => {
+    try {
+      const { generateTemplate } = await import('../lib/excelProcessor');
+      const url = URL.createObjectURL(generateTemplate());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'NutritionDataTemplate.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast(downloadFailed);
+    }
+  };
+
+  const handleDownloadTestData = async () => {
+    try {
+      const { downloadTestData } = await import('../lib/testDataGenerator');
+      downloadTestData();
+    } catch {
+      toast(downloadFailed);
+    }
   };
 
   const handleApproveAll = () => {
@@ -201,32 +216,31 @@ const DataImport = () => {
 
     try {
       // Import the approved data into the application
-      importData(approvedData);
-      
-      // Update import history with successful publish
+      const { applied, skipped } = importData(approvedData);
+      const complete = pendingData.length === 0 && rejectedData.length === 0 && skipped.length === 0;
+
       setImportHistory(prev => [
         {
           date: new Date().toLocaleString(),
           fileName: 'Published Data',
-          recordCount: approvedData.length,
-          status: approvedData.length === pendingData.length ? 'success' : 'partial'
+          recordCount: applied,
+          status: applied === 0 ? 'failed' : complete ? 'success' : 'partial'
         },
         ...prev
       ]);
-      
-      // Reset the data states
-      setPendingData([]);
+
+      // Rows that still wait for a decision stay in the review list.
       setApprovedData([]);
       setRejectedData([]);
-      
-      // Show success message
+
+      const notShown = skipped.length > 0 ? `. The dashboard does not show: ${skipped.join(', ')}` : '';
       toast({
-        title: t('dataPublishedSuccessfully'),
-        description: `${approvedData.length} records have been imported into the dashboard`,
+        title: applied === 0 ? t('noDataPublished') : t('dataPublished'),
+        description: `${applied} records have been imported into the dashboard${notShown}`,
+        variant: applied === 0 ? 'destructive' : 'default',
       });
-      
-      // Switch back to upload tab
-      setActiveTab('upload');
+
+      setActiveTab(pendingData.length > 0 ? 'review' : 'upload');
     } catch (error) {
       console.error('Error publishing data:', error);
       toast({
@@ -299,7 +313,7 @@ const DataImport = () => {
                 </Button>
                 <Button 
                   variant="outline"
-                  onClick={downloadTestData}
+                  onClick={handleDownloadTestData}
                   className="whitespace-nowrap"
                 >
                   <Download className="mr-2 h-4 w-4" />

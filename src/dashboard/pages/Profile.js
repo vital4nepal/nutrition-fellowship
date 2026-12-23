@@ -8,11 +8,14 @@ import { Select, SelectTrigger, SelectContent, SelectItem } from "../components/
 import { Card } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
-import { generateReport } from "../lib/reportGenerator";
+import { useToast } from "../hooks/use-toast";
+import { downloadFailed } from "../lib/downloadFailed";
+import { useData } from "../context/DataContext";
 import { regions } from '../data/regionsData';
 import { authorityEmails } from '../data/authorities';
 import { whaTargets } from '../data/whaTargets';
 import { historicalData } from '../data/historicalData';
+import { NDHS_URL } from '../../data/ndhs';
 import MetricCard from "../components/charts/MetricCard";
 import OutputChart from "../components/charts/OutputChart";
 import MapLegend from "../components/maps/MapLegend";
@@ -92,6 +95,7 @@ const WhaTargetProfile = ({ indicator }) => {
   // Move from the current value by the annual rate for each year after 2022.
   // The rate is a drop, except for an indicator whose target is above its current value.
   const direction = targetData.target2030 < targetData.current ? -1 : 1;
+  const rises = direction === 1;
   const projectionData = [2022, 2024, 2026, 2028, 2030].map((year) => ({
     name: String(year),
     value: Number((targetData.current + direction * targetData.annualReduction * (year - 2022)).toFixed(1)),
@@ -102,8 +106,8 @@ const WhaTargetProfile = ({ indicator }) => {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard title={t('currentRate')} value={`${targetData.current}%`} subtitle="Latest measurement" />
         <MetricCard title={t('target2030Alt')} value={`${targetData.target2030}%`} subtitle="WHO target" />
-        <MetricCard title={t('annualReduction')} value={`${targetData.annualReduction}%`} subtitle="Current rate" />
-        <MetricCard title={t('requiredReduction')} value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
+        <MetricCard title={rises ? t('annualIncrease') : t('annualReduction')} value={`${targetData.annualReduction}%`} subtitle="Current rate" />
+        <MetricCard title={rises ? t('requiredIncrease') : t('requiredReduction')} value={`${targetData.requiredReduction}%`} subtitle="To meet target" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -120,12 +124,11 @@ const WhaTargetProfile = ({ indicator }) => {
         </Card>
 
         <Card className="p-5">
-          <h3 className="mb-4 text-lg text-ink">{t('projectionTo2030')}</h3>
+          <h3 className="mb-4 text-lg text-ink">{t('projectionTo2030')} ({t('target')}: {targetData.target2030}%)</h3>
           <div className="h-72">
             <OutputChart
               data={projectionData}
               referenceValue={targetData.target2030}
-              referenceLabel="2030 target"
               title={t('projectedData')}
               xAxisLabel="Year"
               yAxisLabel="Value (%)"
@@ -142,33 +145,26 @@ const WhaTargetProfile = ({ indicator }) => {
               <TableHead>{t('province')}</TableHead>
               <TableHead className="text-right">{t('stunting')}</TableHead>
               <TableHead className="text-right">{t('wasting')}</TableHead>
-              <TableHead className="text-right">{t('anemia')}</TableHead>
-              <TableHead className="text-right">{t('breastfeeding')}</TableHead>
-              <TableHead className="text-right">{t('statusAlt')}</TableHead>
+              <TableHead className="text-right">{t('anemiaInWomen')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {regions.map((region) => {
-              const getIndicatorValue = (baseValue, variance) => (baseValue + (Math.random() * variance - variance/2)).toFixed(1);
-              const onTrack = Math.random() > 0.5;
-
-              return (
-                <TableRow key={region.name}>
-                  <TableCell className="font-medium">{region.name}</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[0].current, 4)}%</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[1].current, 3)}%</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[2].current, 5)}%</TableCell>
-                  <TableCell className="text-right">{getIndicatorValue(whaTargets[3].current, 6)}%</TableCell>
-                  <TableCell className="text-right">
-                    <span className={onTrack ? "font-medium text-green" : "font-medium text-chart-neg-strong"}>
-                      {onTrack ? t('onTrack') : t('needsAttention')}
-                    </span>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
+            {regions.map(({ name, stats }) => (
+              <TableRow key={name}>
+                <TableCell className="font-medium">{name}</TableCell>
+                <TableCell className="text-right">{stats.stunting}</TableCell>
+                <TableCell className="text-right">{stats.wasting}</TableCell>
+                <TableCell className="text-right">{stats.womenAnemia}</TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
+        <p className="mt-4 text-sm text-muted">
+          Source:{' '}
+          <a href={NDHS_URL} target="_blank" rel="noopener noreferrer" className="text-green underline underline-offset-2 hover:text-deep">
+            Nepal Demographic and Health Survey 2022
+          </a>
+        </p>
       </Card>
     </div>
   );
@@ -176,6 +172,8 @@ const WhaTargetProfile = ({ indicator }) => {
 
 const Profile = () => {
   usePageTitle(t('profile'));
+  const data = useData();
+  const { toast } = useToast();
   const [selectedRegion, setSelectedRegion] = useState(regions[0]);
   const [activeWhaTab, setActiveWhaTab] = useState("stunting");
 
@@ -192,14 +190,13 @@ const Profile = () => {
     window.open(gmailComposeUrl, "_blank");
   };
 
-  const handleDownloadReport = () => {
-    // Placeholder for future data pipeline implementation
-    const placeholderData = {
-      outputData: [],
-      inputMetrics: [],
-      impactMetrics: [],
-    };
-    generateReport(placeholderData);
+  const handleDownloadReport = async () => {
+    try {
+      const { generateReport } = await import('../lib/reportGenerator');
+      generateReport(data);
+    } catch {
+      toast(downloadFailed);
+    }
   };
 
   return (

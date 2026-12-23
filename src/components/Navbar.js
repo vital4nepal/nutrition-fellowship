@@ -16,6 +16,15 @@ const desktopLink =
     'aria-[current=page]:text-green aria-[current=page]:underline ' +
     'transition-colors';
 
+/**
+ * A top level link. It opens without a reload, so the chat keeps its messages. On the home page a
+ * section link stays a plain anchor, because the browser then fires the `hashchange` event below.
+ */
+function TopLink({ href, ...props }) {
+    const { pathname } = useLocation();
+    return pathname === '/' && sectionOf(href) ? <a href={href} {...props} /> : <Link to={href} {...props} />;
+}
+
 /** One link inside a nav menu. It is current on its own page. */
 function ChildLink({ child, className, onClick }) {
     const { pathname } = useLocation();
@@ -193,8 +202,9 @@ const Navbar = () => {
         };
     }, [isOpen]);
 
-    const closeWhenFocusLeaves = (event) => {
-        if (isOpen && !event.currentTarget.contains(event.relatedTarget)) {
+    // A tap on plain text in the menu moves the focus to nothing. That is not a way out of the menu.
+    const closeWhenFocusLeaves = ({ currentTarget, relatedTarget }) => {
+        if (isOpen && relatedTarget && !currentTarget.contains(relatedTarget)) {
             setIsOpen(false);
         }
     };
@@ -212,7 +222,7 @@ const Navbar = () => {
                         {link.children ? (
                             <MenuItem link={link} />
                         ) : (
-                            <a
+                            <TopLink
                                 href={link.href}
                                 aria-current={
                                     link.href !== '/' &&
@@ -229,7 +239,7 @@ const Navbar = () => {
                                 }
                             >
                                 {link.label}
-                            </a>
+                            </TopLink>
                         )}
                     </li>
                 ))}
@@ -253,7 +263,7 @@ const Navbar = () => {
             <ul
                 id="main-menu"
                 className={
-                    `${isOpen ? 'block' : 'hidden'} lg:hidden fixed inset-x-0 bottom-0 ` +
+                    `${isOpen ? 'block' : 'hidden'} lg:hidden fixed inset-x-0 bottom-[var(--nf-cookie-h,0px)] ` +
                     'top-[var(--nf-header-h)] overflow-y-auto bg-paper px-4 pb-8'
                 }
             >
@@ -282,7 +292,7 @@ const Navbar = () => {
                                 </ul>
                             </>
                         ) : (
-                            <a
+                            <TopLink
                                 href={link.href}
                                 onClick={() => setIsOpen(false)}
                                 aria-current={
@@ -304,7 +314,7 @@ const Navbar = () => {
                                 }
                             >
                                 {link.label}
-                            </a>
+                            </TopLink>
                         )}
                     </li>
                 ))}
