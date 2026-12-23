@@ -45,8 +45,8 @@ const ChapterPage = lazy(() => import('./components/ChapterPage'));
 const ComingSoon = lazy(() => import('./components/ComingSoon'));
 const ContactPage = lazy(() => import('./components/ContactPage'));
 const JoinPage = lazy(() => import('./components/JoinPage'));
+const NotFound =lazy(() => import('./components/NotFound'));
 const PrivacyPage = lazy(() => import('./components/PrivacyPage'));
-const NotFound = lazy(() => import('./components/NotFound'));
 const ResourcesPage = lazy(() => import('./components/ResourcesPage'));
 const SpeakersPage = lazy(() => import('./components/SpeakersPage'));
 const InitiativePage = lazy(() =>

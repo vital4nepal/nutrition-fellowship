@@ -1,5 +1,4 @@
 import { t } from '../../i18n/index.js';
-import { email } from '../../data/site';
 import React, { useState } from "react";
 import PageWrapper from "../components/layout/PageWrapper";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -11,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { generateReport } from "../lib/reportGenerator";
 import { regions } from '../data/regionsData';
+import { authorityEmails } from '../data/authorities';
 import { whaTargets } from '../data/whaTargets';
 import { historicalData } from '../data/historicalData';
 import MetricCard from "../components/charts/MetricCard";
@@ -184,7 +184,8 @@ const Profile = () => {
     const body = `Dear Authority,\n\nI would like to bring to your attention the current nutrition indicators for ${region}...`;
 
     // Open Gmail compose in a new tab
-    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(
+    const to = encodeURIComponent(authorityEmails[region]);
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
 
