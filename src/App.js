@@ -89,7 +89,7 @@ const D4N_HIGHLIGHTS = '/events/d4n-2026-learning-lab';
 const BIG_TILE = '(min-width: 1024px) 540px, calc((100vw - 2rem) * 2 / 3)';
 const SMALL_TILE = '(min-width: 1024px) 270px, calc((100vw - 2rem) / 3)';
 const slides = [
-    { name: 'eu-visit', get caption() { return t('euVisit'); }, focus: '50% 50%', width: 1280 },
+    { name: 'eu-visit', get caption() { return t('euVisit'); }, focus: '50% 50%', width: 1920 },
     {
         name: 'd4n-2026-session',
         get caption() { return `${t('colomboLab')}, ${d4n.labDate}, ${d4n.labTime}`; },
