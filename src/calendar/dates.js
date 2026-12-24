@@ -22,7 +22,8 @@ export function label(iso) {
     return digits(date) + ' ' + months[month] + ' ' + digits(year);
 }
 
-const isDay = (d) =>
+/** True for a day that exists, such as 2027-01-31. */
+export const isDay = (d) =>
     /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
 const isTime = (time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 

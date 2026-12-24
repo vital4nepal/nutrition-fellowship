@@ -23,7 +23,7 @@ export function cmsClosed(address) {
     try {
         const path = decoded(pathname);
         // No page of the site has "_emdash" in its address, so any place in the path counts.
-        return /_emdash/i.test(path) && !/^\/_emdash\/api\/media\/file\/[^/\\]+$/.test(path);
+        return /_emdash/i.test(path) && !/^\/_emdash\/api\/media\/file\/(?!\.\.?$)[^/\\]+$/.test(path);
     } catch {
         // A broken address is no page of the site.
         return true;

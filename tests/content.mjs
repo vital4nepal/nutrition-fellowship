@@ -35,7 +35,7 @@ test('nobody can open or set up the CMS on workers.dev, and the site and its pho
     for (const path of ['/_emdash', '/_emdash/admin/setup', '/_emdash/api/setup/status', '/%5Femdash/admin', '//_emdash/admin', '/_emdash/%',
         // Astro decodes a path more than once before it picks the page.
         '/%255Femdash/admin', '/_%2565mdash/api/setup/status', '/%25255Femdash/admin', '/%5C_emdash/admin',
-        '/_emdash/api/media/file/%2e%2e%252f..%252fsetup', `/%${'25'.repeat(12)}5Femdash/admin`])
+        '/_emdash/api/media/file/%2e%2e%252f..%252fsetup', '/_emdash/api/media/file/%252e%252e',`/%${'25'.repeat(12)}5Femdash/admin`])
         assert.equal(cmsClosed(preview + path), true, path);
     assert.equal(cmsClosed('https://nutrition-fellowship.someone.workers.dev./_emdash/admin'), true);
     for (const path of ['/', '/calendar', '/_image?href=/_emdash/x', '/_emdash/api/media/file/a.webp'])
@@ -110,6 +110,27 @@ test('a slide with no photo and no video stays out of the slideshow', async () =
         slide('Video', { video_mp4: '/a.mp4' }),
     ]);
     assert.deepEqual(shown.map(({ name }) => name), ['Whole photo', 'Video']);
+});
+
+test('a slide of four photos with an empty list shows its single photo', async () => {
+    const slide = { slug: 'x', kind: 'Four photos', caption: 'A', position: 1, photo: { src: '/a.webp' }, photos: [] };
+    const [entry] = await shapeAll('slides', [{ en: slide }]);
+    assert.deepEqual([entry.src, entry.collage], ['/a.webp', undefined]);
+});
+
+test('an event or announcement with no real date stays out, and nothing of the seed does', async () => {
+    for (const [collection, field] of [['events', 'event_date'], ['announcements', 'date']]) {
+        const pairs = seedRows(seed, collection);
+        const entry = (slug, date, ne) => ({ en: { slug, title: 'X', [field]: date }, ne: ne && { [field]: ne } });
+        const shown = await shapeAll(collection, [
+            entry('bad', '2025-13-40'),
+            entry('none', null),
+            entry('bad-ne', '2025-01-17', '2025-02-31'),
+            entry('good', '2025-01-17'),
+            ...pairs,
+        ]);
+        assert.deepEqual(shown.map(({ id }) => id).sort(), ['good', ...pairs.map(({ en }) => en.slug)].sort());
+    }
 });
 
 test('an uploaded photo gets its address and sizes, and a missing photo leaves no broken image', async () => {

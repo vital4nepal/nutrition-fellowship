@@ -3,7 +3,7 @@
 import { getImage } from 'astro:assets';
 import { getEmDashCollection, getEmDashEntry, getTranslations } from 'emdash';
 import seed from '../../seed/seed.json';
-import { seedRows, shapeAll, shapeEntry } from './shape.js';
+import { canShow, seedRows, shapeAll, shapeEntry } from './shape.js';
 
 const WIDTHS = [480, 800, 1400];
 
@@ -77,7 +77,15 @@ export async function getContent(collection, url) {
 /** One entry by its address, or undefined. A preview link from the CMS shows the draft. */
 export async function getEntry(collection, slug, url) {
     try {
-        const { entry, error } = await getEmDashEntry(collection, slug, { locale: 'en' });
+        let { entry, error } = await getEmDashEntry(collection, slug, { locale: 'en' });
+        if (!entry && !error && url.searchParams.has('_preview')) {
+            // A preview of a Nepali version has the Nepali slug in its address.
+            const { translations } = await getTranslations(collection, slug);
+            const english = translations.find(({ locale }) => locale === 'en')?.slug;
+            if (english) {
+                ({ entry, error } = await getEmDashEntry(collection, english, { locale: 'en' }));
+            }
+        }
         if (error) {
             throw error;
         }
@@ -87,7 +95,8 @@ export async function getEntry(collection, slug, url) {
             const nepali = translations.find(({ locale }) => locale === 'ne')?.slug;
             const translated = nepali && (await getEmDashEntry(collection, nepali, { locale: 'ne' })).entry;
             const ne = translated?.data.locale === 'ne' ? row(translated) : undefined;
-            return shapeEntry(collection, row(entry), ne, resizer(url));
+            const shown = await shapeEntry(collection, row(entry), ne, resizer(url));
+            return canShow(collection, shown) ? shown : undefined;
         }
         if (!(await neverFilled())) {
             return undefined;

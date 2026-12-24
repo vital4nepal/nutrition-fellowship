@@ -1,5 +1,5 @@
 // Turns CMS rows into the shapes the components read. No Astro or EmDash import, so the tests run it in Node.
-import { validDays, validTimes } from '../calendar/dates.js';
+import { isDay, validDays, validTimes } from '../calendar/dates.js';
 
 const isEmpty = (value) => value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length);
 
@@ -46,6 +46,7 @@ const CATEGORIES = {
 export const shapes = {
     slides: async (row, resize) => {
         const main = await photo(row.photo, resize);
+        const tiles = row.kind === 'Four photos' ? await photos(row.photos, resize) : [];
         return {
             name: row.slug,
             caption: row.caption,
@@ -54,7 +55,8 @@ export const shapes = {
             srcSet: row.kind === 'Whole photo' ? undefined : main?.srcSet,
             focus: row.focus || undefined,
             portrait: row.kind === 'Whole photo',
-            collage: row.kind === 'Four photos' ? await photos(row.photos, resize) : undefined,
+            // With no photos in the list, the single photo shows.
+            collage: tiles.length ? tiles : undefined,
             clip: row.kind === 'Video' ? { mp4: row.video_mp4, webm: row.video_webm } : undefined,
             duration: row.seconds ? row.seconds * 1000 : undefined,
             action: row.link_url && row.link_label ? { label: row.link_label, href: row.link_url } : undefined,
@@ -207,19 +209,23 @@ export function seedRows(seed, collection) {
 
 // The CMS checks one field at a time, so it accepts an entry that the site cannot show, such as month 13.
 // That entry stays out, and the rest of the list shows.
-const canShow = {
-    slides: ({ src, collage, clip }) => Boolean(src || collage?.length || clip?.mp4 || clip?.webm),
-    calendar: validDays,
+const realDate = ({ date, ne }) => [date, ne?.date ?? date].every((value) => isDay(value?.slice(0, 10)));
+const checks = {
+    slides: ({ src, collage, clip }) => Boolean(src || collage || clip?.mp4 || clip?.webm),
+    calendar: ({ ne, ...entry }) => validDays(entry) && validDays({ ...entry, ...ne }),
+    events: realDate,
+    announcements: realDate,
 };
+
+export function canShow(collection, entry) {
+    const ok = checks[collection]?.(entry) ?? true;
+    if (!ok) {
+        console.error(`CMS entry left out, its fields are not usable: ${collection}/${entry.id ?? entry.name}`);
+    }
+    return ok;
+}
 
 export async function shapeAll(collection, pairs, resize) {
     const entries = await Promise.all(pairs.map(({ en, ne }) => shapeEntry(collection, en, ne, resize)));
-    const shown = entries.filter((entry) => {
-        const ok = canShow[collection]?.(entry) ?? true;
-        if (!ok) {
-            console.error(`CMS entry left out, its fields are not usable: ${collection}/${entry.id ?? entry.name}`);
-        }
-        return ok;
-    });
-    return shown.sort(orders[collection]);
+    return entries.filter((entry) => canShow(collection, entry)).sort(orders[collection]);
 }

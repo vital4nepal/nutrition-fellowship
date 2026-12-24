@@ -242,6 +242,23 @@ function Chatbot() {
         }
     }, [open, messages]);
 
+    // Back and Forward can bring back this page as it was, before the chat went on another page.
+    useEffect(() => {
+        const reload = (event) => {
+            if (!event.persisted || sending) {
+                return;
+            }
+            const chat = readChat();
+            restored.current = chat.open;
+            setOpen(chat.open);
+            setFull((now) => now && chat.open);
+            setMessages(chat.messages);
+            setFailed(chat.messages[chat.messages.length - 1]?.role === 'user');
+        };
+        window.addEventListener('pageshow', reload);
+        return () => window.removeEventListener('pageshow', reload);
+    }, [sending]);
+
     // Full screen covers the page, so Tab and a screen reader must not reach what is behind it.
     // The panel sits inside its island, so this walks up to the body and takes each level's siblings.
     useEffect(() => {

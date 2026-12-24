@@ -36,6 +36,9 @@ export function MessageForm({
     const [status, setStatus] = useState('idle');
     const [counts, setCounts] = useState({});
     const messages = { sending: t('sendingYourMessage'), sent: sentText, error: errorText() };
+    // The server sends the form before its script runs. A send in that moment would only load the page again.
+    const [ready, setReady] = useState(false);
+    useEffect(() => setReady(true), []);
 
     // On a phone the result sits under the button, often below the screen.
     const result = useRef(null);
@@ -88,6 +91,8 @@ export function MessageForm({
 
     return (
         <form
+            // Never GET: that puts the name, email and message in the address.
+            method="post"
             onSubmit={onSubmit}
             onInput={() => status !== 'sending' && setStatus('idle')}
             className={`flex flex-col gap-5 ${className}`}
@@ -161,6 +166,7 @@ export function MessageForm({
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
                 <button
                     type="submit"
+                    disabled={!ready}
                     aria-disabled={status === 'sending'}
                     className={`h-12 justify-center aria-disabled:opacity-60 ${primaryButton}`}
                 >

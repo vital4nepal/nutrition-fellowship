@@ -32,10 +32,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (context.url.pathname.startsWith('/_emdash')) {
         return next();
     }
-    const language = context.cookies.get(LANGUAGE_KEY)?.value === 'bs' ? 'bs' : 'ad';
+    // The CMS gives a preview of a Nepali version the address /ne/events/..., and the site has no /ne pages.
+    const preview = context.url.searchParams.has('_preview') && context.url.pathname.match(/^\/ne(\/(?:events|resources)\/[^/]+)$/)?.[1];
+    const language = preview || context.cookies.get(LANGUAGE_KEY)?.value === 'bs' ? 'bs' : 'ad';
     context.locals.language = language;
-    return withRequest({ language, pathname: context.url.pathname }, async () => {
-        const response = await next();
+    return withRequest({ language, pathname: preview || context.url.pathname }, async () => {
+        const response = await (preview ? next(preview + context.url.search) : next());
         for (const [name, value] of Object.entries(headers)) {
             response.headers.set(name, value);
         }

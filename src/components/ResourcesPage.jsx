@@ -40,8 +40,8 @@ function ResourcesPage({ resources }) {
                                 <img
                                     loading={index === 0 ? 'eager' : 'lazy'}
                                     fetchPriority={index === 0 ? 'high' : undefined}
-                                    src={resource.cover.thumb}
-                                    srcSet={resource.cover.srcSet}
+                                    src={resource.cover?.thumb}
+                                    srcSet={resource.cover?.srcSet}
                                     sizes={
                                         '(min-width: 1024px) 380px, (min-width: 768px) 48vw, ' +
                                         'calc(100vw - 34px)'

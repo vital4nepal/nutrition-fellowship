@@ -21,9 +21,11 @@ The other texts of the site stay in the code: `src/i18n/`, `src/data/` and the c
 
 - An entry has one version for each language. An empty Nepali field shows the English text.
 - Add, change or remove a photo, a file or a link in the English version. The Nepali page follows it. To translate the words of a new one, add the same photo, file or link to the Nepali version.
-- A calendar entry needs real dates in the right order, or the site leaves it out. Give both times or no time.
-- The Slug is the address of the page. Do not change the slug of a published entry, because old links stop.
+- An event, an announcement and a calendar entry need real dates, or the site leaves them out. In the calendar, the end date is not before the start date. Give both times or no time.
+- The Slug is the address of the page. Use letters, numbers and hyphens only. Do not change the slug of a published entry, because old links stop.
 - Upload one large photo. The site makes the small sizes.
+- Media takes photos (JPEG, PNG, WebP), PDF files and videos (MP4, WebM). It refuses Word, PowerPoint, Excel, CSV, ZIP, SVG and HEIC files. Export a document to PDF first.
+- To see a Nepali draft with Preview, publish the English version first.
 - Keep these slugs: `reports` (the home page report list), `data-camp` (the Gen-N page) and `d4n-2026-learning-lab` (the event page with the extra blocks).
 - A calendar entry with "Dates not final" shows on the site, but it stays out of the calendar feeds.
 
@@ -76,11 +78,13 @@ The Pages project serves the old site until the last step. Every step before tha
 5. Check every page on the `workers.dev` address. The site shows the seed content at this point. The CMS does not open on this address (`src/worker.ts`), so nobody else can start the setup.
 6. Remove nutfellowship.com from the Pages project, and add it to the Worker as a custom domain.
 7. Open `https://nutfellowship.com/_emdash/admin` at once and complete the setup. **The first person who opens it becomes the admin.** Choose to include the sample content: it is the real site content.
-8. Invite the other editors in the admin.
+8. Make `www.nutfellowship.com` go to `https://nutfellowship.com` with a Redirect Rule (code 301, keep the path and the query). Remove `www` from the Pages project after that, or it still shows the old site. The `www` DNS record must stay, with the proxy on.
+9. Invite the other editors in the admin.
 
-To go back, give the domain to the Pages project again. The Pages project keeps its last build.
+To go back, give both domains to the Pages project again and turn the Redirect Rule off. The Pages project keeps its last build.
 
 ## Cost
 
 - EmDash renders pages in the Worker. The Workers Free plan allows 10 ms of CPU time for each request, which can be too short. The Workers Paid plan removes this limit.
+- The first request to a new CMS database makes the tables with almost 1,000 database calls. The Free plan stops a request at 1,000.
 - D1, R2 and the image sizes have a free allowance that is larger than the use of this site.

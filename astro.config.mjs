@@ -16,6 +16,8 @@ export default defineConfig({
             // Its own database, apart from the calendar submissions in DB.
             database: d1({ binding: 'CMS_DB', session: 'auto', coalesce: true }),
             storage: r2({ binding: 'MEDIA' }),
+            // The log keeps the address, the referrer and the browser of each visitor.
+            notFoundLog: false,
         }),
     ],
     redirects: { '/resources/jan-17-documents': '/resources/second-meet' },

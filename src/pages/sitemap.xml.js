@@ -8,8 +8,8 @@ export async function GET({ url }) {
     const paths = [
         '/',
         ...Object.keys(pageMeta),
-        ...resources.map(({ id }) => `/resources/${id}`),
-        ...events.map(({ id }) => `/events/${id}`),
+        ...resources.map(({ id }) => `/resources/${encodeURIComponent(id)}`),
+        ...events.map(({ id }) => `/events/${encodeURIComponent(id)}`),
     ];
     const lines = paths.map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`);
     const body = `<?xml version="1.0" encoding="UTF-8"?>
