@@ -149,6 +149,8 @@ export default {
     pageNotFound: "पृष्ठ भेटिएन",
     thisPageDoesNotExist: "यो पृष्ठ उपलब्ध छैन",
     theLinkMayBeOldOrThe: "लिङ्क पुरानो हुन सक्छ वा ठेगाना लेख्दा त्रुटि भएको हुन सक्छ।",
+    thisPageDidNotLoad: "यो पृष्ठ खुलेन",
+    pleaseTryAgainInAMinute: "हाम्रो तर्फबाट समस्या भयो। कृपया एक मिनेटपछि फेरि प्रयास गर्नुहोस्।",
     popularPages: "लोकप्रिय पृष्ठहरू",
     orGoStraightTo: "वा सिधै जानुहोस्",
     previousImage: "अघिल्लो चित्र",

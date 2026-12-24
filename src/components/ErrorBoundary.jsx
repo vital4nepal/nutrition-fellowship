@@ -18,8 +18,8 @@ const loadError = (
 );
 
 /**
- * Keeps the header and footer on the screen when a dashboard page fails. The usual cause is a page
- * script that a new deploy removed while the visitor had the old site open.
+ * Shows a message when a dashboard page or the chapter map fails. The usual cause is a script that
+ * a new deploy removed while the visitor had the old site open.
  */
 export default class ErrorBoundary extends Component {
     state = { failed: false };

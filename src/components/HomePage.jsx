@@ -88,9 +88,10 @@ function Clip({ poster, clip, visible, wanted, playable, onSettle, className }) 
             element.pause();
         }
     }, [visible, playable]);
-    // A video from the server HTML can load before React is there.
+    // A video from the server HTML can load or fail before React is there.
     useEffect(() => {
-        if (video.current.readyState >= 2) {
+        const { readyState, networkState, NETWORK_NO_SOURCE } = video.current;
+        if (readyState >= 2 || networkState === NETWORK_NO_SOURCE) {
             onSettle();
         }
         // Only the load that React could not see.

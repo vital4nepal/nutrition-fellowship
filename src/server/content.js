@@ -74,36 +74,65 @@ export async function getContent(collection, url) {
     return shapeAll(collection, pairs, resizer(url));
 }
 
-/** One entry by its address, or undefined. A preview link from the CMS shows the draft. */
-export async function getEntry(collection, slug, url) {
+// One version of an entry by its slug or id. EmDash can answer with the other language, which does not count.
+async function readVersion(collection, slug, locale) {
+    const { entry, error } = await getEmDashEntry(collection, slug, { locale });
+    if (error) {
+        throw error;
+    }
+    return entry?.data.locale === locale ? entry : undefined;
+}
+
+// The two versions can have different slugs, so the translation group finds the other one.
+async function readOther(collection, entry, locale) {
+    const { translations, error } = await getTranslations(collection, entry.data.id);
+    if (error) {
+        throw error;
+    }
+    const other = translations.find((version) => version.locale === locale);
+    return other && readVersion(collection, other.slug, locale);
+}
+
+const notFound = () => ({ response: new Response(null, { status: 404 }) });
+
+/**
+ * The entry of a page, as `{ entry }`, or the `{ response }` that the page returns in its place.
+ * A preview link from the CMS shows the draft.
+ */
+export async function openEntry(collection, { params, url }) {
+    const slug = params.id;
+    let failed = false;
     try {
-        let { entry, error } = await getEmDashEntry(collection, slug, { locale: 'en' });
-        if (!entry && !error && url.searchParams.has('_preview')) {
-            // A preview of a Nepali version has the Nepali slug in its address.
-            const { translations } = await getTranslations(collection, slug);
-            const english = translations.find(({ locale }) => locale === 'en')?.slug;
-            if (english) {
-                ({ entry, error } = await getEmDashEntry(collection, english, { locale: 'en' }));
+        let en = await readVersion(collection, slug, 'en');
+        let ne;
+        if (en) {
+            // A failed Nepali read costs the translation, not the page.
+            ne = await readOther(collection, en, 'ne').catch((error) => {
+                console.error(`CMS read failed: ${collection}/${slug} in Nepali`, error);
+            });
+        } else {
+            ne = await readVersion(collection, slug, 'ne');
+            en = ne && (await readOther(collection, ne, 'en'));
+            if (en && !url.searchParams.has('_preview')) {
+                const address = `/${collection}/${encodeURIComponent(en.data.slug)}`;
+                return { response: new Response(null, { status: 302, headers: { Location: address } }) };
             }
         }
-        if (error) {
-            throw error;
-        }
-        if (entry) {
-            // The two versions can have different slugs, so the translation group finds the Nepali one.
-            const { translations } = await getTranslations(collection, entry.data.id);
-            const nepali = translations.find(({ locale }) => locale === 'ne')?.slug;
-            const translated = nepali && (await getEmDashEntry(collection, nepali, { locale: 'ne' })).entry;
-            const ne = translated?.data.locale === 'ne' ? row(translated) : undefined;
-            const shown = await shapeEntry(collection, row(entry), ne, resizer(url));
-            return canShow(collection, shown) ? shown : undefined;
+        if (en) {
+            const entry = await shapeEntry(collection, row(en), ne && row(ne), resizer(url));
+            return canShow(collection, entry) ? { entry } : notFound();
         }
         if (!(await neverFilled())) {
-            return undefined;
+            return notFound();
         }
     } catch (error) {
         console.error(`CMS read failed: ${collection}/${slug}`, error);
+        failed = true;
     }
     const pair = seedRows(seed, collection).find(({ en }) => en.slug === slug);
-    return pair && shapeEntry(collection, pair.en, pair.ne);
+    if (pair) {
+        return { entry: await shapeEntry(collection, pair.en, pair.ne) };
+    }
+    // The page may exist, so a search engine must not drop it. src/pages/500.astro shows.
+    return failed ? { response: new Response(null, { status: 500 }) } : notFound();
 }

@@ -4,6 +4,18 @@ import { d1, r2 } from '@emdash-cms/cloudflare';
 import { defineConfig } from 'astro/config';
 import emdash from 'emdash/astro';
 
+// The CMS previews a Nepali version at /ne/events/... or /ne/resources/.... The same pages answer there.
+const nepaliPreviews = {
+    name: 'nepali-previews',
+    hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+            for (const name of ['events', 'resources']) {
+                injectRoute({ pattern: `/ne/${name}/[id]`, entrypoint: `./src/pages/${name}/[id].astro` });
+            }
+        },
+    },
+};
+
 export default defineConfig({
     site: 'https://nutfellowship.com',
     output: 'server',
@@ -12,6 +24,7 @@ export default defineConfig({
     i18n: { defaultLocale: 'en', locales: ['en', 'ne'] },
     integrations: [
         react(),
+        nepaliPreviews,
         emdash({
             // Its own database, apart from the calendar submissions in DB.
             database: d1({ binding: 'CMS_DB', session: 'auto', coalesce: true }),

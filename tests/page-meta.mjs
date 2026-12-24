@@ -33,7 +33,7 @@ test('every page with a fixed address and no sign-in is in the meta file', () =>
     const fixed = readdirSync('src/pages', { recursive: true })
         .filter((file) => file.endsWith('.astro') && !file.includes('['))
         .map((file) => `/${file.replace(/\.astro$/, '').replace(/(^|\/)index$/, '')}`)
-        .filter((path) => !['/', '/404', '/calendar/submit', '/admin/calendar'].includes(path));
+        .filter((path) => !['/', '/404', '/500','/calendar/submit', '/admin/calendar'].includes(path));
     for (const path of fixed) {
         assert.ok(pageMeta[path], path);
     }

@@ -2,11 +2,11 @@
 import { ResourcePage } from '../../components/ContentPage';
 import { localize, t } from '../../i18n/index.js';
 import Layout from '../../layouts/Layout.astro';
-import { getEntry } from '../../server/content.js';
+import { openEntry } from '../../server/content.js';
 
-const resource = await getEntry('resources', Astro.params.id, Astro.url);
-if (!resource) {
-    return new Response(null, { status: 404 });
+const { entry: resource, response } = await openEntry('resources', Astro);
+if (response) {
+    return response;
 }
 const { title, description } = localize(resource);
 ---

@@ -12,6 +12,18 @@ test('every English message has Nepali text and the same placeholders', () => {
     }
 });
 
+test('on the server each request has its own language', async () => {
+    // The query makes a second copy of the module, one that never saw a page.
+    const { localize, t } = await import('../src/i18n/index.js?server');
+    globalThis.nfRequest = () => ({ language: 'bs' });
+    assert.equal(t('home'), ne.home);
+    assert.equal(localize({ title: 'Meet', ne: { title: 'भेट' } }).title, 'भेट');
+    globalThis.nfRequest = () => ({ language: 'ad' });
+    assert.equal(t('home'), en.home);
+    delete globalThis.nfRequest;
+    assert.equal(t('home'), en.home);
+});
+
 test('the server language and the switch control the page language, the cookie and live translations', async () => {
     let mode;
     // The server sent this page in Nepali.
@@ -31,7 +43,7 @@ test('the server language and the switch control the page language, the cookie a
     assert.equal(localize(entry).place, 'Kathmandu');
     setLanguage('ad');
     assert.equal(mode, 'ad');
-    assert.match(document.cookie, /^calendar-mode=ad;/);
+    assert.equal(document.cookie, 'calendar-mode=ad; path=/; max-age=31536000; samesite=lax');
     assert.equal(document.documentElement.lang, 'en');
     assert.equal(initiatives[0].page.goals[0], en.findTheSourcesOfNutritionDataIn);
     assert.equal(localize(entry).title, 'Meet');

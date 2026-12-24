@@ -196,20 +196,21 @@ const busyText = () => t('manyPeopleAreAskingRightNowPlease');
 // Every page is its own document, so the chat lives in sessionStorage between pages.
 const STORE = 'nf-chat';
 
+/** The stored chat, or undefined when there is none or the storage is disabled. */
 function readChat() {
     try {
-        const { open = false, messages = [] } = JSON.parse(sessionStorage.getItem(STORE)) ?? {};
+        const { open = false, messages = [] } = JSON.parse(sessionStorage.getItem(STORE));
         // A restored answer does not type out again.
         return { open, messages: messages.map((message) => ({ ...message, fresh: false })) };
     } catch {
-        return { open: false, messages: [] };
+        return undefined;
     }
 }
 
 /** The chat button and panel. The function behind /api/chat holds the API key. */
 function Chatbot() {
     useLanguage();
-    const [saved] = useState(readChat);
+    const [saved] = useState(() => readChat() ?? { open: false, messages: [] });
     const [open, setOpen] = useState(saved.open);
     // Full screen: the panel covers the page and the text stays in a centered column.
     const [full, setFull] = useState(false);
@@ -242,13 +243,19 @@ function Chatbot() {
         }
     }, [open, messages]);
 
+    // The request of the answer being made.
+    const request = useRef(null);
+
     // Back and Forward can bring back this page as it was, before the chat went on another page.
     useEffect(() => {
         const reload = (event) => {
-            if (!event.persisted || sending) {
+            const chat = event.persisted && readChat();
+            if (!chat) {
                 return;
             }
-            const chat = readChat();
+            // Its answer belongs to the older chat.
+            request.current?.abort();
+            request.current = null;
             restored.current = chat.open;
             setOpen(chat.open);
             setFull((now) => now && chat.open);
@@ -257,7 +264,7 @@ function Chatbot() {
         };
         window.addEventListener('pageshow', reload);
         return () => window.removeEventListener('pageshow', reload);
-    }, [sending]);
+    }, []);
 
     // Full screen covers the page, so Tab and a screen reader must not reach what is behind it.
     // The panel sits inside its island, so this walks up to the body and takes each level's siblings.
@@ -329,6 +336,7 @@ function Chatbot() {
         // AbortSignal.timeout is missing in Safari 15, which the browserslist still targets.
         // The limit covers a second try after a number did not match.
         const controller = new AbortController();
+        request.current = controller;
         const timer = setTimeout(() => controller.abort(), 60000);
         try {
             const res = await fetch('/api/chat', {
@@ -369,6 +377,9 @@ function Chatbot() {
                     break;
                 }
             }
+            if (request.current !== controller) {
+                return;
+            }
             if (result?.error === 'busy') {
                 setFailed('busy');
                 return;
@@ -387,7 +398,9 @@ function Chatbot() {
                 },
             ]);
         } catch {
-            setFailed(true);
+            if (request.current === controller) {
+                setFailed(true);
+            }
         } finally {
             clearTimeout(timer);
             setSending(false);

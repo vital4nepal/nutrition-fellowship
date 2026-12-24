@@ -46,7 +46,9 @@ const CATEGORIES = {
 export const shapes = {
     slides: async (row, resize) => {
         const main = await photo(row.photo, resize);
+        // A slide with an empty photo list or no video address shows its single photo.
         const tiles = row.kind === 'Four photos' ? await photos(row.photos, resize) : [];
+        const video = row.kind === 'Video' && (row.video_mp4 || row.video_webm);
         return {
             name: row.slug,
             caption: row.caption,
@@ -55,9 +57,8 @@ export const shapes = {
             srcSet: row.kind === 'Whole photo' ? undefined : main?.srcSet,
             focus: row.focus || undefined,
             portrait: row.kind === 'Whole photo',
-            // With no photos in the list, the single photo shows.
             collage: tiles.length ? tiles : undefined,
-            clip: row.kind === 'Video' ? { mp4: row.video_mp4, webm: row.video_webm } : undefined,
+            clip: video ? { mp4: row.video_mp4, webm: row.video_webm } : undefined,
             duration: row.seconds ? row.seconds * 1000 : undefined,
             action: row.link_url && row.link_label ? { label: row.link_label, href: row.link_url } : undefined,
         };
@@ -211,7 +212,7 @@ export function seedRows(seed, collection) {
 // That entry stays out, and the rest of the list shows.
 const realDate = ({ date, ne }) => [date, ne?.date ?? date].every((value) => isDay(value?.slice(0, 10)));
 const checks = {
-    slides: ({ src, collage, clip }) => Boolean(src || collage || clip?.mp4 || clip?.webm),
+    slides: ({ src, collage, clip }) => Boolean(src || collage || clip),
     calendar: ({ ne, ...entry }) => validDays(entry) && validDays({ ...entry, ...ne }),
     events: realDate,
     announcements: realDate,

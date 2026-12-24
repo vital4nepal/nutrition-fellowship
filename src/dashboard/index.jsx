@@ -24,7 +24,19 @@ const N4GDashboard = lazy(() => import('./pages/N4GDashboard'));
 // One screen tall, so the footer stays below the fold while a page loads.
 const pageFallback = <div className="min-h-screen" />;
 
-function Dashboard() {
+/** Gives the title of a new page to the live region. It sits beside the lazy page, so it waits for that page. */
+function AnnounceTitle({ region, announced }) {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (announced.current !== pathname) {
+      announced.current = pathname;
+      region.current.textContent = document.title;
+    }
+  }, [pathname, region, announced]);
+  return null;
+}
+
+function Dashboard({ region, announced }) {
   // The navbar switch re-renders the dashboard in place, so imported data stays.
   useLanguage();
   const [root, setRoot] = useState(null);
@@ -48,6 +60,7 @@ function Dashboard() {
               <Route path="n4g-dashboard" element={<N4GDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <AnnounceTitle region={region} announced={announced} />
           </Suspense>
         </div>
       </PortalContainer.Provider>
@@ -74,11 +87,17 @@ function usePageStart(pathname) {
 
 function Guarded() {
   const { pathname } = useLocation();
+  const region = useRef(null);
+  // The browser itself reads the title of the first page.
+  const announced = useRef(pathname);
   usePageStart(pathname);
   return (
-    <ErrorBoundary pathname={pathname}>
-      <Dashboard />
-    </ErrorBoundary>
+    <>
+      <ErrorBoundary pathname={pathname}>
+        <Dashboard region={region} announced={announced} />
+      </ErrorBoundary>
+      <div ref={region} role="status" className="sr-only" />
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { LANGUAGE_KEY } from './i18n/index.js';
+import { LANGUAGE_KEY, YEAR_SECONDS } from './i18n/index.js';
 import { withRequest } from './server/request.js';
 
 // public/_headers covers the static files only, so the pages get their headers here.
@@ -32,12 +32,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (context.url.pathname.startsWith('/_emdash')) {
         return next();
     }
-    // The CMS gives a preview of a Nepali version the address /ne/events/..., and the site has no /ne pages.
-    const preview = context.url.searchParams.has('_preview') && context.url.pathname.match(/^\/ne(\/(?:events|resources)\/[^/]+)$/)?.[1];
-    const language = preview || context.cookies.get(LANGUAGE_KEY)?.value === 'bs' ? 'bs' : 'ad';
+    // The CMS links a Nepali version as /ne/events/... or /ne/resources/.... A preview opens there, in Nepali.
+    // The site has one address per page, so every other link goes to that address with the language set.
+    const nepali = context.url.pathname.match(/^\/ne(\/(?:events|resources)\/[^/]+)\/?$/)?.[1];
+    if (nepali && !context.url.searchParams.has('_preview')) {
+        context.cookies.set(LANGUAGE_KEY, 'bs', { path: '/', maxAge: YEAR_SECONDS, sameSite: 'lax' });
+        return context.redirect(nepali + context.url.search);
+    }
+    const language = nepali || context.cookies.get(LANGUAGE_KEY)?.value === 'bs' ? 'bs' : 'ad';
     context.locals.language = language;
-    return withRequest({ language, pathname: preview || context.url.pathname }, async () => {
-        const response = await (preview ? next(preview + context.url.search) : next());
+    return withRequest({ language, pathname: context.url.pathname }, async () => {
+        const response = await next();
         for (const [name, value] of Object.entries(headers)) {
             response.headers.set(name, value);
         }

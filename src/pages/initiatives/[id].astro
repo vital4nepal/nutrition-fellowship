@@ -3,7 +3,7 @@ import { InitiativePage } from '../../components/InitiativePage';
 import { initiatives } from '../../data/initiatives.js';
 import pageMeta from '../../data/pageMeta.js';
 import Layout from '../../layouts/Layout.astro';
-import { getEntry } from '../../server/content.js';
+import { openEntry } from '../../server/content.js';
 
 const { id } = Astro.params;
 const initiative = initiatives.find((item) => item.id === id);
@@ -11,7 +11,7 @@ if (!initiative) {
     return new Response(null, { status: 404 });
 }
 const resourceId = initiative.page?.resourceId;
-const resource = resourceId && (await getEntry('resources', resourceId, Astro.url));
+const { entry: resource } = resourceId ? await openEntry('resources', { params: { id: resourceId }, url: Astro.url }) : {};
 ---
 
 <Layout {...pageMeta[`/initiatives/${id}`]}>

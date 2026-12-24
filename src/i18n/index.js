@@ -6,7 +6,7 @@ import ne from './ne.js';
 // The navbar switch sets it; every reader updates at once. The choice stays in a cookie, so the
 // server sends the page in that language. src/layouts/Layout.astro moves a choice from before the cookie into it.
 export const LANGUAGE_KEY = 'calendar-mode';
-const YEAR_SECONDS = 365 * 24 * 60 * 60;
+export const YEAR_SECONDS = 365 * 24 * 60 * 60;
 const listeners = new Set();
 const onPage = typeof document !== 'undefined';
 

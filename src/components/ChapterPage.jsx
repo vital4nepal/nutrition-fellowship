@@ -1,6 +1,7 @@
 import { t, useLanguage } from '../i18n/index.js';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { chapters } from '../data/site';
+import ErrorBoundary from './ErrorBoundary';
 import NotFound from './NotFound';
 import { BackLink, SectionTitle, useDocumentTitle } from './ui';
 
@@ -9,6 +10,14 @@ const ChapterMap = lazy(() => import('./ChapterMap'));
 
 /** /chapters/:id. An unknown id shows the 404 page. */
 export default function ChapterPage({ id }) {
+    return (
+        <ErrorBoundary>
+            <Chapter id={id} />
+        </ErrorBoundary>
+    );
+}
+
+function Chapter({ id }) {
     useLanguage();
     // Leaflet needs a window, so the map never renders on the server.
     const [mounted, setMounted] = useState(false);

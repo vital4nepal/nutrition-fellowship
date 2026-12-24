@@ -52,7 +52,8 @@ test('events run from the newest to the oldest, and the calendar from the first 
 
 test('a half-translated entry keeps its English text, and carries only what differs', async () => {
     const en = { slug: 'meet', title: 'Meet', summary: 'A meeting', event_date: '2025-01-17', points: [{ text: 'One' }] };
-    const entry = await shapeEntry('events', en, { title: 'भेट', summary: '', points: [] });
+    // The page has one address, so a different Nepali slug is not in the entry.
+    const entry = await shapeEntry('events', en, { slug: 'bhet', title: 'भेट', summary: '', points: [] });
     assert.deepEqual(entry.ne, { title: 'भेट' });
     assert.equal((await shapeEntry('events', en, undefined)).ne, undefined);
     assert.equal((await shapeEntry('events', en, { title: 'Meet' })).ne, undefined);
@@ -101,6 +102,21 @@ test('a calendar entry with impossible dates or one time does not break the cale
     assert.deepEqual([timed.from, timed.to], ['10:00', '11:00']);
 });
 
+test('a calendar row keeps its lane, link and marks, and unconfirmed dates stay out of the feed', async () => {
+    const en = {
+        slug: 'x', title: 'X', category: 'Conference', start_date: '2027-01-10', end_date: '2027-01-11', organization: 'O', location: 'L',
+        website: 'https://a.example', featured: 1, dates_not_final: 1, date_text: 'January', status_text: 'Planned', description: 'D', short_title: 'S',
+    };
+    const [entry] = await shapeAll('calendar', [{ en }]);
+    assert.deepEqual(entry, {
+        id: 'x', title: 'X', short: 'S', category: 'conference', start: '2027-01-10', end: '2027-01-11', tentative: true, timeframe: 'January',
+        status: 'Planned', organization: 'O', location: 'L', description: 'D', url: 'https://a.example', featured: true,
+    });
+    assert.doesNotMatch(await feed([entry], [], false).text(), /BEGIN:VEVENT/);
+    const [final] = await shapeAll('calendar', [{ en: { ...en, dates_not_final: 0 } }]);
+    assert.match(await feed([final], [], false).text(), /BEGIN:VEVENT/);
+});
+
 test('a slide with no photo and no video stays out of the slideshow', async () => {
     const slide = (kind, rest) => ({ en: { slug: kind, kind, caption: 'A', position: 1, ...rest } });
     const shown = await shapeAll('slides', [
@@ -112,10 +128,12 @@ test('a slide with no photo and no video stays out of the slideshow', async () =
     assert.deepEqual(shown.map(({ name }) => name), ['Whole photo', 'Video']);
 });
 
-test('a slide of four photos with an empty list shows its single photo', async () => {
-    const slide = { slug: 'x', kind: 'Four photos', caption: 'A', position: 1, photo: { src: '/a.webp' }, photos: [] };
-    const [entry] = await shapeAll('slides', [{ en: slide }]);
-    assert.deepEqual([entry.src, entry.collage], ['/a.webp', undefined]);
+test('a slide with an empty photo list or no video address shows its single photo', async () => {
+    for (const kind of ['Four photos', 'Video']) {
+        const slide = { slug: 'x', kind, caption: 'A', position: 1, photo: { src: '/a.webp' }, photos: [] };
+        const [entry] = await shapeAll('slides', [{ en: slide }]);
+        assert.deepEqual([entry.src, entry.collage, entry.clip], ['/a.webp', undefined, undefined], kind);
+    }
 });
 
 test('an event or announcement with no real date stays out, and nothing of the seed does', async () => {

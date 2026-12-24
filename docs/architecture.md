@@ -36,6 +36,7 @@ Each file in `src/pages/` is one address, and it loads only its own scripts.
 - The files from Google Drive live in `public/resources/`. The two report PDFs live in `public/document_pdfs/`. No link on the site opens a Drive folder as the main action.
 - `/nutrition-dashboard/*` renders the Nutrition Dashboard from `src/dashboard/`. It has its own React Router and it runs only in the browser. See "Nutrition Dashboard" below.
 - `src/pages/[soon].astro` renders `ComingSoon` for five old inner pages. Every unknown address answers 404 with `NotFound`.
+- An event or resource that is not in the seed answers 500 with `ServerError` while the CMS database does not answer, so search engines keep the page.
 
 ## Language
 
@@ -43,6 +44,7 @@ Each file in `src/pages/` is one address, and it loads only its own scripts.
 - The switch in the header sets the cookie and changes the page at once, without a reload.
 - `src/server/request.js` keeps the language of each request apart, because one Worker renders many requests at the same time.
 - The fixed texts are in `src/i18n/`. A CMS entry has a Nepali version, and `localize(entry)` picks the text.
+- The CMS links a Nepali version as `/ne/events/<slug>` or `/ne/resources/<slug>`. `src/middleware.js` sets the language to Nepali and sends the visitor to the page without `/ne`. A preview link stays on `/ne`; `astro.config.mjs` adds those two addresses.
 
 ## Scroll and navigation
 

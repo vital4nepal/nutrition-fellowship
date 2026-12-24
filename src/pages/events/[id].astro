@@ -3,11 +3,11 @@ import { EventPage } from '../../components/ContentPage';
 import { longDate } from '../../data/dates.js';
 import { localize, t } from '../../i18n/index.js';
 import Layout from '../../layouts/Layout.astro';
-import { getContent, getEntry } from '../../server/content.js';
+import { getContent, openEntry } from '../../server/content.js';
 
-const event = await getEntry('events', Astro.params.id, Astro.url);
-if (!event) {
-    return new Response(null, { status: 404 });
+const { entry: event, response } = await openEntry('events', Astro);
+if (response) {
+    return response;
 }
 const { title, date, summary } = localize(event);
 // Only the Learning Lab page lists the speakers.

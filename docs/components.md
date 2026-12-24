@@ -51,7 +51,8 @@ All components are in `src/components/`. Each page file in `src/pages/` puts one
 | `PhotoCarousel.jsx` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |
 | `ComingSoon.jsx` | Placeholder for a page with no content yet |
 | `NotFound.jsx` | The 404 page, with links to the most visited sections |
-| `ErrorBoundary.jsx` | Shows "This page did not load" with a reload button when a dashboard page fails, and keeps the header and footer. The usual cause is a page script that a new deploy removed |
+| `ServerError.jsx` | The page for a failure on the server (`src/pages/500.astro`) |
+| `ErrorBoundary.jsx` | Shows "This page did not load" with a reload button when a dashboard page or the chapter map fails, and keeps the header and footer. The usual cause is a page script that a new deploy removed |
 
 ## Nutrition Dashboard (`src/dashboard/`)
 
