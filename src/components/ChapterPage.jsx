@@ -1,6 +1,5 @@
-import { t } from '../i18n/index.js';
-import { Suspense, lazy } from 'react';
-import { useParams } from 'react-router-dom';
+import { t, useLanguage } from '../i18n/index.js';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { chapters } from '../data/site';
 import NotFound from './NotFound';
 import { BackLink, SectionTitle, useDocumentTitle } from './ui';
@@ -9,8 +8,11 @@ import { BackLink, SectionTitle, useDocumentTitle } from './ui';
 const ChapterMap = lazy(() => import('./ChapterMap'));
 
 /** /chapters/:id. An unknown id shows the 404 page. */
-export default function ChapterPage() {
-    const { id } = useParams();
+export default function ChapterPage({ id }) {
+    useLanguage();
+    // Leaflet needs a window, so the map never renders on the server.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
     const label = chapters.find((chapter) => chapter.id === id)?.label;
     useDocumentTitle(
         label && `${label} ${t('chapter')}`,
@@ -29,9 +31,11 @@ export default function ChapterPage() {
             <p className="mt-4 text-sub text-ink">{t('comingSoon')}</p>
             {/* The frame holds the map height before it loads, so nothing below moves. */}
             <div className="mt-8 h-[60svh] min-h-[22rem] border border-line bg-paper lg:h-[70vh]">
-                <Suspense fallback={null}>
-                    <ChapterMap id={id} label={label} />
-                </Suspense>
+                {mounted && (
+                    <Suspense fallback={null}>
+                        <ChapterMap id={id} label={label} />
+                    </Suspense>
+                )}
             </div>
         </article>
     );

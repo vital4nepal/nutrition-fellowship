@@ -1,0 +1,31 @@
+// The title and description of each fixed public page. src/layouts/Layout.astro puts them in the head, and
+// src/pages/sitemap.xml.js lists the same paths. Events and resources take theirs from the CMS entry.
+export default {
+  "/contact": { "title": "Contact Us | Nutrition Fellowship", "description": "Send a question or feedback to the Nutrition Fellowship for Nepal team." },
+  "/join": { "title": "Join Us | Nutrition Fellowship", "description": "Join the Nutrition Fellowship for Nepal. Tell us about yourself." },
+  "/privacy": { "title": "Privacy Policy | Nutrition Fellowship", "description": "What data the Nutrition Fellowship website collects, why, who receives it and how you control it." },
+  "/calendar": { "title": "Event Calendar | Nutrition Fellowship", "description": "Upcoming programs and major holidays in Nepal." },
+  "/d4n-speakers": { "title": "Learning Lab Guest Speakers and Teams | Nutrition Fellowship", "description": "The guest speakers and the team of the D4N 2026 Learning Lab." },
+  "/resources": { "title": "Resources | Nutrition Fellowship", "description": "Documents and photos from our meetings and programs." },
+  "/initiatives/gen-n": { "title": "Gen-N Initiatives | Nutrition Fellowship", "description": "Gen-N puts nutrition students to work on real national data. The first program is the Data Camp, a one-day session where students check how far Nepal is from its nutrition targets." },
+  "/initiatives/advocacy": { "title": "Advocacy and Campaigns | Nutrition Fellowship", "description": "Advocacy and Campaigns: coming soon on the Nutrition Fellowship site." },
+  "/initiatives/technology": { "title": "Technology in Nutrition | Nutrition Fellowship", "description": "Technology in Nutrition: coming soon on the Nutrition Fellowship site." },
+  "/chapters/nepal": { "title": "Nepal Chapter | Nutrition Fellowship", "description": "The Nepal Chapter of the Nutrition Fellowship: coming soon." },
+  "/chapters/bangladesh": { "title": "Bangladesh Chapter | Nutrition Fellowship", "description": "The Bangladesh Chapter of the Nutrition Fellowship: coming soon." },
+  "/chapters/sri-lanka": { "title": "Sri Lanka Chapter | Nutrition Fellowship", "description": "The Sri Lanka Chapter of the Nutrition Fellowship: coming soon." },
+  "/chapters/pakistan": { "title": "Pakistan Chapter | Nutrition Fellowship", "description": "The Pakistan Chapter of the Nutrition Fellowship: coming soon." },
+  "/nutrition-dashboard": { "title": "Dashboard Home | NutriPulse Nepal | Nutrition Fellowship", "description": "Dashboard Home in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/output": { "title": "Output Analysis | NutriPulse Nepal | Nutrition Fellowship", "description": "Output Analysis in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/impact": { "title": "Impact Analysis | NutriPulse Nepal | Nutrition Fellowship", "description": "Impact Analysis in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/n4g-dashboard": { "title": "Tracking Nutrition for Growth (N4G) commitments of Nepal | NutriPulse Nepal | Nutrition Fellowship", "description": "Tracking Nutrition for Growth (N4G) commitments of Nepal in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/profile": { "title": "Profile | NutriPulse Nepal | Nutrition Fellowship", "description": "Profile in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/data-import": { "title": "Data Import | NutriPulse Nepal | Nutrition Fellowship", "description": "Data Import in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/technical-specs": { "title": "Technical Specifications | NutriPulse Nepal | Nutrition Fellowship", "description": "Technical Specifications in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/about": { "title": "About Us | NutriPulse Nepal | Nutrition Fellowship", "description": "About Us in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/nutrition-dashboard/chat": { "title": "Chat with Us | NutriPulse Nepal | Nutrition Fellowship", "description": "Chat with Us in NutriPulse Nepal, the Nutrition Fellowship dashboard of nutrition data for Nepal." },
+  "/profile": { "title": "Nutrition Profile | Nutrition Fellowship", "description": "Nutrition Profile: coming soon on the Nutrition Fellowship site." },
+  "/policy2025": { "title": "Nutrition Policy 2025 | Nutrition Fellowship", "description": "Nutrition Policy 2025: coming soon on the Nutrition Fellowship site." },
+  "/aiinnutrition": { "title": "Research on AI in nutrition | Nutrition Fellowship", "description": "Research on AI in nutrition: coming soon on the Nutrition Fellowship site." },
+  "/nfn2ndmeetblog": { "title": "2nd Nutrition Fellowship for Nepal Meet blog | Nutrition Fellowship", "description": "2nd Nutrition Fellowship for Nepal Meet blog: coming soon on the Nutrition Fellowship site." },
+  "/nrcinternblog": { "title": "Internship at Nutrition Rehabilitation Center | Nutrition Fellowship", "description": "Internship at Nutrition Rehabilitation Center: coming soon on the Nutrition Fellowship site." }
+};

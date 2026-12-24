@@ -1,15 +1,13 @@
-import { t } from '../i18n/index.js';
-import { Link } from 'react-router-dom';
+import { localize, t } from '../i18n/index.js';
 import { ArrowRight, ChartColumn, Globe, GraduationCap, HeartHandshake, Route } from 'lucide-react';
 import { goals, steps } from '../data/d4n';
-import { speakers } from '../data/speakers';
 import { Flyer, LabFacts, PartnerLogos } from './D4nParts';
+import { Link } from './page';
 import { Photo } from './SpeakersPage';
 import SurveyCards from './SurveyCards';
 import { SectionTitle, SubTitle, outlineButton } from './ui';
 
 const block = 'mt-16 border-t border-line pt-12';
-const guests = speakers.filter(({ team }) => !team);
 
 // In the order of `goals`.
 const goalIcons = [HeartHandshake, ChartColumn, Globe, Route];
@@ -44,7 +42,9 @@ export function D4nAside({ summary }) {
 }
 
 /** The lower part of the D4N 2026 event page, in plain words: the survey, what we did, the goals, the people. */
-export default function D4nDetails() {
+export default function D4nDetails({ speakers }) {
+    const guests = speakers.map(localize).filter(({ team }) => !team);
+
     return (
         <>
             <section className={block}>
@@ -119,7 +119,7 @@ export default function D4nDetails() {
                 <SectionTitle>{t('speakers')}</SectionTitle>
                 <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
                     {guests.map((person) => (
-                        <li key={person.name} className="flex items-center gap-5">
+                        <li key={person.id} className="flex items-center gap-5">
                             <Photo person={person} className="ml-1 w-20 shrink-0" />
                             <div className="min-w-0">
                                 <h3 className="text-body font-semibold text-ink">{person.name}</h3>

@@ -1,10 +1,7 @@
-import { t } from '../i18n/index.js';
-import { useParams } from 'react-router-dom';
+import { localize, t, useLanguage } from '../i18n/index.js';
 import { ArrowUpRight, Download } from 'lucide-react';
-import { events, longDate } from '../data/events';
-import { resources } from '../data/resources';
+import { longDate } from '../data/dates';
 import D4nDetails, { D4nAside } from './D4nDetails';
-import NotFound from './NotFound';
 import PhotoCarousel from './PhotoCarousel';
 import { PhotoSlideshow } from './Slideshow';
 import {
@@ -119,11 +116,12 @@ function ContentPage({
             <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* min-w-0: the thumbnail strip is wider than the screen. */}
                 <div className="min-w-0 animate-rise [animation-delay:120ms] lg:col-span-8">
-                    {slideshow ? (
-                        <PhotoSlideshow label={`${title}, ${imageKind}s`} photos={images} />
-                    ) : (
-                        <PhotoCarousel label={`${title}, ${imageKind}s`} photos={images} />
-                    )}
+                    {images.length > 0 &&
+                        (slideshow ? (
+                            <PhotoSlideshow label={`${title}, ${imageKind}s`} photos={images} />
+                        ) : (
+                            <PhotoCarousel label={`${title}, ${imageKind}s`} photos={images} />
+                        ))}
                 </div>
                 <div className="min-w-0 animate-rise [animation-delay:200ms] lg:col-span-4">
                     {aside || (
@@ -178,14 +176,9 @@ function ContentPage({
     );
 }
 
-/** /resources/:id. An unknown id shows the 404 page. */
-export function ResourcePage() {
-    const { id } = useParams();
-    const resource = resources.find((item) => item.id === id);
-    if (!resource) {
-        return <NotFound />;
-    }
-
+/** /resources/:id */
+export function ResourcePage({ resource }) {
+    useLanguage();
     const {
         title,
         description,
@@ -198,10 +191,9 @@ export function ResourcePage() {
         documents,
         driveHref,
         slideshow,
-    } = resource;
+    } = localize(resource);
     return (
         <ContentPage
-            key={id}
             section={t('resources')}
             backTo={{ to: '/resources', label: t('allResources') }}
             title={title}
@@ -219,19 +211,14 @@ export function ResourcePage() {
     );
 }
 
-/** /events/:id. An unknown id shows the 404 page. */
-export function EventPage() {
-    const { id } = useParams();
-    const event = events.find((item) => item.id === id);
-    if (!event) {
-        return <NotFound />;
-    }
-
-    const { title, date, summary, pointsTitle, points, img, photos, documents, links } = event;
+/** /events/:id. `speakers` are for the D4N 2026 page, which lists the guests. */
+export function EventPage({ event, speakers = [] }) {
+    useLanguage();
+    const { id, title, date, summary, pointsTitle, points, img, imgSrcSet, photos, documents, links } =
+        localize(event);
     const isD4n = id === 'd4n-2026-learning-lab';
     return (
         <ContentPage
-            key={id}
             section={t('events')}
             backTo={{ to: '/#events', label: t('back') }}
             title={title}
@@ -240,13 +227,12 @@ export function EventPage() {
             summary={summary}
             pointsTitle={pointsTitle}
             points={points}
-            // The card photo is 960px wide, enough for the page.
-            images={photos ?? [{ src: img }]}
+            images={photos.length ? photos : [{ src: img, srcSet: imgSrcSet }]}
             documents={documents}
             links={links}
             aside={isD4n && <D4nAside summary={summary} />}
         >
-            {isD4n && <D4nDetails />}
+            {isD4n && <D4nDetails speakers={speakers} />}
         </ContentPage>
     );
 }

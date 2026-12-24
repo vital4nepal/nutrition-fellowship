@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.js';
+import { t, useLanguage } from '../i18n/index.js';
 import { Mail } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { ThoughtsForm } from './Thoughts';
@@ -7,6 +7,7 @@ import { BackLink, SectionTitle, textLink, useDocumentTitle } from './ui';
 
 /** /contact. The same message form as the home page, with the email address beside it. */
 function ContactPage() {
+    useLanguage();
     useDocumentTitle(t('contactUs'), t('sendAQuestionOrFeedbackToThe'));
 
     return (

@@ -1,16 +1,15 @@
-import { t } from '../i18n/index.js';
+import { localize, t, useLanguage } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Building2, Calendar as CalendarIcon, Clock, ExternalLink, MapPin, X } from 'lucide-react';
+import { Link } from '../components/page';
 import { BackLink, SectionTitle, SubTitle, useDocumentTitle } from '../components/ui';
 import { months, digits, today, bs, ad, length, label, range } from './dates';
 import { holidays } from './holidays';
-import { scheduledPrograms, tentativePrograms, wide } from './schedule';
+import { mergePrograms, wide } from './programs.js';
 
 import { AddEvent } from './CalendarActions';
 import Dropdown from './Dropdown';
 import YearSummary from './YearSummary';
-import { useLanguage } from '../components/language';
 
 // National events take place in Nepal; holidays count as national. Everything else is global.
 const national = (e) => !!e.holiday || /nepal/i.test(e.location || '');
@@ -298,11 +297,6 @@ function DayDialog({ iso, events, single, mode, onClose }) {
         </dialog>
     );
 }
-function mergePrograms(items) {
-    const byId = new Map([...scheduledPrograms, ...tentativePrograms].map((e) => [e.id, e]));
-    for (const e of items || []) byId.set(e.id, e);
-    return [...byId.values()].sort((a, b) => a.start.localeCompare(b.start));
-}
 function usePrograms() {
     const [items, set] = useState(null);
     useEffect(() => {
@@ -313,21 +307,21 @@ function usePrograms() {
     }, []);
     return items;
 }
-function Status({ items }) {
-    const known = scheduledPrograms.length + tentativePrograms.length;
+// `known` counts the CMS entries, which show without /api/calendar.
+function Status({ items, known }) {
     if (items === false && !known) return <p role="alert">{t('programsAreTemporarilyUnavailable')}</p>;
     if (!items && !known) return <p>{t('loadingPrograms')}</p>;
     return null;
 }
-export function Upcoming() {
+export function Upcoming({ programs }) {
     const items = usePrograms();
-    const upcoming = mergePrograms(items)
+    const upcoming = mergePrograms(programs.map(localize), items)
         .filter((e) => e.end >= today() && !wide(e))
         .slice(0, 3);
     return (
         <div className="min-w-0">
             <SubTitle className="mb-4">{t('upcomingEvents')}</SubTitle>
-            <Status items={items} />
+            <Status items={items} known={programs.length} />
             {items && !upcoming.length && <p>{t('noUpcomingProgramsAnnouncedYet')}</p>}
             {upcoming.map((e) => (
                 <Program key={e.id} event={e} publicEvent />
@@ -343,14 +337,18 @@ export function Upcoming() {
         </div>
     );
 }
-export default function Calendar() {
+export default function Calendar({ programs: entries }) {
     useDocumentTitle(t('eventCalendarAlt'), t('upcomingProgramsAndMajorHolidaysInNepal'));
     const items = usePrograms();
     const now = today();
     // anchor is any AD date inside the month on screen; both views read their month from it.
-    const [summary, setSummary] = useState(() => preference('calendar-view') !== 'Calendar');
+    const [summary, setSummary] = useState(true);
+    // The server cannot read the saved view, so it is read after the first render.
+    useEffect(() => {
+        if (preference('calendar-view') === 'Calendar') setSummary(false);
+    }, []);
     const [picked, setAnchor] = useState('');
-    const programs = mergePrograms(items);
+    const programs = mergePrograms(entries.map(localize), items);
     const anchor = picked || (summary && programs.find((e) => e.end >= now && !wide(e))?.start) || now;
     const show = (view, iso = anchor) => {
         setSummary(view === 'Summary');
@@ -413,7 +411,7 @@ export default function Calendar() {
         )
         .sort((a, b) => b.start.localeCompare(a.start));
     const agenda = day ? onDay(day) : [...list, ...loose];
-    const undated = tentativePrograms.filter((e) => inScope(e) && !agenda.some((shown) => shown.id === e.id));
+    const undated = programs.filter((e) => e.tentative).filter((e) => inScope(e) && !agenda.some((shown) => shown.id === e.id));
     const move = (delta) => {
         if (delta === 0) setAnchor(now);
         else if (summary) setAnchor(yearStart(year + delta));
@@ -711,7 +709,7 @@ export default function Calendar() {
                                     </button>
                                 )}
                             </div>
-                            <Status items={items} />
+                            <Status items={items} known={entries.length} />
                             <ul className="lg:columns-2 gap-x-12">
                                 {agenda.map((e) => (
                                     <EventRow key={e.id} event={e} mode={mode} />

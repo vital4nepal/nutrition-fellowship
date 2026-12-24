@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.js';
+import { t, useLanguage } from '../i18n/index.js';
 import { useCallback, useEffect, useState } from 'react';
 import { ClerkProvider, SignIn, useAuth, useUser } from '@clerk/react';
 import { BackLink, SectionTitle, useDocumentTitle } from '../components/ui';
@@ -413,6 +413,7 @@ function Workspace({ admin }) {
 }
 
 export default function Organizer({ admin = false }) {
+    useLanguage();
     const title = admin ? t('reviewPrograms') : t('submitAnEvent');
     useDocumentTitle(title, t('nutritionFellowshipProgramSubmissions'));
     const [publishableKey, setKey] = useState(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || null);

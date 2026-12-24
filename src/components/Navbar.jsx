@@ -1,9 +1,9 @@
 import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { navLinks as links } from '../data/site';
 import { LanguageSwitch } from './language';
+import { Link, usePathname } from './page';
 
 const sectionOf = (href) => href.split('#')[1];
 
@@ -16,18 +16,9 @@ const desktopLink =
     'aria-[current=page]:text-green aria-[current=page]:underline ' +
     'transition-colors';
 
-/**
- * A top level link. It opens without a reload, so the chat keeps its messages. On the home page a
- * section link stays a plain anchor, because the browser then fires the `hashchange` event below.
- */
-function TopLink({ href, ...props }) {
-    const { pathname } = useLocation();
-    return pathname === '/' && sectionOf(href) ? <a href={href} {...props} /> : <Link to={href} {...props} />;
-}
-
 /** One link inside a nav menu. It is current on its own page. */
 function ChildLink({ child, className, onClick }) {
-    const { pathname } = useLocation();
+    const pathname = usePathname();
     return (
         <Link
             to={child.href}
@@ -42,7 +33,7 @@ function ChildLink({ child, className, onClick }) {
 
 /** A desktop nav item that opens a list of links. Escape and a click outside close it. */
 function MenuItem({ link }) {
-    const { pathname } = useLocation();
+    const pathname = usePathname();
     const current = link.children.some((child) => child.href === pathname);
     const [open, setOpen] = useState(false);
     const ref = useRef(null);
@@ -122,7 +113,7 @@ function MenuItem({ link }) {
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
     const toggleRef = useRef(null);
-    const { pathname } = useLocation();
+    const pathname = usePathname();
     // The id of the home page section that sits in the band under the header,
     // or an empty string.
     const [active, setActive] = useState('');
@@ -222,8 +213,8 @@ const Navbar = () => {
                         {link.children ? (
                             <MenuItem link={link} />
                         ) : (
-                            <TopLink
-                                href={link.href}
+                            <Link
+                                to={link.href}
                                 aria-current={
                                     link.href !== '/' &&
                                     !sectionOf(link.href) &&
@@ -239,7 +230,7 @@ const Navbar = () => {
                                 }
                             >
                                 {link.label}
-                            </TopLink>
+                            </Link>
                         )}
                     </li>
                 ))}
@@ -292,8 +283,8 @@ const Navbar = () => {
                                 </ul>
                             </>
                         ) : (
-                            <TopLink
-                                href={link.href}
+                            <Link
+                                to={link.href}
                                 onClick={() => setIsOpen(false)}
                                 aria-current={
                                     link.href !== '/' &&
@@ -314,7 +305,7 @@ const Navbar = () => {
                                 }
                             >
                                 {link.label}
-                            </TopLink>
+                            </Link>
                         )}
                     </li>
                 ))}

@@ -1,10 +1,11 @@
-import { t } from '../i18n/index.js';
+import { t, useLanguage } from '../i18n/index.js';
 import { JoinForm } from './Join';
 import { BackLink, SectionTitle, useDocumentTitle } from './ui';
 
 
 /** /join. The join form on its own page. */
 function JoinPage() {
+    useLanguage();
     useDocumentTitle(t('joinUs'), t('joinTheNutritionFellowshipForNepalTell'));
 
     return (

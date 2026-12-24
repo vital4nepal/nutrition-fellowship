@@ -1,6 +1,6 @@
-import { t } from '../i18n/index.js';
-import { Link } from 'react-router-dom';
+import { t, useLanguage } from '../i18n/index.js';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Link } from './page';
 import { SectionTitle, primaryButton, textLink, useDocumentTitle } from './ui';
 
 const suggestions = [
@@ -11,6 +11,7 @@ const suggestions = [
 ];
 
 const NotFound = () => {
+    useLanguage();
     useDocumentTitle(t('pageNotFound'));
 
     return (

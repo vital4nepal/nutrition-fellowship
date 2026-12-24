@@ -1,5 +1,4 @@
-import { t } from '../i18n/index.js';
-import { useParams } from 'react-router-dom';
+import { localize, t, useLanguage } from '../i18n/index.js';
 import {
     BookOpen,
     Database,
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react';
 import { initiatives } from '../data/initiatives';
 import ComingSoon from './ComingSoon';
-import { resources } from '../data/resources';
 import { DocumentList } from './ContentPage';
 import { PhotoSlideshow } from './Slideshow';
 import NotFound from './NotFound';
@@ -38,8 +36,8 @@ const PartTitle = ({ id, children }) => (
 );
 
 /** /initiatives/:id. No `page` yet shows "Coming soon". An unknown id shows the 404 page. */
-export function InitiativePage() {
-    const { id } = useParams();
+export function InitiativePage({ id, resource }) {
+    useLanguage();
     const initiative = initiatives.find((item) => item.id === id);
 
     useDocumentTitle(initiative?.page && initiative.title, initiative?.page?.intro);
@@ -51,8 +49,8 @@ export function InitiativePage() {
         return <ComingSoon title={initiative.title} />;
     }
 
-    const { subtitle, intro, photos, goals, steps, resourceId } = initiative.page;
-    const resource = resources.find((item) => item.id === resourceId);
+    const { subtitle, intro, photos, goals, steps } = initiative.page;
+    const camp = localize(resource);
     return (
         <article className="text-ui">
             <BackLink />
@@ -115,17 +113,21 @@ export function InitiativePage() {
             </div>
 
             {/* Documents sit beside the photos on a wide screen and below them on a narrow one. */}
-            <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:grid-cols-12">
-                <section className="min-w-0 lg:col-span-8" aria-labelledby="data-camp-photos">
-                    <PartTitle id="data-camp-photos">{t('dataCampPhotos')}</PartTitle>
-                    <div className="mt-4">
-                        <PhotoSlideshow label={t('dataCampPhotos')} photos={resource.photos} />
+            {camp && (
+                <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:grid-cols-12">
+                    <section className="min-w-0 lg:col-span-8" aria-labelledby="data-camp-photos">
+                        <PartTitle id="data-camp-photos">{t('dataCampPhotos')}</PartTitle>
+                        <div className="mt-4">
+                            {camp.photos.length > 0 && (
+                                <PhotoSlideshow label={t('dataCampPhotos')} photos={camp.photos} />
+                            )}
+                        </div>
+                    </section>
+                    <div className="min-w-0 lg:col-span-4">
+                        <DocumentList documents={camp.documents} beside />
                     </div>
-                </section>
-                <div className="min-w-0 lg:col-span-4">
-                    <DocumentList documents={resource.documents} beside />
                 </div>
-            </div>
+            )}
         </article>
     );
 }

@@ -1,8 +1,8 @@
-import { t } from '../i18n/index.js';
+import { localize, t } from '../i18n/index.js';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { events, longDate } from '../data/events';
+import { longDate } from '../data/dates';
+import { Link } from './page';
 import { Section, SectionTitle, SubTitle, groupTitleLink, prefersReducedMotion } from './ui';
 
 const arrowButton =
@@ -11,7 +11,8 @@ const arrowButton =
     'aria-disabled:opacity-40 aria-disabled:hover:border-line-strong ' +
     'aria-disabled:hover:text-ink';
 
-function Events() {
+/** `events` come newest first, so the carousel opens on the newest event. */
+function Events({ events }) {
     const track = useRef(null);
     const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -71,8 +72,7 @@ function Events() {
                     '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
                 }
             >
-                {/* The data is oldest first, so the carousel opens on the newest event. */}
-                {[...events].reverse().map(({ id, date, img, title }) => (
+                {events.map(localize).map(({ id, date, img, imgSrcSet, title }) => (
                     <li
                         key={id}
                         className="w-full shrink-0 snap-start px-3 sm:w-1/2 md:w-1/3 lg:w-1/4"
@@ -85,10 +85,7 @@ function Events() {
                                 loading="lazy"
                                 decoding="async"
                                 src={img}
-                                srcSet={
-                                    `${encodeURI(img.replace('.webp', '-640.webp'))} 640w, ` +
-                                    `${encodeURI(img)} 960w`
-                                }
+                                srcSet={imgSrcSet}
                                 sizes={
                                     '(min-width: 1280px) 280px, (min-width: 1024px) 22vw, ' +
                                     '(min-width: 768px) 31vw, (min-width: 640px) 46vw, ' +

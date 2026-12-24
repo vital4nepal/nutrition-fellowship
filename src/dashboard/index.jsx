@@ -1,8 +1,11 @@
 import { Suspense, lazy, useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import './styles/dashboard.css';
+import ErrorBoundary from '../components/ErrorBoundary';
+import { useLanguage } from '../i18n/index.js';
 import { Toaster } from './components/ui/toaster';
 import { DataProvider } from './context/DataContext';
+import { BASE } from './lib/paths';
 import { PortalContainer } from './lib/portal';
 import SubNav from './components/layout/SubNav';
 
@@ -21,12 +24,9 @@ const N4GDashboard = lazy(() => import('./pages/N4GDashboard'));
 // One screen tall, so the footer stays below the fold while a page loads.
 const pageFallback = <div className="min-h-screen" />;
 
-/**
- * The whole Nutrition Dashboard. App.js loads it with React.lazy for /nutrition-dashboard/*.
- * The spreadsheet and PDF code load when a visitor clicks a button that needs them.
- * The nf-dashboard class scopes every dashboard style. See tailwind.dashboard.config.js.
- */
-export default function Dashboard() {
+function Dashboard() {
+  // The navbar switch re-renders the dashboard in place, so imported data stays.
+  useLanguage();
   const [root, setRoot] = useState(null);
 
   return (
@@ -52,5 +52,29 @@ export default function Dashboard() {
         </div>
       </PortalContainer.Provider>
     </DataProvider>
+  );
+}
+
+function Guarded() {
+  const { pathname } = useLocation();
+  return (
+    <ErrorBoundary pathname={pathname}>
+      <Dashboard />
+    </ErrorBoundary>
+  );
+}
+
+/**
+ * The whole Nutrition Dashboard, one Astro island for /nutrition-dashboard/*.
+ * The spreadsheet and PDF code load when a visitor clicks a button that needs them.
+ * The nf-dashboard class scopes every dashboard style. See tailwind.dashboard.config.js.
+ */
+export default function DashboardApp() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path={`${BASE}/*`} element={<Guarded />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

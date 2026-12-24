@@ -14,7 +14,13 @@ function PhotoCarousel({ label, photos }) {
     const [current, setCurrent] = useState(0);
     // Kept under the new photo until the fade covers it.
     const [previous, setPrevious] = useState(0);
-    const [stopped, setStopped] = useState(prefersReducedMotion);
+    // Reduced motion starts stopped. The server cannot know the setting, so it is read after mount.
+    const [stopped, setStopped] = useState(false);
+    useEffect(() => {
+        if (prefersReducedMotion()) {
+            setStopped(true);
+        }
+    }, []);
     const total = photos.length;
     const hasCaptions = photos.some((photo) => photo.caption);
     // `detail` is a longer text under the caption.
@@ -76,7 +82,7 @@ function PhotoCarousel({ label, photos }) {
                         // No `alt` means a plain event photo. The count and caption give context.
                         alt={index === current ? photos[index].alt ?? '' : ''}
                         // The first photo is the largest paint of a folder page.
-                        fetchpriority={index === 0 ? 'high' : undefined}
+                        fetchPriority={index === 0 ? 'high' : undefined}
                         draggable={false}
                         // Same crossfade as the home page.
                         className={

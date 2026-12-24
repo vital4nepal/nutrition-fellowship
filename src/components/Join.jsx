@@ -1,6 +1,6 @@
 import { t } from '../i18n/index.js';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { Link } from './page';
 import { MessageForm } from './Thoughts';
 import { Section, SectionTitle, primaryButton } from './ui';
 

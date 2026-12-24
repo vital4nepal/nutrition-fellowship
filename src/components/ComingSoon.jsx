@@ -1,8 +1,10 @@
-import { t } from '../i18n/index.js';
+import { t, useLanguage } from '../i18n/index.js';
 import { BackLink, SITE_TITLE, SectionTitle, useDocumentTitle } from './ui';
 
-/** The body of an inner page that has no content yet. */
-const ComingSoon = ({ title }) => {
+/** The body of an inner page that has no content yet. `titleKey` follows the language switch. */
+const ComingSoon = ({ titleKey, title: text }) => {
+    useLanguage();
+    const title = titleKey ? t(titleKey) : text;
     useDocumentTitle(title, t('comingDescription').replace('{title}', title).replace('{site}', SITE_TITLE));
 
     return (

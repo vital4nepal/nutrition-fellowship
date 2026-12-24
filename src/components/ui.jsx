@@ -1,8 +1,8 @@
 import { t } from '../i18n/index.js';
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { homeDescription, siteUrl } from '../data/site';
+import { siteUrl } from '../data/site';
+import { Link, usePathname } from './page';
 
 export const SITE_TITLE = 'Nutrition Fellowship';
 
@@ -12,14 +12,14 @@ export const prefersReducedMotion = () =>
 const headTag = (selector) => document.head.querySelector(selector);
 
 // Sets the tab title to "page | site". A `description` also sets the description meta and canonical
-// link. The cleanup sets the home values. The server fills these tags for the landing page, so the
-// first values in the document are not always the home values.
+// link. The server sends these for the first load; this follows the language switch and the
+// dashboard's own pages.
 export function useDocumentTitle(page, description) {
-    const { pathname } = useLocation();
+    const pathname = usePathname();
 
     useEffect(() => {
         if (!page) {
-            return undefined;
+            return;
         }
         const meta = headTag('meta[name="description"]');
         const canonical = headTag('link[rel="canonical"]');
@@ -29,11 +29,6 @@ export function useDocumentTitle(page, description) {
             meta.content = description;
             canonical.href = `${siteUrl}${pathname.replace(/\/$/, '')}`;
         }
-        return () => {
-            document.title = SITE_TITLE;
-            meta.content = homeDescription;
-            canonical.href = `${siteUrl}/`;
-        };
     }, [page, description, pathname]);
 }
 
@@ -66,7 +61,7 @@ export function BackLink({ to = '/', children = t('backToHome') }) {
     );
 }
 
-/** A site route opens without a reload. Any other address is an outside link. */
+/** A link to a page of the site, or a plain link to any other address. */
 export function SiteLink({ href, children, ...props }) {
     return href.startsWith('/') ? (
         <Link to={href} {...props}>

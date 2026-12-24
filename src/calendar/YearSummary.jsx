@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from '../i18n/index.js';
 import { ad, bs, digits, today } from './dates';
-import { wide } from './schedule';
+import { wide } from './programs.js';
 import Dropdown from './Dropdown';
 import './year.css';
 

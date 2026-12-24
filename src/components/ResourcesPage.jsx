@@ -1,11 +1,11 @@
-import { t } from '../i18n/index.js';
-import { Link } from 'react-router-dom';
+import { localize, t, useLanguage } from '../i18n/index.js';
 import { ArrowRight } from 'lucide-react';
-import { resources } from '../data/resources';
+import { Link } from './page';
 import { BackLink, SectionTitle, groupTitleLink, useDocumentTitle } from './ui';
 
 
-function ResourcesPage() {
+function ResourcesPage({ resources }) {
+    useLanguage();
     useDocumentTitle(t('resources'), t('documentsAndPhotosFromOurMeetingsAnd'));
 
     return (
@@ -23,7 +23,7 @@ function ResourcesPage() {
             </p>
 
             <ul className="nf-stagger mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {resources.map((resource, index) => (
+                {resources.map(localize).map((resource, index) => (
                     <li key={resource.id}>
                         <Link
                             to={`/resources/${resource.id}`}
@@ -39,7 +39,7 @@ function ResourcesPage() {
                             >
                                 <img
                                     loading={index === 0 ? 'eager' : 'lazy'}
-                                    fetchpriority={index === 0 ? 'high' : undefined}
+                                    fetchPriority={index === 0 ? 'high' : undefined}
                                     src={resource.cover.thumb}
                                     srcSet={resource.cover.srcSet}
                                     sizes={
@@ -73,7 +73,7 @@ function ResourcesPage() {
                                     }
                                 >
                                     {`${resource.photos.length} ` +
-                                        `${resource.imageKind ?? 'photo'}s, ` +
+                                        `${resource.imageKind}s, ` +
                                         `${resource.documents.length} documents`}
                                     <ArrowRight
                                         size={20}

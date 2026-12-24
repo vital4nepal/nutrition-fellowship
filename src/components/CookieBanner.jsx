@@ -1,7 +1,7 @@
-import { t } from '../i18n/index.js';
+import { t, useLanguage } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { applyConsent, readConsent, saveConsent, watchConsent } from '../data/consent';
+import { Link } from './page';
 import { container, outlineButton, textLink } from './ui';
 
 export const COOKIE_SETTINGS_EVENT = 'nf-cookie-settings';
@@ -14,6 +14,7 @@ export const openCookieSettings = () => window.dispatchEvent(new Event(COOKIE_SE
  * A stored "granted" starts analytics at once, and a stored "denied" keeps it off.
  */
 export default function CookieBanner() {
+    useLanguage();
     // 'ask' when there is no choice yet, 'settings' when the visitor opened it, or false.
     const [open, setOpen] = useState(() => (readConsent() === null ? 'ask' : false));
     const banner = useRef(null);

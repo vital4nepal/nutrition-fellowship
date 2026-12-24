@@ -1,7 +1,7 @@
 import { t } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { Link } from './page';
 import { prefersReducedMotion } from './ui';
 
 // Slide time is counted from the start of its fade in.
@@ -55,14 +55,34 @@ export function useSwipe(step) {
     };
 }
 
+/** A slide image. One from the server HTML can load before React is there, so it also checks on mount. */
+export function SlideImage({ onSettle, ...props }) {
+    const image = useRef(null);
+    useEffect(() => {
+        if (image.current.getAttribute('src') && image.current.complete) {
+            onSettle();
+        }
+        // Only the load that React could not see.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    return <img ref={image} onLoad={onSettle} onError={onSettle} {...props} />;
+}
+
 // `state` has `layer` (fade classes), `visible`, `wanted` (true for the slide on screen and the next one),
 // `playable` (false while the slideshow is stopped) and `settle` (call once loaded or failed).
 function Slideshow({ label, slides, renderSlide, gestures = false }) {
     const [current, setCurrent] = useState(0);
     const lastAdvance = useRef(-Infinity);
-    // Reduced motion starts stopped. Play still works.
-    const [calm] = useState(prefersReducedMotion);
-    const [stopped, setStopped] = useState(calm);
+    // Reduced motion starts stopped. Play still works. The server cannot know the setting, so it
+    // is read after the first render, long before the first autoplay step.
+    const [calm, setCalm] = useState(false);
+    const [stopped, setStopped] = useState(false);
+    useEffect(() => {
+        if (prefersReducedMotion()) {
+            setCalm(true);
+            setStopped(true);
+        }
+    }, []);
     // Indexes that loaded or failed. A Set because `load` fires again on a larger file.
     const [settled, setSettled] = useState(() => new Set());
     // The clock starts after slide 0 shows and never waits on later loads.
@@ -251,15 +271,14 @@ export function PhotoSlideshow({ label, photos }) {
             slides={photos}
             gestures
             renderSlide={({ src, srcSet, focus }, { layer, wanted, settle }) => (
-                <img
+                <SlideImage
                     key={src}
                     src={wanted ? encodeURI(src) : undefined}
                     srcSet={wanted ? srcSet : undefined}
                     sizes="(min-width: 1024px) 800px, 100vw"
                     alt=""
                     draggable={false}
-                    onLoad={settle}
-                    onError={settle}
+                    onSettle={settle}
                     style={{ objectPosition: focus }}
                     className={`${layer} h-full w-full select-none object-cover`}
                 />

@@ -1,17 +1,13 @@
-import { t } from '../i18n/index.js';
+import { localize, t, useLanguage } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
-import { speakers } from '../data/speakers';
 import { d4n } from '../data/site';
 import { BackLink, SectionTitle, SubTitle, useDocumentTitle } from './ui';
 
 
-const guests = speakers.filter((s) => !s.team);
-const team = speakers.filter((s) => s.team);
-
 /** A round photo. `zoom` and `focus` even out the framing. The name sits beside it, so alt is empty. */
 export function Photo({ person, className = '' }) {
-    const { photo, focus = '50% 15%', zoom = 1 } = person;
+    const { photo, photoSrcSet, focus = '50% 15%', zoom = 1 } = person;
     return (
         <span
             className={
@@ -21,6 +17,9 @@ export function Photo({ person, className = '' }) {
         >
             <img
                 src={photo}
+                srcSet={photoSrcSet}
+                // The widest circle is 176px, and a zoomed face needs that much more.
+                sizes={photoSrcSet && `${Math.round(176 * zoom)}px`}
                 alt=""
                 loading="lazy"
                 style={{ objectPosition: focus, transform: `scale(${zoom})`, transformOrigin: focus }}
@@ -31,9 +30,11 @@ export function Photo({ person, className = '' }) {
 }
 
 /** /d4n-speakers. The speakers of Learning Session 1C, then the team. */
-export default function SpeakersPage() {
+export default function SpeakersPage({ speakers }) {
+    useLanguage();
     useDocumentTitle(t('learningLabGuestSpeakersAndTeams'), t('theGuestSpeakersAndTheTeamOf'));
     const [open, setOpen] = useState(null);
+    const people = speakers.map(localize);
 
     return (
         <>
@@ -46,8 +47,8 @@ export default function SpeakersPage() {
             </p>
 
             {/* Four cards on a row. A short last row is centered. */}
-            <Group title={t('speakers')} people={guests} onOpen={setOpen} first />
-            <Group title={t('team')} people={team} onOpen={setOpen} />
+            <Group title={t('speakers')} people={people.filter((s) => !s.team)} onOpen={setOpen} first />
+            <Group title={t('team')} people={people.filter((s) => s.team)} onOpen={setOpen} />
             <BioDialog person={open} onClose={() => setOpen(null)} />
         </>
     );
@@ -65,7 +66,7 @@ function Group({ title, people, onOpen, first = false }) {
             >
                 {people.map((person) => (
                     <li
-                        key={person.name}
+                        key={person.id}
                         className={
                             'group relative flex items-center gap-4 border-b border-line py-4 ' +
                             'md:w-[calc((100%-3rem)/4)] md:flex-col md:border-0 md:py-0 ' +

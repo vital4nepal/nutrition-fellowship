@@ -1,10 +1,10 @@
-import { t } from '../i18n/index.js';
+import { t, useLanguage } from '../i18n/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link } from 'react-router-dom';
 import { Check, MessageCircle, Maximize2, Minimize2, SendHorizontal, X } from 'lucide-react';
 import { email, emailHref } from '../data/site';
 import { charts, NDHS_URL } from '../data/ndhs';
+import { Link } from './page';
 import { prefersReducedMotion, textLink } from './ui';
 
 // One on growth, one on anemia, one on policy. The follow-ups offer more after each answer.
@@ -193,13 +193,29 @@ const failure = () => (
 // The free Groq key allows only a few answers a minute for all visitors together.
 const busyText = () => t('manyPeopleAreAskingRightNowPlease');
 
-/** The chat button and panel. The function in functions/api/chat.js holds the API key. */
+// Every page is its own document, so the chat lives in sessionStorage between pages.
+const STORE = 'nf-chat';
+
+function readChat() {
+    try {
+        const { open = false, messages = [] } = JSON.parse(sessionStorage.getItem(STORE)) ?? {};
+        // A restored answer does not type out again.
+        return { open, messages: messages.map((message) => ({ ...message, fresh: false })) };
+    } catch {
+        return { open: false, messages: [] };
+    }
+}
+
+/** The chat button and panel. The function behind /api/chat holds the API key. */
 function Chatbot() {
-    const [open, setOpen] = useState(false);
+    useLanguage();
+    const [saved] = useState(readChat);
+    const [open, setOpen] = useState(saved.open);
     // Full screen: the panel covers the page and the text stays in a centered column.
     const [full, setFull] = useState(false);
-    const [messages, setMessages] = useState([]);
-    const [failed, setFailed] = useState(false);
+    const [messages, setMessages] = useState(saved.messages);
+    // A question with no answer was cut off by a page change, so it offers "Try again".
+    const [failed, setFailed] = useState(saved.messages[saved.messages.length - 1]?.role === 'user');
     const [sending, setSending] = useState(false);
     // The steps of the answer being made, as the function reports them.
     const [steps, setSteps] = useState([]);
@@ -209,22 +225,37 @@ function Chatbot() {
     const endRef = useRef(null);
     const answerRef = useRef(null);
 
+    // A panel restored open must not take the focus when the page loads.
+    const restored = useRef(saved.open);
     useEffect(() => {
-        if (open) {
+        if (open && !restored.current) {
             inputRef.current?.focus();
         }
+        restored.current = false;
     }, [open]);
 
+    useEffect(() => {
+        try {
+            sessionStorage.setItem(STORE, JSON.stringify({ open, messages }));
+        } catch {
+            // Storage may be disabled or full; the chat then lasts for this page.
+        }
+    }, [open, messages]);
+
     // Full screen covers the page, so Tab and a screen reader must not reach what is behind it.
-    // setAttribute, because React 18 does not know `inert`.
+    // The panel sits inside its island, so this walks up to the body and takes each level's siblings.
     useEffect(() => {
         if (!full) {
             return undefined;
         }
-        const panel = panelRef.current;
-        const behind = [...panel.parentElement.children].filter(
-            (element) => element !== panel && !element.hasAttribute('inert'),
-        );
+        const behind = [];
+        for (let node = panelRef.current; node !== document.body; node = node.parentElement) {
+            behind.push(
+                ...[...node.parentElement.children].filter(
+                    (element) => element !== node && !element.hasAttribute('inert'),
+                ),
+            );
+        }
         behind.forEach((element) => element.setAttribute('inert', ''));
         return () => behind.forEach((element) => element.removeAttribute('inert'));
     }, [full]);

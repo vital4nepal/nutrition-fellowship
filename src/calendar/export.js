@@ -38,7 +38,8 @@ export function googleEvent(e) {
         action: 'TEMPLATE',
         text: summary(e),
         dates: calendarDates(e).join('/'),
-        location: e.location,
+        // A CMS entry with no place has no `location`.
+        location: e.location || '',
         details: description(e),
     });
     return 'https://calendar.google.com/calendar/render?' + params;
@@ -64,7 +65,7 @@ export function calendarFile(events, name) {
             ...(e.timeframe ? ['TRANSP:TRANSPARENT'] : []),
             'STATUS:' + (e.cancelled ? 'CANCELLED' : e.timeframe ? 'TENTATIVE' : 'CONFIRMED'),
             'SUMMARY:' + escapeText(summary(e)),
-            'LOCATION:' + escapeText(e.location),
+            'LOCATION:' + escapeText(e.location || ''),
             'DESCRIPTION:' + escapeText(description(e)),
             'END:VEVENT',
         );
