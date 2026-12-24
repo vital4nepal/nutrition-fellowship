@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { check } from './_calendar.js';
+import { check } from './calendar.js';
 
 const jwksCache = new Map();
 

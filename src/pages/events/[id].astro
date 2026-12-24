@@ -1,0 +1,22 @@
+---
+import { EventPage } from '../../components/ContentPage';
+import { longDate } from '../../data/dates.js';
+import { localize, t } from '../../i18n/index.js';
+import Layout from '../../layouts/Layout.astro';
+import { getContent, getEntry } from '../../server/content.js';
+
+const event = await getEntry('events', Astro.params.id, Astro.url);
+if (!event) {
+    return new Response(null, { status: 404 });
+}
+const { title, date, summary } = localize(event);
+// Only the Learning Lab page lists the speakers.
+const speakers = event.id === 'd4n-2026-learning-lab' ? await getContent('speakers', Astro.url) : undefined;
+---
+
+<Layout
+    title={`${title} | ${t('events')} | Nutrition Fellowship`}
+    description={summary ?? `${title}, ${longDate(date)}.`}
+>
+    <EventPage client:load event={event} speakers={speakers} />
+</Layout>

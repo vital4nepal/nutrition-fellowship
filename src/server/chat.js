@@ -1,7 +1,7 @@
-// Cloudflare Pages Function: POST /api/chat. Needs the secret GROQ_API_KEY, else it answers 503.
+// POST /api/chat. Needs the secret GROQ_API_KEY, else it answers 503.
 
-import { NDHS_URL } from '../../src/data/ndhs.js';
-import { followupsFor, knowledgeFor } from '../_knowledge.js';
+import { NDHS_URL } from '../data/ndhs.js';
+import { followupsFor, knowledgeFor } from './knowledge.js';
 
 const MODEL = 'openai/gpt-oss-120b';
 const MAX_MESSAGES = 12;

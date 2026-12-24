@@ -1,5 +1,5 @@
-import { handler, json, check, privateRow } from '../../_calendar.js';
-import { verifyClerkUser } from '../../_clerk.js';
+import { handler, json, check, privateRow } from './calendar.js';
+import { verifyClerkUser } from './clerk.js';
 
 export const onRequest = handler(async (request, env, body, now) => {
     const { DB } = env;
