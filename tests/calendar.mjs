@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
-import { onRequest as organizer } from '../functions/api/organizer.js';
-import { onRequest as admin } from '../functions/api/admin/calendar.js';
-import { onRequestGet as calendar } from '../functions/api/calendar.js';
+import { onRequest as organizer } from '../src/server/organizer.js';
+import { onRequest as admin } from '../src/server/adminCalendar.js';
+import { publicCalendar } from '../src/server/publicCalendar.js';
 import { ad, bs, length, today } from '../src/calendar/dates.js';
-import { feed } from '../functions/_feed.js';
+import { feed } from '../src/server/feed.js';
+
+const cmsProgram = { id: 'cms', title: 'CMS program', start: '2027-06-01', end: '2027-06-01' };
+const calendar = publicCalendar(async () => [cmsProgram, { ...cmsProgram, id: 'window', title: 'Not final', tentative: true }]);
 
 test('BS month boundaries and holiday anchors', () => {
     assert.equal(ad(2083, 0), '2026-04-14');
@@ -25,6 +28,7 @@ test('BS month boundaries and holiday anchors', () => {
 
 test('feed handles Nepal midnight, all-day ranges, UTF-8 and injected lines', async () => {
     const text = await feed(
+        [],
         [
             {
                 id: 'test',
@@ -199,4 +203,7 @@ test('Clerk auth, private review, revisions and cancellation', async (t) => {
     const ics = await (await call(calendar, undefined, {}, '/?feed=events')).text();
     assert.match(ics, /STATUS:CANCELLED/);
     assert(!ics.includes('New draft') && !ics.includes('owner@example.org'));
+    // The feed also carries the CMS calendar, without the programs that have no fixed date.
+    assert.match(ics, /SUMMARY:CMS program/);
+    assert(!ics.includes('Not final'));
 });

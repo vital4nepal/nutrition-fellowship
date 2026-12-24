@@ -12,10 +12,10 @@ function sources(dir) {
     return readdirSync(dir).flatMap((name) => {
         const path = join(dir, name);
         if (statSync(path).isDirectory()) return sources(path);
-        return /\.(js|mjs)$/.test(name) ? [path] : [];
+        return /\.(js|jsx|astro)$/.test(name) ? [path] : [];
     });
 }
-const code = [...sources('src'), ...sources('functions'), 'public/ga.js']
+const code = [...sources('src'), 'public/ga.js']
     .filter((path) => !path.startsWith(join('src', 'data', 'privacy')))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
@@ -52,6 +52,12 @@ test('the policy states every storage key and cookie the code uses', () => {
     assert.match(policy, /_ga/);
     assert.match(policy, /Cookie settings/);
     assert.ok(/localStorage\.setItem\(KEY/.test(code));
+    assert.match(policy, /cookie calendar-mode/);
+    assert.match(policy, /chat messages, until you close the tab/);
+    // A new cookie or tab store needs a line in the policy, then a change here.
+    const site = sources('src').filter((path) => readFileSync(path, 'utf8').includes('document.cookie = '));
+    assert.deepEqual(site.sort(), [join('src', 'i18n', 'index.js'), join('src', 'layouts', 'Layout.astro')]);
+    assert.equal(new Set(code.match(/sessionStorage\.setItem\([^,]+/g)).size, 1);
 });
 
 test('no placeholder address ships in the code', () => {

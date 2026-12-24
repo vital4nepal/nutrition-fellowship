@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { calendarFile, googleEvent } from '../src/calendar/export.js';
-import { scheduledPrograms } from '../src/calendar/schedule.js';
-import { feed } from '../functions/_feed.js';
+import { feed } from '../src/server/feed.js';
+import { seedRows, shapeAll } from '../src/server/shape.js';
+
+const seed = JSON.parse(readFileSync('seed/seed.json', 'utf8'));
 
 const event = {
     id: 'nutrition',
@@ -38,13 +41,13 @@ test('single downloads include only the requested event and use the same dates a
         const [start, end] = dates.split('/');
         const type = entry.from ? '' : ';VALUE=DATE';
         assert.ok(single.includes('DTSTART' + type + ':' + start + '\r\nDTEND' + type + ':' + end));
-        const subscription = await feed([entry], true).text();
+        const subscription = await feed([], [entry], true).text();
         assert.ok(subscription.includes(single.match(/BEGIN:VEVENT[\s\S]*END:VEVENT/)[0]));
     }
 });
 
-test('planning windows stay visible without blocking the entire week in iCalendar', () => {
-    const entry = scheduledPrograms.find((e) => e.id === 'd4n-2027');
+test('planning windows stay visible without blocking the entire week in iCalendar', async () => {
+    const entry = (await shapeAll('calendar', seedRows(seed, 'calendar'))).find((e) => e.id === 'd4n-2027');
     const file = calendarFile([entry], entry.title);
     assert.match(file, /STATUS:TENTATIVE/);
     assert.match(file, /TRANSP:TRANSPARENT/);

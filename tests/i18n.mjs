@@ -12,22 +12,28 @@ test('every English message has Nepali text and the same placeholders', () => {
     }
 });
 
-test('calendar preference controls document language and live translations', async () => {
-    let mode = 'bs';
-    globalThis.document = { documentElement: {} };
+test('the server language and the switch control the page language, the cookie and live translations', async () => {
+    let mode;
+    // The server sent this page in Nepali.
+    globalThis.document = { documentElement: { lang: 'ne' }, cookie: '' };
     globalThis.localStorage = {
         getItem(key) { assert.equal(key, 'calendar-mode'); return mode; },
         setItem(key, value) { assert.equal(key, 'calendar-mode'); mode = value; },
     };
-    const { setLanguage, t } = await import('../src/i18n/index.js');
+    const { localize, setLanguage, t } = await import('../src/i18n/index.js');
     const { initiatives } = await import('../src/data/initiatives.js');
-    assert.equal(document.documentElement.lang, 'ne');
+    const entry = { title: 'Meet', place: 'Kathmandu', ne: { title: 'भेट' } };
     assert.equal(t('home'), 'गृहपृष्ठ');
     assert.equal(initiatives[0].page.goals[0], ne.findTheSourcesOfNutritionDataIn);
+    assert.equal(localize(entry).title, 'भेट');
+    assert.equal(localize(entry).place, 'Kathmandu');
     setLanguage('ad');
     assert.equal(mode, 'ad');
+    assert.match(document.cookie, /^calendar-mode=ad;/);
     assert.equal(document.documentElement.lang, 'en');
     assert.equal(initiatives[0].page.goals[0], en.findTheSourcesOfNutritionDataIn);
+    assert.equal(localize(entry).title, 'Meet');
+
     delete globalThis.localStorage;
     setLanguage('bs');
     assert.equal(document.documentElement.lang, 'ne');
