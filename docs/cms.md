@@ -31,7 +31,7 @@ The other texts of the site stay in the code: `src/i18n/`, `src/data/` and the c
 
 ## If the CMS fails
 
-The site shows the content of `seed/seed.json` when the CMS database is empty or does not answer. `src/server/content.js` does this.
+The site shows the content of `seed/seed.json` when the CMS database is empty or does not answer. `src/server/content.js` does this. The page of an event or resource that is not in the seed shows "This page did not load" until the database answers.
 A list that an editor empties on purpose stays empty.
 
 ## Work on this computer

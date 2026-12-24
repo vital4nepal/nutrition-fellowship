@@ -83,14 +83,16 @@ async function readVersion(collection, slug, locale) {
     return entry?.data.locale === locale ? entry : undefined;
 }
 
-// The two versions can have different slugs, so the translation group finds the other one.
+// The two versions can have different slugs, so the translation group finds the other one. `address` is its
+// published slug: in the edit mode of the CMS, the entry itself can hold a slug that is not published yet.
 async function readOther(collection, entry, locale) {
     const { translations, error } = await getTranslations(collection, entry.data.id);
     if (error) {
         throw error;
     }
     const other = translations.find((version) => version.locale === locale);
-    return other && readVersion(collection, other.slug, locale);
+    const found = other && (await readVersion(collection, other.slug, locale));
+    return found && { ...found, address: other.slug };
 }
 
 const notFound = () => ({ response: new Response(null, { status: 404 }) });
@@ -114,7 +116,7 @@ export async function openEntry(collection, { params, url }) {
             ne = await readVersion(collection, slug, 'ne');
             en = ne && (await readOther(collection, ne, 'en'));
             if (en && !url.searchParams.has('_preview')) {
-                const address = `/${collection}/${encodeURIComponent(en.data.slug)}`;
+                const address = `/${collection}/${encodeURIComponent(en.address)}`;
                 return { response: new Response(null, { status: 302, headers: { Location: address } }) };
             }
         }
