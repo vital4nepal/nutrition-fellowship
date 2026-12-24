@@ -1,0 +1,18 @@
+---
+import Dashboard from '../../dashboard';
+import pageMeta from '../../data/pageMeta.js';
+import Layout from '../../layouts/Layout.astro';
+
+// The dashboard has its own router in the browser, so an address it does not know must stop here.
+const meta = pageMeta[Astro.url.pathname.replace(/\/+$/, '')];
+if (!meta) {
+    return new Response(null, { status: 404 });
+}
+---
+
+{/* The clip keeps a wide info tip from widening the page on a phone. */}
+<Layout {...meta} main="bare" mainClass="overflow-x-clip">
+    <Dashboard client:only="react">
+        <div slot="fallback" class="min-h-[100svh]"></div>
+    </Dashboard>
+</Layout>

@@ -13,7 +13,8 @@ export const privacySections = [
     {
         title: 'You do not need an account',
         paragraphs: [
-            'You can read every page without an account. Only organizers and reviewers sign in, on the organizer pages of the calendar.',
+            'You can read every page without an account. Only organizers and reviewers sign in, on the organizer pages of the calendar, and the editors of this site, on the editor pages.',
+            'We keep the name and email address of each editor, and a cookie keeps an editor signed in.',
         ],
     },
     {
@@ -63,11 +64,12 @@ export const privacySections = [
     },
     {
         title: 'What stays in your browser',
-        paragraphs: ['The site saves these items in your browser. They never leave your device.'],
+        paragraphs: ['The site saves these items in your browser.'],
         items: [
-            'Your language choice and calendar choice (English or Nepali, AD or BS).',
-            'Your calendar view (summary or calendar).',
-            'Your cookie choice and the time you made it.',
+            'Your language choice and calendar choice (English or Nepali, AD or BS). It is also in the cookie calendar-mode for one year, so our server sends each page in your language.',
+            'Your calendar view (summary or calendar). It never leaves your device.',
+            'Your cookie choice and the time you made it. They never leave your device.',
+            'Your chat messages, until you close the tab. They let the chat continue when you open another page.',
         ],
     },
     {

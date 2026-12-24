@@ -1,0 +1,22 @@
+---
+import ComingSoon from '../components/ComingSoon';
+import pageMeta from '../data/pageMeta.js';
+import Layout from '../layouts/Layout.astro';
+
+// The pages with no content yet: the address, then the i18n key of the title.
+const pages = {
+    profile: 'nutritionProfile',
+    policy2025: 'nutritionPolicy2025',
+    aiinnutrition: 'researchOnAIInNutrition',
+    nfn2ndmeetblog: 'number2ndNutritionFellowshipForNepalMeetBlog',
+    nrcinternblog: 'internshipAtNutritionRehabilitationCenter',
+};
+const { soon } = Astro.params;
+if (!Object.hasOwn(pages, soon)) {
+    return new Response(null, { status: 404 });
+}
+---
+
+<Layout {...pageMeta[`/${soon}`]}>
+    <ComingSoon client:load titleKey={pages[soon]} />
+</Layout>

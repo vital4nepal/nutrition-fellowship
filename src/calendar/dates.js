@@ -21,6 +21,19 @@ export function label(iso) {
     const { year, month, date } = bs(iso);
     return digits(date) + ' ' + months[month] + ' ' + digits(year);
 }
+
+/** True for a day that exists, such as 2027-01-31. */
+export const isDay = (d) =>
+    /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
+const isTime = (time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+
+/** True for real days in the right order. The Nepali calendar converts the years 2000 to 2089 BS only. */
+export const validDays = ({ start, end }) =>
+    isDay(start) && isDay(end) && start >= ad(2000, 0) && end >= start && end < ad(2090, 0);
+/** True for no times, or for a start time before the end time. */
+export const validTimes = ({ start, end, from, to }) =>
+    (!from && !to) || (isTime(from) && isTime(to) && start + from < end + to);
+
 export const range = (e) =>
     label(e.start) +
     (e.end !== e.start ? t('dateRangeTo') + label(e.end) : '') +

@@ -1,0 +1,9 @@
+---
+import PrivacyPage from '../components/PrivacyPage';
+import pageMeta from '../data/pageMeta.js';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout {...pageMeta['/privacy']}>
+    <PrivacyPage client:load />
+</Layout>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { knowledgeFor } from '../functions/_knowledge.js';
-import { onRequestPost } from '../functions/api/chat.js';
+import { knowledgeFor } from '../src/server/knowledge.js';
+import { onRequestPost } from '../src/server/chat.js';
 
 const user = (content) => ({ role: 'user', content });
 const assistant = (content) => ({ role: 'assistant', content });

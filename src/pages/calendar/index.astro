@@ -1,0 +1,12 @@
+---
+import Calendar from '../../calendar/Calendar';
+import pageMeta from '../../data/pageMeta.js';
+import Layout from '../../layouts/Layout.astro';
+import { getContent } from '../../server/content.js';
+
+const programs = await getContent('calendar', Astro.url);
+---
+
+<Layout {...pageMeta['/calendar']}>
+    <Calendar client:load programs={programs} />
+</Layout>

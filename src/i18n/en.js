@@ -149,6 +149,8 @@ export default {
     pageNotFound: "Page not found",
     thisPageDoesNotExist: "This page does not exist",
     theLinkMayBeOldOrThe: "The link may be old, or the address may have a typo.",
+    thisPageDidNotLoad: "This page did not load",
+    pleaseTryAgainInAMinute: "Something failed on our side. Please try again in a minute.",
     popularPages: "Popular pages",
     orGoStraightTo: "Or go straight to",
     previousImage: "Previous image",

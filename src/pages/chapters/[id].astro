@@ -1,0 +1,15 @@
+---
+import ChapterPage from '../../components/ChapterPage';
+import pageMeta from '../../data/pageMeta.js';
+import Layout from '../../layouts/Layout.astro';
+
+const { id } = Astro.params;
+const meta = pageMeta[`/chapters/${id}`];
+if (!meta) {
+    return new Response(null, { status: 404 });
+}
+---
+
+<Layout {...meta}>
+    <ChapterPage client:load id={id} />
+</Layout>

@@ -1,0 +1,13 @@
+---
+import Organizer from '../../calendar/Organizer';
+import { t } from '../../i18n/index.js';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+    title={`${t('submitAnEvent')} | Nutrition Fellowship`}
+    description={t('nutritionFellowshipProgramSubmissions')}
+    noindex
+>
+    <Organizer client:only="react" />
+</Layout>

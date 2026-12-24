@@ -1,0 +1,12 @@
+---
+import ResourcesPage from '../../components/ResourcesPage';
+import pageMeta from '../../data/pageMeta.js';
+import Layout from '../../layouts/Layout.astro';
+import { getContent } from '../../server/content.js';
+
+const resources = await getContent('resources', Astro.url);
+---
+
+<Layout {...pageMeta['/resources']}>
+    <ResourcesPage client:load resources={resources} />
+</Layout>

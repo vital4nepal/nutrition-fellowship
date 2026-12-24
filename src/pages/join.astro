@@ -1,0 +1,9 @@
+---
+import JoinPage from '../components/JoinPage';
+import pageMeta from '../data/pageMeta.js';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout {...pageMeta['/join']}>
+    <JoinPage client:load />
+</Layout>

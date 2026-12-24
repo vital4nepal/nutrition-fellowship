@@ -1,0 +1,12 @@
+---
+import SpeakersPage from '../components/SpeakersPage';
+import pageMeta from '../data/pageMeta.js';
+import Layout from '../layouts/Layout.astro';
+import { getContent } from '../server/content.js';
+
+const speakers = await getContent('speakers', Astro.url);
+---
+
+<Layout {...pageMeta['/d4n-speakers']}>
+    <SpeakersPage client:load speakers={speakers} />
+</Layout>

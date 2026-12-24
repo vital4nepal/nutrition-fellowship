@@ -3,32 +3,42 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/react": "7.1.11",
     "@clerk/react": "6.22.3",
+    "@emdash-cms/cloudflare": "1.8.0",
     "@fontsource-variable/public-sans": "5.3.0",
     "@fontsource-variable/source-serif-4": "5.3.1",
     "@radix-ui/react-select": "2.4.1",
     "@radix-ui/react-slot": "1.5.0",
     "@radix-ui/react-tabs": "1.2.1",
     "@radix-ui/react-toast": "1.3.1",
+    "astro": "7.5.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "emdash": "1.8.0",
     "jose": "6.3.1",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",
     "leaflet": "1.9.4",
-    "lucide-react": "^0.474.0",
+    "lucide-react": "0.474.0",
     "nepali-date-converter": "3.4.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-router-dom": "^7.0.1",
     "recharts": "2.15.4",
     "tailwind-merge": "2.6.1",
     "xlsx": "0.18.5"
   },
   "scripts": {
-    "start": "vite",
-    "build": "vite build && node scripts/gen-redirects.mjs",
-    "preview": "vite preview"
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test tests/*.mjs",
+    "deploy": "node scripts/check-deploy.mjs && astro build && cf deploy --prebuilt"
+  },
+  "emdash": {
+    "seed": "seed/seed.json"
   },
   "browserslist": {
     "production": [
@@ -43,11 +53,11 @@
     ]
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "4.7.0",
     "autoprefixer": "10.6.2",
+    "cf": "1.4.0",
     "postcss": "8.5.32",
     "tailwindcss": "^3.4.15",
     "tailwindcss-animate": "1.0.7",
-    "vite": "6.4.6"
+    "wrangler": "4.177.0"
   }
 }

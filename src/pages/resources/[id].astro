@@ -1,0 +1,16 @@
+---
+import { ResourcePage } from '../../components/ContentPage';
+import { localize, t } from '../../i18n/index.js';
+import Layout from '../../layouts/Layout.astro';
+import { openEntry } from '../../server/content.js';
+
+const { entry: resource, response } = await openEntry('resources', Astro);
+if (response) {
+    return response;
+}
+const { title, description } = localize(resource);
+---
+
+<Layout title={`${title} | ${t('resources')} | Nutrition Fellowship`} description={description}>
+    <ResourcePage client:load resource={resource} />
+</Layout>

@@ -111,8 +111,9 @@ test('only a granted choice starts analytics, and anything else stops it', () =>
     assert.doesNotThrow(() => applyConsent('granted'));
 });
 
-test('index.html loads no Google script itself, so nothing runs before consent', () => {
-    const html = readFileSync('index.html', 'utf8');
+test('the page layout loads no Google script itself, so nothing runs before consent', () => {
+    const html = readFileSync('src/layouts/Layout.astro', 'utf8');
+    assert.ok(html.includes('/ga.js'));
     assert.ok(!html.includes('googletagmanager.com'));
     const ga = readFileSync('public/ga.js', 'utf8');
     assert.ok(!/^\s*gtag\('config'/m.test(ga.split('enable:')[0]), 'config must sit inside enable()');

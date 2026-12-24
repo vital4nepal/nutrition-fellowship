@@ -1,0 +1,9 @@
+---
+import ServerError from '../components/ServerError';
+import { t } from '../i18n/index.js';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title={`${t('thisPageDidNotLoad')} | Nutrition Fellowship`} mainClass="lg:py-24" noindex>
+    <ServerError client:load />
+</Layout>

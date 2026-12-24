@@ -1,0 +1,33 @@
+---
+import HomePage from '../components/HomePage';
+import Layout from '../layouts/Layout.astro';
+import { getContent } from '../server/content.js';
+
+const [slides, highlights, events, announcements, resources, programs] = await Promise.all(
+    ['slides', 'highlights', 'events', 'announcements', 'resources', 'calendar'].map((name) => getContent(name, Astro.url)),
+);
+// The home page shows event cards and report links only, so the longer texts and photo lists stay out of the HTML.
+const cards = events.map(({ id, title, date, img, imgSrcSet, ne }) => ({
+    id,
+    title,
+    date,
+    img,
+    imgSrcSet,
+    ne: ne?.title && { title: ne.title },
+}));
+const reports = resources
+    .filter(({ id }) => id === 'reports')
+    .map(({ id, documents, ne }) => ({ id, documents, ne: ne?.documents && { documents: ne.documents } }));
+---
+
+<Layout main="bare">
+    <HomePage
+        client:load
+        slides={slides}
+        highlights={highlights}
+        events={cards}
+        announcements={announcements}
+        resources={reports}
+        programs={programs}
+    />
+</Layout>
