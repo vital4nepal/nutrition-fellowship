@@ -3,6 +3,7 @@ build/
 dist/
 .astro/
 .cloudflare/
+.emdash/
 emdash-env.d.ts
 coverage/
 venv/

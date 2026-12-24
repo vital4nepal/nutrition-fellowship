@@ -5,14 +5,14 @@ An editor opens `/_emdash/admin`, changes an entry and presses Publish. The site
 
 ## What an editor can change
 
-| Collection | Where it shows |
+| Name in the admin | Where it shows |
 | --- | --- |
-| Slides | The slideshow at the top of the home page |
-| Highlights | "Key highlights" on the home page |
+| Homepage slides | The slideshow at the top of the home page |
+| Key highlights | "Key Highlights/Alerts" on the home page |
 | Announcements | The announcements list on the home page |
-| Events | The events row on the home page, and `/events/<slug>` |
+| Past events | The events row on the home page, and `/events/<slug>` |
 | Resources | `/resources` and `/resources/<slug>`. The reports also show on the home page |
-| Speakers | `/d4n-speakers` |
+| Speakers and team | `/d4n-speakers` |
 | Calendar | `/calendar`, the home page list and the calendar feeds |
 
 The other texts of the site stay in the code: `src/i18n/`, `src/data/` and the components.
