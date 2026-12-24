@@ -1,6 +1,23 @@
 # Data model
 
-The content data is in `src/data/`. Components read it. There is no API.
+The content that editors change is in the CMS. The fixed data is in `src/data/`.
+
+## CMS collections
+
+`seed/seed.json` defines the collections, their fields and the first content. Each field has a help text there.
+`src/server/shape.js` turns a row into the form the components read.
+
+| Collection | Fields to know |
+| --- | --- |
+| `slides` | `position` sets the order. `kind` is one photo, a whole photo, four photos or a video |
+| `events` | `event_date` is `YYYY-MM-DD`. Without `photos` the page shows the card photo, and without `summary` it says more is coming soon |
+| `resources` | `documents` holds a title, a file address, a kind and a size. `drive_url` adds a Google Drive link |
+| `speakers` | `group` is the speakers or the team |
+| `calendar` | `dates_not_final` keeps an entry out of the feeds. `date_text` shows in place of the dates |
+| `highlights`, `announcements` | The small lists on the home page |
+
+The Nepali version of an entry holds only the texts. The dates, photos and links come from the English one.
+Spreadsheets with participant names or costs, videos and large decks stay in Google Drive only.
 
 ## `site.js`
 
@@ -51,26 +68,8 @@ The source is old for two countries: Nepal shows the 14 zones from before 2015, 
 - An initiative without `page` shows "Coming soon" at `/initiatives/<id>`.
 - `page` holds `{ intro, photos[], goals[], steps[], link }`. The Gen-N page uses it.
 
-## `resources.js`
+## Add or change content in the code
 
-- `resources` is a list of `{ id, title, date?, description, summary, pointsTitle, points[], cover, coverFocus?, imageKind?, driveHref?, documents[], photos[] }`. Each entry has a card on `/resources` and a page at `/resources/<id>`.
-- An entry from a Google Drive folder has `driveHref`, and its files are copied into `public/resources/<folder>/`.
-- A document is `{ title, description, file, kind, size }`. A photo is `{ src, thumb, srcSet }`: a large file (1400px on the longest side), a 480px copy in `thumbs/` and a `srcSet` of the 480px, `-800` and 1400px files.
-- Spreadsheets with participant names or costs, videos and large decks stay in Drive only.
-
-## `events.js`
-
-- `events` is a list of `{ id, date, img, title, summary?, pointsTitle?, points?, photos?, documents?, links? }`. `date` is month/day/year.
-- Each event has a page at `/events/<id>`. Without `photos` the page shows the card photo, and without `summary` it says more is coming soon.
-
-## Add or change content
-
-- A new document or photo: copy the file into `public/resources/<folder>/` and add it to `resources`. Resize a photo first.
-- Photos are WebP files. Make the file at 1400px on the longest side, then the two extra files, with `cwebp` (quality 80):
-  - `cwebp -q 80 -m 6 <name>.jpg -o <name>.webp`
-  - `cwebp -q 80 -resize 800 0 <name>.jpg -o <name>-800.webp`
-  - `cwebp -q 80 -resize 480 0 <name>.jpg -o thumbs/<name>.webp`
-- Content for an event: add `summary`, `photos` or `documents` to its entry in `events`.
 - A new survey count: edit the `counts` array. Keep the country order.
-- A new initiative page: add a `page` object to its entry.
-- A new chapter page: add an entry to `chapters` with `href: '/chapters/<id>'`.
+- A new initiative page: add a `page` object to its entry, and a line to `pageMeta.js`.
+- A new chapter page: add an entry to `chapters` with `href: '/chapters/<id>'`, and a line to `pageMeta.js`.

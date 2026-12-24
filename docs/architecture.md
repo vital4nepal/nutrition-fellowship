@@ -2,61 +2,66 @@
 
 ## Overview
 
-The site is a single-page React app built with Vite. There is no database.
-Cloudflare Pages serves the static `build/` folder. The Nepali events calendar uses three more Pages Functions (`/api/calendar`, `/api/organizer`, `/api/admin/calendar`) and a D1 database; see [calendar.md](calendar.md). The Pages Function `functions/api/chat.js` serves `/api/chat` for the chat. Its facts and sources are in `functions/_knowledge.js` and `src/data/ndhs.js`. `knowledgeFor` reads the conversation and sends only the facts of the topics it names (child growth, child anemia, women's anemia, policies, and the Nutrition Dashboard when the question names it, about 270 tokens), plus a short headline list. The Groq key allows 8,000 tokens per minute and the whole fact list is about 3,500, so one prompt stays near 1,500. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`. The function answers with lines of JSON: `step` lines while it works (finding the facts, writing, checking every number), then one line with `reply`, `charts` and `followups`, or `error`. `followupsFor` in `functions/_knowledge.js` picks up to three next questions in code, with no model call: one on the same topic, one on another topic and one on policy, never one the visitor already asked. Before it sends a reply, it checks that every number in the reply appears in the facts it gave the model, in the visitor's words or in the rules. On a mismatch it asks the model once more, then drops the lines that still hold an unverified number.
+The site is an Astro app on a Cloudflare Worker. The Worker renders each page, and React runs the interactive parts in the browser.
+The slides, events, resources, speakers, highlights, announcements and calendar entries come from EmDash, the CMS in the same Worker; see [cms.md](cms.md).
+
+- `src/pages/` holds one file for each address. `src/pages/api/` holds the API addresses, and `src/server/` holds their code.
+- `src/server/content.js` reads the CMS. `src/server/shape.js` turns a CMS row into the form the components read.
+- `src/middleware.js` reads the language cookie and sets the security headers.
+- `src/worker.ts` is the entry of the Worker.
+- `astro.config.mjs` holds the build settings. `cloudflare.config.ts` holds the databases, the photo bucket and the schedule.
+
+The Nepali events calendar uses `/api/calendar`, `/api/organizer`, `/api/admin/calendar` and its own D1 database; see [calendar.md](calendar.md). `src/server/chat.js` serves `/api/chat` for the chat. Its facts and sources are in `src/server/knowledge.js` and `src/data/ndhs.js`. `knowledgeFor` reads the conversation and sends only the facts of the topics it names (child growth, child anemia, women's anemia, policies, and the Nutrition Dashboard when the question names it, about 270 tokens), plus a short headline list. The Groq key allows 8,000 tokens per minute and the whole fact list is about 3,500, so one prompt stays near 1,500. The reply names the charts to draw with `[chart:ID]` lines, which the function returns as `charts`. The function answers with lines of JSON: `step` lines while it works (finding the facts, writing, checking every number), then one line with `reply`, `charts` and `followups`, or `error`. `followupsFor` in `src/server/knowledge.js` picks up to three next questions in code, with no model call: one on the same topic, one on another topic and one on policy, never one the visitor already asked. Before it sends a reply, it checks that every number in the reply appears in the facts it gave the model, in the visitor's words or in the rules. On a mismatch it asks the model once more, then drops the lines that still hold an unverified number.
 
 ```
-Browser -> Cloudflare (DNS, CDN) -> Cloudflare Pages (build/ from main)
-                                  -> /api/chat (Pages Function) -> Groq API (chat)
-                                  -> Web3Forms (contact form POST)
-                                  -> tile.openstreetmap.org (map tiles, chapter pages only)
+Browser -> Cloudflare Worker -> static files (public/ and the built scripts)
+                             -> pages, /sitemap.xml -> CMS_DB (EmDash content)
+                             -> /_emdash/admin (the CMS) -> CMS_DB, MEDIA (R2 photos)
+                             -> /api/calendar, /api/organizer, /api/admin/calendar -> DB (submissions), Clerk
+                             -> /api/chat -> Groq API
+        -> Web3Forms (contact form POST)
+        -> tile.openstreetmap.org (map tiles, chapter pages only)
 ```
 
 ## Routing
 
-`src/App.js` defines the routes with React Router `BrowserRouter`.
+Each file in `src/pages/` is one address, and it loads only its own scripts.
 
-- `/` renders the home page sections in order: the hero slideshow, About, the survey cards, D4N,
-  the initiatives, the document list, Events, the updates block, the Join band and Thoughts. Most of them are in `App.js`.
+- `/` renders `HomePage`: the hero slideshow, About, the survey cards, D4N,
+  the initiatives, the Join band, the document list, Events, the updates block and Thoughts.
 - `/initiatives/:id` renders `InitiativePage`. `/chapters/:id` renders `ChapterPage`.
-- `ChapterPage` loads `ChapterMap` with `React.lazy`. Leaflet and the border data are in that chunk, so the home page does not load them.
+- `ChapterPage` loads `ChapterMap` with `React.lazy`. Leaflet and the border data are in that chunk, so the page text shows before the map.
 - `/d4n-speakers` renders `SpeakersPage`. The D4N section links to it with "Our speakers", beside the Register button.
-- `/resources` renders `ResourcesPage`. `/resources/:id` renders `ResourcePage` and `/events/:id` renders `EventPage`. Both are in `ContentPage.js`.
+- `/resources` renders `ResourcesPage`. `/resources/:id` renders `ResourcePage` and `/events/:id` renders `EventPage`. Both are in `ContentPage.jsx`.
 - The files from Google Drive live in `public/resources/`. The two report PDFs live in `public/document_pdfs/`. No link on the site opens a Drive folder as the main action.
-- `/nutrition-dashboard/*` renders the Nutrition Dashboard from `src/dashboard/`. `App.js` loads it with `React.lazy`, so recharts, xlsx and jspdf stay out of the main bundle. See "Nutrition Dashboard" below.
-- Five old inner pages render `ComingSoon`. Every unknown address renders `NotFound`.
+- `/nutrition-dashboard/*` renders the Nutrition Dashboard from `src/dashboard/`. It has its own React Router and it runs only in the browser. See "Nutrition Dashboard" below.
+- `src/pages/[soon].astro` renders `ComingSoon` for five old inner pages. Every unknown address answers 404 with `NotFound`.
 
-Cloudflare Pages returns `index.html` for unknown paths, so a direct visit to a route works.
+## Language
 
-`App.js` loads every page except the home page with `React.lazy`. Each page is its own script file, and its data file loads with it when no other page uses that file.
-A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one screen tall, so the footer does not jump.
-`Chatbot` also loads with `React.lazy`, after the page, so its code and the chart data stay out of the main script.
+- The cookie `calendar-mode` holds the choice: `ad` is English and `bs` is Nepali. The server sends the page in that language.
+- The switch in the header sets the cookie and changes the page at once, without a reload.
+- `src/server/request.js` keeps the language of each request apart, because one Worker renders many requests at the same time.
+- The fixed texts are in `src/i18n/`. A CMS entry has a Nepali version, and `localize(entry)` picks the text.
 
 ## Scroll and navigation
 
-- `ScrollToHash` lands a hash link such as `/#d4n` on its section after render. It saves the scroll position
-  for Back and Forward.
+- Each page is its own document, so the browser handles hash links, Back and Forward.
 - `Navbar` marks the current section with an `IntersectionObserver`. The Country Chapters item is a dropdown.
-- The header links use `Link`, so a page opens without a reload and the chat keeps its messages. On the home page a
-  section link is a plain anchor, because the browser then fires `hashchange`.
 
 ## Page head
 
-- `index.html` (repo root) holds the title, the description and the canonical link of the home page.
-- `useDocumentTitle(page, description)` in `src/components/ui.js` sets the tab title, the description
-  and the canonical link of a route. The cleanup puts the home values back.
-- The 404 page passes no description, so it keeps the home description and canonical link.
-- `npm run build` runs `scripts/gen-redirects.mjs` after Vite. It copies `index.html` to `build/404.html` and adds one `<route> / 200` line (plus the trailing-slash form) to `build/_redirects` for each route in `src/App.js`. Pages then answers 404 for an unknown address. A new route in `App.js` needs no other change. An unknown id under a known route, such as `/resources/xyz`, still answers 200.
-- A crawler that does not run JavaScript sees the home head on every route.
-- `public/sitemap.xml` is a list kept by hand. Add a line when a page for an event, a resource, an
-  initiative or a chapter is new. `public/robots.txt` links to it.
+- `src/layouts/Layout.astro` writes the title, the description, the canonical link and the share tags. A crawler that does not run JavaScript sees them.
+- `src/data/pageMeta.js` holds the title and description of each fixed page. An event or a resource uses its CMS entry.
+- `useDocumentTitle(page, description)` in `src/components/ui.jsx` changes them when the visitor switches the language, and inside the dashboard.
+- `src/pages/sitemap.xml.js` lists the pages of `pageMeta.js` and every published event and resource. `public/robots.txt` links to it.
 - `public/manifest.json` and `public/apple-touch-icon.png` (180 px, on the paper color) are the app icons.
-- While `maintenance` is true, `Maintenance` in `App.js` adds a `robots` `noindex` meta.
+- While `maintenance` is true, the layout adds a `robots` `noindex` meta.
 
 ## Styles
 
 - Tailwind with a fixed palette and no border radius, set in `tailwind.config.js`.
-- Global rules and scroll animations are in `src/index.css`. Fonts load from Fontsource in `src/index.js`. Card and menu animations are in `tailwind.config.js`.
+- Global rules and scroll animations are in `src/index.css`. Fonts load from Fontsource in `src/layouts/Layout.astro`. `postcss.config.js` runs Tailwind on the site styles only, because the EmDash admin brings its own finished styles. Card and menu animations are in `tailwind.config.js`.
 - Sections fade in on scroll with CSS `animation-timeline: view()`. A browser without support shows them
   without the animation.
 - `prefers-reduced-motion` turns every animation off.
@@ -64,7 +69,7 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 ## Nutrition Dashboard
 
 - The dashboard is a port of the `nutrition-dashboard-vision` app. It lives in `src/dashboard/`, in plain JavaScript, and it has its own routes, data and providers.
-- `src/dashboard/index.js` is the lazy entry. Each page is a lazy chunk of its own. xlsx and jspdf load when a visitor clicks a button that needs them. The entry wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
+- `src/dashboard/index.jsx` is the entry. A new route also needs a line in `src/data/pageMeta.js`, or its address answers 404. Each page is a lazy chunk of its own. xlsx and jspdf load when a visitor clicks a button that needs them. The entry wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
 - The site header and footer surround the dashboard. The site header is the main navigation. `components/layout/SubNav.js` is the only local navigation: a sticky bar under the site header (`top` is `--nf-header-h`) with "Nutrition Dashboard" on the left and short page names on the right, with `aria-current="page"` on the current link. On a phone the current page name is a button (`aria-expanded`, `aria-controls`) that opens the page list. Escape and a chosen link close it. The dashboard has no brand or logo of its own.
 - `PageWrapper` uses the same width and side padding as the site header, so the dashboard lines up with it.
 - The dashboard uses the site look: paper background, `surface` cards with a thin `line` border, serif headings, square corners, no shadow, no text under 15px, and 44px touch targets.
@@ -77,10 +82,11 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
   - `tailwind.config.js` skips `src/dashboard/**`, so the site stylesheet never holds dashboard classes.
   - A Radix portal must render inside the wrapper. `lib/portal.js` gives `SelectContent` the wrapper as its container.
 - The only unscoped rule in the dashboard CSS is the block of `--tw-*` defaults. Their values match the site defaults.
-- `useDocumentTitle` from `src/components/ui.js` sets the page title through `usePageTitle`, so the title returns to the home value when the visitor leaves.
+- `useDocumentTitle` from `src/components/ui.jsx` sets the page title through `usePageTitle`.
 
 ## Images
 
+- A photo that an editor uploads goes to R2. Its small sizes come from Cloudflare Images on the first visit (`resizer` in `src/server/content.js`). The rules below are for the photos in `public/`.
 - Site photos (`hero/`, `resources/`, `speakers/`, `Recentevents/thumbs/`, the D4N flyer) are WebP files, at quality 80. Logos, partner logos, initiative images and the `og-image.jpg` stay as PNG or JPG.
 - Hero photos have a 1600px file and an `-800` file. Collage tiles have a 1000px file and a `-500` file.
   `srcSet` and `sizes` pick the smaller file on phones.
@@ -97,11 +103,12 @@ A single `Suspense` wraps `Routes`. Its fallback is one empty `main` that is one
 
 | Service | Use | Where |
 | --- | --- | --- |
-| Cloudflare Pages | Hosting and previews | Project `nut-fellowship` |
-| Web3Forms | Contact form and Join form | `src/components/Thoughts.js` (public client key) |
-| Groq API | Chat answers | `functions/api/chat.js`. The secret `GROQ_API_KEY` is set in the Pages project, never in the code. Without it the chat shows "not available" |
+| Cloudflare Workers, D1, R2, Images | Hosting, databases and photos | `cloudflare.config.ts`. The old site is the Pages project `nut-fellowship` |
+| Clerk | Sign-in of calendar organizers and reviewers | `src/server/clerk.js`, `src/calendar/Organizer.jsx` |
+| Web3Forms | Contact form and Join form | `src/components/Thoughts.jsx` (public client key) |
+| Groq API | Chat answers | `src/server/chat.js`. The secret `GROQ_API_KEY` is set in the Worker, never in the code. Without it the chat shows "not available" |
 | IFPRI | D4N registration | `d4n.registerHref` in `src/data/site.js` |
-| OpenStreetMap | Map tiles from `tile.openstreetmap.org`, no key | `src/components/ChapterMap.js` |
+| OpenStreetMap | Map tiles from `tile.openstreetmap.org`, no key | `src/components/ChapterMap.jsx` |
 
 The OpenStreetMap tile policy applies: keep the credit on the map, send a `Referer` header and do not download tiles in bulk.
 A Content Security Policy must allow `img-src https://tile.openstreetmap.org` for the tiles.

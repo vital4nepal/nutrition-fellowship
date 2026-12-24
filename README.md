@@ -7,37 +7,40 @@ Student Pulse Survey results, the D4N 2026 Learning Lab, the initiatives, the co
 
 ## Stack
 
-- React 18, built with Vite 6
-- React Router 7
+- Astro 7, which renders each page on the server
+- React 19 for the interactive parts
+- EmDash, the CMS, at `/_emdash/admin`
 - Tailwind CSS 3
 - Lucide icons, and inline SVG for the social marks
 - Public Sans and Source Serif 4 through Fontsource
-- Cloudflare Pages for hosting
+- Cloudflare Workers, D1 and R2 for hosting
 
 ## Run it
 
-Use Node 20 or newer.
+Use Node 24 or newer.
 
 ```
 npm ci
 npm start
 ```
 
-The site opens at http://localhost:3000.
+The site opens at http://localhost:3000. [The CMS guide](docs/cms.md) tells how to open the CMS on this computer.
 
-## Build it
+## Test and build it
 
 ```
+npm test
 npm run build
 npm run preview
 ```
 
-The build writes the site to `build/`. `npm run preview` serves it at http://localhost:4173.
+`npm run preview` serves the production build.
 
-The build variable `REACT_APP_MAINTENANCE=true` turns on the maintenance page. Vite reads it because `vite.config.js` accepts the `REACT_APP_` prefix.
+The build variable `REACT_APP_MAINTENANCE=true` turns on the maintenance page.
 
 ## More
 
+- [The CMS: edit the content, and go live](docs/cms.md)
 - [Architecture](docs/architecture.md)
 - [Components](docs/components.md)
 - [Data model](docs/data-model.md)
