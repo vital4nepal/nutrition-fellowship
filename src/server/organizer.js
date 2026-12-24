@@ -1,6 +1,6 @@
 import { handler, json, check, privateRow } from './calendar.js';
 import { verifyClerkUser } from './clerk.js';
-import { today, ad } from '../calendar/dates.js';
+import { today, validDays, validTimes } from '../calendar/dates.js';
 
 function validLink(value) {
     try {
@@ -31,21 +31,10 @@ function validate(data) {
         );
         event[key] = value.trim();
     }
-    const { title, organization, location, start, end, from, to, url } = event;
+    const { title, organization, location, start, url } = event;
     check(title && organization && location, 'Enter the program, organization and location.');
-    const valid = (d) =>
-        /^\d{4}-\d\d-\d\d$/.test(d) &&
-        Number.isFinite(Date.parse(d)) &&
-        new Date(d).toISOString().startsWith(d);
-    check(
-        valid(start) && valid(end) && start >= today() && end >= start && end < ad(2090, 0),
-        'Check the event dates.',
-    );
-    const clock = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-    check(
-        (!from && !to) || (clock(from) && clock(to) && start + from < end + to),
-        'Enter both times in chronological order or leave both blank.',
-    );
+    check(validDays(event) && start >= today(), 'Check the event dates.');
+    check(validTimes(event), 'Enter both times in chronological order or leave both blank.');
     check(!url || (/^https:\/\//i.test(url) && validLink(url)), 'Use a valid HTTPS link.');
     return JSON.stringify(event);
 }

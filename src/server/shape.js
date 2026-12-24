@@ -1,4 +1,5 @@
 // Turns CMS rows into the shapes the components read. No Astro or EmDash import, so the tests run it in Node.
+import { validDays, validTimes } from '../calendar/dates.js';
 
 const isEmpty = (value) => value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length);
 
@@ -111,15 +112,18 @@ export const shapes = {
         };
     },
     calendar: async (row) => {
+        const span = { start: row.start_date, end: row.end_date, from: row.start_time, to: row.end_time };
+        // One time without the other, or times in the wrong order: the entry shows as an all-day entry.
+        const timed = validTimes(span);
         const event = {
             id: row.slug,
             title: row.title,
             short: row.short_title,
             category: CATEGORIES[row.category] ?? 'program',
-            start: row.start_date,
-            end: row.end_date,
-            from: row.start_time,
-            to: row.end_time,
+            start: span.start,
+            end: span.end,
+            from: timed ? span.from : undefined,
+            to: timed ? span.to : undefined,
             tentative: row.dates_not_final ? true : undefined,
             timeframe: row.date_text,
             status: row.status_text,
@@ -156,15 +160,34 @@ export const orders = {
     calendar: (a, b) => a.start.localeCompare(b.start),
 };
 
+// The lists that hold a photo, a file or a link in each row, and what tells two rows apart.
+const LISTS = { photos: (row) => imageSrc(row.image), documents: (row) => row.file_url, links: (row) => row.url };
+
+const filledIn = (row) => Object.fromEntries(Object.entries(row).filter(([, value]) => !isEmpty(value)));
+
+/**
+ * The Nepali row over the English row. An empty Nepali field takes the English value, so a half-translated entry
+ * stays whole. In a list, the English version decides which photos, files and links show, and the Nepali version
+ * gives only the words. So a new file in the English version also shows on the Nepali page.
+ */
+function translate(en, ne) {
+    const row = { ...en, ...filledIn(ne), slug: en.slug };
+    for (const [field, key] of Object.entries(LISTS)) {
+        if (en[field] || ne[field]) {
+            const words = new Map((ne[field] ?? []).map((item) => [key(item), filledIn(item)]));
+            row[field] = (en[field] ?? []).map((item) => ({ ...item, ...words.get(key(item)) }));
+        }
+    }
+    return row;
+}
+
 // Joins the two languages of one entry. `ne` holds only the texts that have a Nepali version.
 export async function shapeEntry(collection, en, ne, resize) {
     const entry = await shapes[collection](en, resize);
     if (!ne) {
         return entry;
     }
-    // An empty Nepali field takes the English value before the shape, so a half-translated entry stays whole.
-    const filled = { ...en, ...Object.fromEntries(Object.entries(ne).filter(([, value]) => !isEmpty(value))), slug: en.slug };
-    const translated = await shapes[collection](filled, resize);
+    const translated = await shapes[collection](translate(en, ne), resize);
     const changed = Object.entries(translated).filter(
         ([key, value]) => JSON.stringify(value) !== JSON.stringify(entry[key]),
     );
@@ -182,5 +205,21 @@ export function seedRows(seed, collection) {
         });
 }
 
-export const shapeAll = async (collection, pairs, resize) =>
-    (await Promise.all(pairs.map(({ en, ne }) => shapeEntry(collection, en, ne, resize)))).sort(orders[collection]);
+// The CMS checks one field at a time, so it accepts an entry that the site cannot show, such as month 13.
+// That entry stays out, and the rest of the list shows.
+const canShow = {
+    slides: ({ src, collage, clip }) => Boolean(src || collage?.length || clip?.mp4 || clip?.webm),
+    calendar: validDays,
+};
+
+export async function shapeAll(collection, pairs, resize) {
+    const entries = await Promise.all(pairs.map(({ en, ne }) => shapeEntry(collection, en, ne, resize)));
+    const shown = entries.filter((entry) => {
+        const ok = canShow[collection]?.(entry) ?? true;
+        if (!ok) {
+            console.error(`CMS entry left out, its fields are not usable: ${collection}/${entry.id ?? entry.name}`);
+        }
+        return ok;
+    });
+    return shown.sort(orders[collection]);
+}

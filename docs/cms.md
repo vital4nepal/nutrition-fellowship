@@ -20,6 +20,8 @@ The other texts of the site stay in the code: `src/i18n/`, `src/data/` and the c
 ## Rules for an editor
 
 - An entry has one version for each language. An empty Nepali field shows the English text.
+- Add, change or remove a photo, a file or a link in the English version. The Nepali page follows it. To translate the words of a new one, add the same photo, file or link to the Nepali version.
+- A calendar entry needs real dates in the right order, or the site leaves it out. Give both times or no time.
 - The Slug is the address of the page. Do not change the slug of a published entry, because old links stop.
 - Upload one large photo. The site makes the small sizes.
 - Keep these slugs: `reports` (the home page report list), `data-camp` (the Gen-N page) and `d4n-2026-learning-lab` (the event page with the extra blocks).

@@ -16,7 +16,8 @@ The content that editors change is in the CMS. The fixed data is in `src/data/`.
 | `calendar` | `dates_not_final` keeps an entry out of the feeds. `date_text` shows in place of the dates |
 | `highlights`, `announcements` | The small lists on the home page |
 
-The Nepali version of an entry holds only the texts. The dates, photos and links come from the English one.
+The site takes only the texts from the Nepali version of an entry. The dates, photos, files and links come from the English one (`translate` in `src/server/shape.js`).
+A row of a list finds its Nepali words by its photo or its address. A row with no match shows the English words.
 Spreadsheets with participant names or costs, videos and large decks stay in Google Drive only.
 
 ## `site.js`

@@ -44,7 +44,7 @@ export function Program({ event: e, publicEvent = false }) {
             <h3 className={'font-semibold text-body ' + (e.holiday ? 'text-danger' : 'text-green')}>
                 {e.title}
             </h3>
-            <p className="my-1">{e.tentative ? e.timeframe + ' · dates to be confirmed' : range(e)}</p>
+            <p className="my-1">{e.tentative ? [e.timeframe, 'dates to be confirmed'].filter(Boolean).join(' · ') : range(e)}</p>
             <p className="text-meta text-muted">
                 {!e.tentative && e.start + (e.start !== e.end ? t('dateRangeTo') + e.end : '') + ' · '}
                 {[e.organization, e.location].filter(Boolean).join(' · ')}

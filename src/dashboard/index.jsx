@@ -1,5 +1,5 @@
-import { Suspense, lazy, useState } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import './styles/dashboard.css';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { useLanguage } from '../i18n/index.js';
@@ -55,8 +55,26 @@ function Dashboard() {
   );
 }
 
+// The dashboard changes page without a page load, so it does what the browser does for the other pages:
+// a new page starts at the top, and the focus moves to it. On Back and Forward the browser restores the scroll.
+function usePageStart(pathname) {
+  const navigationType = useNavigationType();
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current === pathname) {
+      return;
+    }
+    previous.current = pathname;
+    if (navigationType !== 'POP') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, [pathname, navigationType]);
+}
+
 function Guarded() {
   const { pathname } = useLocation();
+  usePageStart(pathname);
   return (
     <ErrorBoundary pathname={pathname}>
       <Dashboard />

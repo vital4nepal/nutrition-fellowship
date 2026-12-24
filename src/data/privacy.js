@@ -13,7 +13,8 @@ export const privacySections = [
     {
         title: 'You do not need an account',
         paragraphs: [
-            'You can read every page without an account. Only organizers and reviewers sign in, on the organizer pages of the calendar.',
+            'You can read every page without an account. Only organizers and reviewers sign in, on the organizer pages of the calendar, and the editors of this site, on the editor pages.',
+            'We keep the name and email address of each editor, and a cookie keeps an editor signed in.',
         ],
     },
     {

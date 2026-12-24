@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { cmsClosed } from '../src/server/cmsClosed.js';
+import { feed } from '../src/server/feed.js';
 import { orders, seedRows, shapeAll, shapeEntry } from '../src/server/shape.js';
 
 const seed = JSON.parse(readFileSync('seed/seed.json', 'utf8'));
@@ -31,8 +32,12 @@ test('every photo, clip and document of the seed is a file of the site', () => {
 
 test('nobody can open or set up the CMS on workers.dev, and the site and its photos stay open', () => {
     const preview = 'https://nutrition-fellowship.someone.workers.dev';
-    for (const path of ['/_emdash', '/_emdash/admin/setup', '/_emdash/api/setup/status', '/%5Femdash/admin', '//_emdash/admin', '/_emdash/%'])
+    for (const path of ['/_emdash', '/_emdash/admin/setup', '/_emdash/api/setup/status', '/%5Femdash/admin', '//_emdash/admin', '/_emdash/%',
+        // Astro decodes a path more than once before it picks the page.
+        '/%255Femdash/admin', '/_%2565mdash/api/setup/status', '/%25255Femdash/admin', '/%5C_emdash/admin',
+        '/_emdash/api/media/file/%2e%2e%252f..%252fsetup', `/%${'25'.repeat(12)}5Femdash/admin`])
         assert.equal(cmsClosed(preview + path), true, path);
+    assert.equal(cmsClosed('https://nutrition-fellowship.someone.workers.dev./_emdash/admin'), true);
     for (const path of ['/', '/calendar', '/_image?href=/_emdash/x', '/_emdash/api/media/file/a.webp'])
         assert.equal(cmsClosed(preview + path), false, path);
     assert.equal(cmsClosed('https://nutfellowship.com/_emdash/admin'), false);
@@ -51,6 +56,60 @@ test('a half-translated entry keeps its English text, and carries only what diff
     assert.deepEqual(entry.ne, { title: 'भेट' });
     assert.equal((await shapeEntry('events', en, undefined)).ne, undefined);
     assert.equal((await shapeEntry('events', en, { title: 'Meet' })).ne, undefined);
+});
+
+test('the English version decides the photos, files and links, and the Nepali version gives the words', async () => {
+    const image = (src) => ({ src });
+    const en = {
+        slug: 'meet',
+        title: 'Meet',
+        photos: [{ image: image('/new.webp'), caption: 'New' }, { image: image('/old.webp'), caption: 'Old' }],
+        documents: [{ title: 'Report', file_url: '/v2.pdf', kind: 'PDF' }],
+        links: [{ label: 'Site', url: 'https://a.example' }],
+    };
+    const { ne } = await shapeEntry('events', en, {
+        title: 'भेट',
+        photos: [{ image: image('/old.webp'), caption: 'पुरानो' }, { image: image('/removed.webp'), caption: 'हटेको' }],
+        documents: [{ title: 'प्रतिवेदन', file_url: '/v1.pdf', kind: 'PDF' }],
+        links: [{ label: 'साइट', url: 'https://a.example' }],
+    });
+    assert.deepEqual(ne.photos.map(({ src, caption }) => [src, caption]), [['/new.webp', 'New'], ['/old.webp', 'पुरानो']]);
+    assert.equal(ne.documents, undefined);
+    assert.deepEqual(ne.links, [{ label: 'साइट', href: 'https://a.example' }]);
+});
+
+test('a calendar entry with impossible dates or one time does not break the calendar', async () => {
+    const show = async (fields) => {
+        const en = { slug: 'x', title: 'X', category: 'Conference', start_date: '2027-01-10', end_date: '2027-01-10', ...fields };
+        const entries = await shapeAll('calendar', [{ en }, ...seedRows(seed, 'calendar')]);
+        assert.match(await feed(entries, [], true).text(), /END:VCALENDAR/);
+        return entries.find(({ id }) => id === 'x');
+    };
+    for (const [start_date, end_date] of [
+        ['2027-13-15', '2027-13-15'],
+        ['2027-02-31', '2027-03-02'],
+        ['2027-01-10', '2027-01-09'],
+        ['2099-01-01', '2099-01-01'],
+        ['1900-01-01', '1900-01-01'],
+    ])
+        assert.equal(await show({ start_date, end_date }), undefined, start_date);
+    for (const times of [{ start_time: '10:00' }, { end_time: '10:00' }, { start_time: '11:00', end_time: '10:00' }]) {
+        const entry = await show(times);
+        assert.deepEqual([entry.from, entry.to], [undefined, undefined]);
+    }
+    const timed = await show({ start_time: '10:00', end_time: '11:00' });
+    assert.deepEqual([timed.from, timed.to], ['10:00', '11:00']);
+});
+
+test('a slide with no photo and no video stays out of the slideshow', async () => {
+    const slide = (kind, rest) => ({ en: { slug: kind, kind, caption: 'A', position: 1, ...rest } });
+    const shown = await shapeAll('slides', [
+        slide('Photo'),
+        slide('Four photos', { photos: [] }),
+        slide('Whole photo', { photo: { src: '/a.webp' } }),
+        slide('Video', { video_mp4: '/a.mp4' }),
+    ]);
+    assert.deepEqual(shown.map(({ name }) => name), ['Whole photo', 'Video']);
 });
 
 test('an uploaded photo gets its address and sizes, and a missing photo leaves no broken image', async () => {

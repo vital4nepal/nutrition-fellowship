@@ -47,6 +47,7 @@ Each file in `src/pages/` is one address, and it loads only its own scripts.
 ## Scroll and navigation
 
 - Each page is its own document, so the browser handles hash links, Back and Forward.
+- The dashboard changes page without a page load. `usePageStart` in `src/dashboard/index.jsx` moves the scroll and the focus there.
 - `Navbar` marks the current section with an `IntersectionObserver`. The Country Chapters item is a dropdown.
 
 ## Page head
@@ -70,10 +71,10 @@ Each file in `src/pages/` is one address, and it loads only its own scripts.
 
 - The dashboard is a port of the `nutrition-dashboard-vision` app. It lives in `src/dashboard/`, in plain JavaScript, and it has its own routes, data and providers.
 - `src/dashboard/index.jsx` is the entry. A new route also needs a line in `src/data/pageMeta.js`, or its address answers 404. Each page is a lazy chunk of its own. xlsx and jspdf load when a visitor clicks a button that needs them. The entry wraps the pages in `DataProvider` and the toaster, and it routes `output`, `impact`, `about`, `profile`, `chat`, `data-import`, `technical-specs` and `n4g-dashboard` under `/nutrition-dashboard`. Every link uses `dashboardPath` from `src/dashboard/lib/paths.js`.
-- The site header and footer surround the dashboard. The site header is the main navigation. `components/layout/SubNav.js` is the only local navigation: a sticky bar under the site header (`top` is `--nf-header-h`) with "Nutrition Dashboard" on the left and short page names on the right, with `aria-current="page"` on the current link. On a phone the current page name is a button (`aria-expanded`, `aria-controls`) that opens the page list. Escape and a chosen link close it. The dashboard has no brand or logo of its own.
+- The site header and footer surround the dashboard. The site header is the main navigation. `components/layout/SubNav.jsx` is the only local navigation: a sticky bar under the site header (`top` is `--nf-header-h`) with "Nutrition Dashboard" on the left and short page names on the right, with `aria-current="page"` on the current link. On a phone the current page name is a button (`aria-expanded`, `aria-controls`) that opens the page list. Escape and a chosen link close it. The dashboard has no brand or logo of its own.
 - `PageWrapper` uses the same width and side padding as the site header, so the dashboard lines up with it.
 - The dashboard uses the site look: paper background, `surface` cards with a thin `line` border, serif headings, square corners, no shadow, no text under 15px, and 44px touch targets.
-- The Profile page maps are inline SVG, not Leaflet. `components/maps/NepalMap.js` draws the province outlines in `data/nepalProvinces.js` (about 14 KB, in the dashboard chunk only) and places the dots of `data/nepalCities.js`. There are no tiles and no network request, so the maps work offline. The city list under each map is the text twin.
+- The Profile page maps are inline SVG, not Leaflet. `components/maps/NepalMap.jsx` draws the province outlines in `data/nepalProvinces.js` (about 14 KB, in the dashboard chunk only) and places the dots of `data/nepalCities.js`. There are no tiles and no network request, so the maps work offline. The city list under each map is the text twin.
 - Imported data lives in `DataProvider` state. It resets when the visitor leaves `/nutrition-dashboard`.
 - Styles never cross over:
   - The dashboard has its own Tailwind config, `tailwind.dashboard.config.js`, with the `important: '.nf-dashboard'` selector and no preflight. `src/dashboard/styles/dashboard.css` loads it with `@config`.

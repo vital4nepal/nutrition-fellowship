@@ -35,6 +35,16 @@ export function setLanguage(next) {
     listeners.forEach((listener) => listener());
 }
 
+// Back and Forward can bring back a page as it was, before the visitor changed the language on another page.
+if (onPage) {
+    window.addEventListener('pageshow', (event) => {
+        const saved = document.cookie.match(new RegExp(`(?:^|; )${LANGUAGE_KEY}=(ad|bs)`))?.[1];
+        if (event.persisted && saved && saved !== current) {
+            setLanguage(saved);
+        }
+    });
+}
+
 function subscribe(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);

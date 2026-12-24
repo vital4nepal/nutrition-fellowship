@@ -1,7 +1,7 @@
 // Reads the site content from EmDash. When the CMS is empty or does not answer, the site shows the
 // content of seed/seed.json, so a new or broken database never gives an empty page.
 import { getImage } from 'astro:assets';
-import { getEmDashCollection, getEmDashEntry } from 'emdash';
+import { getEmDashCollection, getEmDashEntry, getTranslations } from 'emdash';
 import seed from '../../seed/seed.json';
 import { seedRows, shapeAll, shapeEntry } from './shape.js';
 
@@ -82,9 +82,11 @@ export async function getEntry(collection, slug, url) {
             throw error;
         }
         if (entry) {
-            const translated = await getEmDashEntry(collection, slug, { locale: 'ne' });
-            const same = translated.entry?.data.translationGroup === entry.data.translationGroup;
-            const ne = same && translated.entry.data.locale === 'ne' ? row(translated.entry) : undefined;
+            // The two versions can have different slugs, so the translation group finds the Nepali one.
+            const { translations } = await getTranslations(collection, entry.data.id);
+            const nepali = translations.find(({ locale }) => locale === 'ne')?.slug;
+            const translated = nepali && (await getEmDashEntry(collection, nepali, { locale: 'ne' })).entry;
+            const ne = translated?.data.locale === 'ne' ? row(translated) : undefined;
             return shapeEntry(collection, row(entry), ne, resizer(url));
         }
         if (!(await neverFilled())) {

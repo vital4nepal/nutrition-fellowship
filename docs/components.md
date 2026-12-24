@@ -28,7 +28,7 @@ All components are in `src/components/`. Each page file in `src/pages/` puts one
 | `About.jsx` | Tabs for Our Vision and Value Proposition, then Our Reach with its four figures |
 | `Events.jsx` | Recent events row. It scrolls sideways and each card links to `/events/:id` |
 | `EntryList.jsx` | The upcoming events and announcements lists |
-| `Thoughts.jsx` | Contact form, sent to Web3Forms. Exports `MessageForm`, the form that `Join.js` also uses (fields, id prefix and mail subject are props; a textarea field can have `maxLength` and `placeholder`) |
+| `Thoughts.jsx` | Contact form, sent to Web3Forms. Exports `MessageForm`, the form that `Join.jsx` also uses (fields, id prefix and mail subject are props; a textarea field can have `maxLength` and `placeholder`) |
 | `Join.jsx` | `JoinBand`, the "Join Us" band on the home page between Projects and Resources, with a button to `/join`. `JoinForm` is the form: name, email, country, "I am a" and a reason of up to 500 characters with a count, sent to Web3Forms with its own mail subject |
 | `SurveyCards.jsx` | The four cards of the Student Pulse Survey. The D4N event page shows them too |
 | `Ticker.js` | `useTicker`: the count-up of the figures |
@@ -46,8 +46,8 @@ All components are in `src/components/`. Each page file in `src/pages/` puts one
 | `ResourcesPage.jsx` | `/resources`: one card for each entry in `resources` |
 | `ContentPage.jsx` | The shared page: carousel, summary, key points, document cards and links. Exports `ResourcePage` (`/resources/:id`) and `EventPage` (`/events/:id`) |
 | `D4nDetails.jsx` | The parts of `/events/d4n-2026-learning-lab`: two cards beside the photos, the survey cards, what we did, the goals, the speakers and the partners |
-| `D4nParts.jsx` | The blocks of the D4N section on the home page. The event page shows some of them too. The text is in `data/d4n.jsx` |
-| `Slideshow.jsx` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.js` uses too |
+| `D4nParts.jsx` | The blocks of the D4N section on the home page. The event page shows some of them too. The text is in `data/d4n.js` |
+| `Slideshow.jsx` | The home page slideshow and `PhotoSlideshow`. Exports `arrowKeys` and `useSwipe`, which `PhotoCarousel.jsx` uses too |
 | `PhotoCarousel.jsx` | One large image and a row of buttons under it: Previous, Play or Pause with the count, Next. Arrow keys, buttons and swipe change the image. Tab passes the carousel in 3 stops |
 | `ComingSoon.jsx` | Placeholder for a page with no content yet |
 | `NotFound.jsx` | The 404 page, with links to the most visited sections |

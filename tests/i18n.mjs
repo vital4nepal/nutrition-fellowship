@@ -16,6 +16,8 @@ test('the server language and the switch control the page language, the cookie a
     let mode;
     // The server sent this page in Nepali.
     globalThis.document = { documentElement: { lang: 'ne' }, cookie: '' };
+    let pageShow;
+    globalThis.window = { addEventListener: (type, run) => { assert.equal(type, 'pageshow'); pageShow = run; } };
     globalThis.localStorage = {
         getItem(key) { assert.equal(key, 'calendar-mode'); return mode; },
         setItem(key, value) { assert.equal(key, 'calendar-mode'); mode = value; },
@@ -38,5 +40,13 @@ test('the server language and the switch control the page language, the cookie a
     setLanguage('bs');
     assert.equal(document.documentElement.lang, 'ne');
     assert.equal(t('home'), ne.home);
+
+    // The visitor chose English on another page, then pressed Back.
+    document.cookie = 'calendar-mode=ad';
+    pageShow({ persisted: false });
+    assert.equal(t('home'), ne.home);
+    pageShow({ persisted: true });
+    assert.equal(t('home'), en.home);
     delete globalThis.document;
+    delete globalThis.window;
 });
