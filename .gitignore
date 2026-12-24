@@ -1,5 +1,9 @@
 node_modules/
 build/
+dist/
+.astro/
+.cloudflare/
+emdash-env.d.ts
 coverage/
 venv/
 .DS_Store
